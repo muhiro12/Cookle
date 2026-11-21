@@ -1,7 +1,5 @@
 import Foundation
 
-private let kCookingSessionMinuteInSeconds = 60
-
 public struct CookingSessionSnapshot: Codable, Equatable, Sendable {
     public let recipeID: String
     public let recipeName: String
@@ -173,13 +171,16 @@ public struct CookingSessionSnapshot: Codable, Equatable, Sendable {
         durationMinutes: Int,
         startedAt: Date = .now
     ) -> Self {
-        .init(
+        guard let durationSeconds = CookingSessionTimerSnapshot.seconds(forMinutes: durationMinutes) else {
+            return self
+        }
+        return .init(
             recipeID: recipeID,
             recipeName: recipeName,
             steps: steps,
             currentStepIndex: currentStepIndex,
             activeTimer: .init(
-                durationSeconds: durationMinutes * kCookingSessionMinuteInSeconds,
+                durationSeconds: durationSeconds,
                 startedAt: startedAt
             ),
             updatedAt: startedAt,

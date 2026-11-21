@@ -56,18 +56,8 @@ private extension CookingSessionTimerSection {
         )
     }
 
-    var suggestedTimer: CookingTimerSuggestion? {
-        guard let currentStep = snapshot.currentStep else {
-            return nil
-        }
-
-        return CookingTimerSuggestionParser.suggestedTimer(
-            for: currentStep
-        )
-    }
-
     var timerOptions: [Int] {
-        let suggestedMinutes = suggestedTimer?.minutes
+        let suggestedMinutes = snapshot.suggestedTimerMinutes
         let combinedOptions = quickTimerMinutes + [
             suggestedMinutes
         ].compactMap { minutes in
@@ -83,10 +73,10 @@ private extension CookingSessionTimerSection {
 
     var idleTimerContent: some View {
         VStack(alignment: .leading, spacing: theme.spacing.content) {
-            if let suggestedTimer {
+            if let suggestedMinutes = snapshot.suggestedTimerMinutes {
                 Text(
                     String(
-                        localized: "Suggested from this step: \(suggestedTimer.minutes) min"
+                        localized: "Suggested from this step: \(suggestedMinutes) min"
                     )
                 )
                 .mhTextStyle(.supporting, colorRole: .secondaryText)
@@ -107,7 +97,7 @@ private extension CookingSessionTimerSection {
         ForEach(timerOptions, id: \.self) { minutes in
             timerButton(
                 minutes: minutes,
-                isSuggested: suggestedTimer?.minutes == minutes
+                isSuggested: snapshot.suggestedTimerMinutes == minutes
             )
         }
     }

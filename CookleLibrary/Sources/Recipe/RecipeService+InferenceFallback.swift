@@ -39,23 +39,10 @@ extension RecipeService {
     static let fallbackServingSizePattern = #"""
         (?ix)
         (?: serves | servings | serving \s+ size | 人数 ) \s* [:：]? \s* \d+
-        | for \s* \d+ (?!\d)
+        | \b for \s* \d+ (?!\d|\s*(?:\d+\s*)?[.,/]\s*\d)
         (?! \s* (?: (?: [-–—~〜～] | to | or ) \s* \d+ \s* )?
         (?: min | hour | hr | sec | ° | degree ) )
         | \d+ \s* (?: servings? | people | persons? | 人分 | 人前 )
-        """#
-
-    /// Reads literal minutes after removing ambiguous values; "mint" is not a unit.
-    static let fallbackCookingTimePattern = #"(?i)\d+\s*(?:minutes?|mins?)\b|\d+\s*分"#
-
-    static let ambiguousCookingTimePattern = #"""
-        (?ix)
-        \d+ \s* (?: (?: minutes? \b | mins? \b | 分 ) \s* )?
-        (?: [-–—~〜～] | to | or | / | [.,]
-        | (?: hours? | hrs? | heures? | horas? | h | 時間 | 小时 | 小時 )
-        \s* (?: and | et | y | と | 和 | [,、] )? ) \s*
-        \d+ \s* (?: minutes? \b | mins? \b | 分 )
-        | \d+ \s* 分 \s* の \s* \d+
         """#
 
     /// Trims user-provided text before recipe inference.

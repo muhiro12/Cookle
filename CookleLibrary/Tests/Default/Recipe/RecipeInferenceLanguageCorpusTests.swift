@@ -127,6 +127,9 @@ struct RecipeInferenceLanguageCorpusTests {
     @Test(
         arguments: [
             "Boil the pasta for 8 minutes.",
+            "Whisk for 1.5 minutes.",
+            "Whisk for 1/2 minute.",
+            "Whisk for 1 1/2 minutes.",
             "Bake for 10-15 minutes.",
             "Simmer for 2 to 3 minutes.",
             "Roast for 1 hour.",

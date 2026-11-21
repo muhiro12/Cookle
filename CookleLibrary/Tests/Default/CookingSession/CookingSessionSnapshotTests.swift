@@ -65,6 +65,33 @@ struct CookingSessionSnapshotTests {
         #expect(japanese?.minutes == 10)
     }
 
+    @Test(arguments: [
+        "Bake for 1.5 minutes.",
+        "Bake for 1/2 minute.",
+        "Rest for 5–10 minutes.",
+        "Cocinar durante 1 hora y 30 minutos.",
+        "Cocinar durante 5 a 10 minutos.",
+        "Rest for 1 minute and 30 seconds.",
+        "１分３０秒煮る。",
+        "Simmer for 1 hour and 30 minutes.",
+        "Add 3 mint leaves.",
+        "１時間３０分煮る。",
+        "１分半温める。"
+    ])
+    func uncertainStepDurationDoesNotSuggestAPartialTimer(step: String) {
+        let snapshot = CookingSessionSnapshot(
+            recipeID: "recipe",
+            recipeName: "Soup",
+            steps: [step],
+            currentStepIndex: 0,
+            activeTimer: nil,
+            updatedAt: .now,
+            isActive: true
+        )
+
+        #expect(snapshot.suggestedTimerMinutes == nil)
+    }
+
     @Test
     func suggestedTimer_returns_nil_when_step_has_no_supported_pattern() {
         let suggestion = CookingTimerSuggestionParser.suggestedTimer(
@@ -72,6 +99,26 @@ struct CookingSessionSnapshotTests {
         )
 
         #expect(suggestion == nil)
+    }
+
+    @Test
+    func unrepresentableMinuteCountKeepsTheCurrentTimer() {
+        let startedAt = Date(timeIntervalSinceReferenceDate: 100)
+        let snapshot = CookingSessionSnapshot(
+            recipeID: "recipe",
+            recipeName: "Soup",
+            steps: ["Rest for \(Int.max) minutes."],
+            currentStepIndex: 0,
+            activeTimer: .init(durationSeconds: 60, startedAt: startedAt),
+            updatedAt: startedAt,
+            isActive: true
+        )
+
+        #expect(snapshot.suggestedTimerMinutes == nil)
+        #expect(snapshot.startingTimer(durationMinutes: .max) == snapshot)
+
+        let longTimer = CookingSessionTimerSnapshot(durationSeconds: .max, startedAt: startedAt)
+        #expect(longTimer.remainingSeconds(at: startedAt) == .max)
     }
 
     @Test

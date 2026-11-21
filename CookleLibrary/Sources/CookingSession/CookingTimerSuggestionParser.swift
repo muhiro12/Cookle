@@ -10,23 +10,9 @@ public enum CookingTimerSuggestionParser {
             .fullwidthToHalfwidth,
             reverse: false
         ) ?? step).lowercased()
-        let minutePattern = #"(\d+)\s*(?:min|mins|minute|minutes|分)"#
-
-        guard let matchedRange = normalizedStep.range(
-            of: minutePattern,
-            options: .regularExpression
-        ) else {
-            return nil
-        }
-
-        let matchedText = String(normalizedStep[matchedRange])
-        let digits = matchedText
-            .components(
-                separatedBy: CharacterSet.decimalDigits.inverted
-            )
-            .joined()
-        guard let minutes = Int(digits),
-              minutes > .zero else {
+        guard let minutes = CookingDurationText.wholeMinutes(in: normalizedStep),
+              minutes > .zero,
+              CookingSessionTimerSnapshot.seconds(forMinutes: minutes) != nil else {
             return nil
         }
 
