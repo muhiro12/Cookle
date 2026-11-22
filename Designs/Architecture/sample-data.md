@@ -30,6 +30,8 @@ use `empty` with `diary` or `search`, `longText` with `cooking`, or
 directory covers photo-rich recipes and the photo gallery. The `dataImport`
 screen builds a valid archive from the isolated store, then alters the
 Carbonara and newest diary notes to exercise import review.
+Capture suppresses tip popovers so device-specific tip history cannot cover the
+selected screen.
 
 Capture defaults to 2026-09-14 at 12:00 UTC. An ISO 8601 override lets a run
 choose a date suited to a particular calendar or time zone. For comparable

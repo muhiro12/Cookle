@@ -7,7 +7,12 @@ final class CookleTipController {
     private static let currentTipExperienceVersion = 2
 
     static var shouldSuppressPopoverTips: Bool {
-        ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
+        #if DEBUG
+        if CookleCaptureConfiguration.isEnabled {
+            return true
+        }
+        #endif
+        return ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
     }
 
     private(set) var isConfigured = false
