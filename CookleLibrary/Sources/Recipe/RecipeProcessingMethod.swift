@@ -1,3 +1,6 @@
+/// The method used to generate an unsaved recipe draft.
+public typealias RecipeGenerationStatus = RecipeProcessingMethod
+
 /// The selected execution destination for a recipe request.
 public enum RecipeProcessingMethod: Hashable, Sendable {
     /// Process the input locally on the current device.
@@ -5,6 +8,3 @@ public enum RecipeProcessingMethod: Hashable, Sendable {
     /// Send the input to Apple's Private Cloud Compute model.
     case privateCloudCompute
 }
-
-/// The method used to generate an unsaved recipe draft.
-public typealias RecipeGenerationStatus = RecipeProcessingMethod

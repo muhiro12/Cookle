@@ -61,13 +61,20 @@ website and may load its embedded third-party resources. Those providers receive
 normal web requests and handle them under their own privacy policies. Cookle uses
 a nonpersistent web browsing data store for this flow.
 
-You can review and edit the extracted recipe text before creating a draft. Cookle
-uses Apple's on-device language model, when available, to help fill the recipe
-form. There is no developer-operated AI server receiving this text. Saving uses
-the normal recipe form; the source address is included in the editable recipe
-note. Saved recipes follow the device-storage and optional iCloud behavior
-described above. Cookle does not automatically attach images from the source
-website to the recipe.
+You can review and edit recipe text before creating a draft. Importing text
+from a photo, a website, or the clipboard starts with on-device processing
+selected. When creating a recipe idea from ingredients or preferences, Private
+Cloud Compute starts selected on supported iOS 27 or later systems. On those systems, you
+can choose the processing method before starting each request.
+
+When you choose this device, the recipe text or cooking request is processed
+locally. When you use Apple's Private Cloud Compute, Cookle sends the recipe
+text or cooking request and processing instructions to Apple. Photo text
+recognition happens on your device. Cookle has no developer-operated AI server.
+You review the draft in the recipe form and choose whether to save it. For
+website imports, the source address is included in the editable recipe note.
+Saved recipes follow the device-storage and optional iCloud behavior described
+above. Cookle does not automatically attach images from the source website.
 
 ## Data Export
 
@@ -95,7 +102,9 @@ collect personal information from children under 13.
 This policy may be updated from time to time. Updates are published on this
 page.
 
-Effective date: 2026-09-30
+The policy effective September 30, 2026 applies to earlier versions. The
+recipe processing choices described above apply from the Cookle version that
+introduces them.
 
 ## Contact
 

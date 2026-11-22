@@ -1,7 +1,7 @@
 # Cookle Data Flow Inventory
 
 Source review updated September 26, 2026.
-Recipe-generation section reviewed October 24, 2026.
+Recipe model data flows reviewed November 23, 2026.
 Remote-configuration section reviewed October 20, 2026.
 
 ## Purpose
@@ -59,45 +59,35 @@ network call on this path. `[source confirmed]` —
 
 ### Recipe inference
 
-`RecipeFoundationModelInferenceOperations` uses `SystemLanguageModel.default`
-and `LanguageModelSession`. The app passes recipe text to Apple's system model
-on device. Apple's
-[SystemLanguageModel documentation](https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel)
-defines this type as the on-device model. This source-extraction path does not
-select a `PrivateCloudComputeLanguageModel`. `[source confirmed]` —
-`Cookle/Sources/Features/Recipe/Services/RecipeFoundationModelInferenceOperations.swift`.
+Import initially uses this device. On iOS 27 or later the user can select
+Private Cloud Compute (PCC) in the review form. Starting extraction sends the
+reviewed source text and extraction instructions to the selected model. The
+Infer Recipe shortcut processes locally. A separately named PCC action is
+available on iOS 27 or later. Local extraction can use deterministic rules when its model is
+unavailable. Photo OCR itself runs on device with either selection.
+`[source confirmed]` — `RecipeFoundationModelInferenceOperations`,
+`RecipeProcessingMethod+FoundationModels`, `InferRecipeIntent`, and `InferRecipeWithCloudIntent`.
 
-- **Recipient**: Apple's system model.
-- **Leaves device**: no recipe text is sent off device by this inference path.
-
-The deterministic fallback path used when the model is unavailable performs no
-network access. `[source confirmed]`
+- **Recipient**: the on-device model or Apple's PCC service, as selected.
+- **Leaves device**: only PCC extraction sends recipe text off device for model
+  processing. Website loading has its own network flow below.
 
 ### Creative recipe generation
 
-`RecipeModelGenerationOperations` sends the entered cooking request and app
-instructions to `PrivateCloudComputeLanguageModel` on supported iOS 27+ systems.
-Debug and Release builds declare the PCC entitlement; device builds require
-matching PCC-authorized signing. The app does not read the saved recipe
-collection for generation. The result enters the ordinary editable form without
-saving; Create or Update persists it only after review.
-`[source confirmed]` —
-`Cookle/Sources/Features/Recipe/Services/RecipeModelGenerationOperations.swift`
-and `Cookle/Sources/Features/Recipe/Views/InferRecipeFormView.swift`.
+Generation initially selects PCC on iOS 27 or later and this device on iOS 26.
+Starting generation sends the entered request and app instructions to the
+selected model. A repair of incomplete fields uses the same session. Neither
+path reads the saved recipe collection. The choice lasts for the open form.
+A failed request keeps its input for an explicit retry or change of method.
+Cancellation discards late results. Debug and Release declare the PCC
+entitlement. Device use of PCC requires matching signing and provisioning.
+`[source confirmed]` — `RecipeModelGenerationOperations`,
+`RecipeProcessingMethod+FoundationModels`, and `InferRecipeFormView`.
 
-Generation requires internet and available PCC quota. Unavailability, quota,
-network, and service failures stop generation without an on-device substitute
-or automatic retry. The request remains in the form for an explicit retry;
-cancellation prevents late results from being applied. The form explains PCC
-processing and identifies that method in the unsaved editor. Unsupported systems
-and devices hide AI creation. `[source confirmed]` — the same app adapter and
-`CookleLibrary/Sources/Recipe/RecipeGenerationOperations.swift`.
-
-- **Recipient**: Apple's PCC service.
-- **Retention**: generated content remains an unsaved form draft until saved.
-- **Leaves device**: yes, the entered cooking request and app instructions are
-  sent to PCC when the user starts generation. This path does not automatically
-  include saved recipes, diary entries, or photos.
+- **Recipient**: the on-device model or Apple's PCC service, as selected.
+- **Retention**: the draft enters the ordinary editor for review and explicit saving.
+- **Leaves device**: PCC generation sends the cooking request and app instructions
+  to Apple. Device generation processes them locally.
 
 ### Image Playground
 
@@ -284,7 +274,7 @@ conclusions. The updated policy source is separate from that published page.
 
 The updated `.github/pages/privacy.md` describes those four paths, the
 consent-managed advertising flow, and the conditional Settings privacy-options
-entry. Its effective date is 2026-09-30. Publication still requires the normal
+entry. That version took effect on 2026-09-30. Publication still requires the normal
 repository and Pages workflow.
 
 ### Framework claims checked against official contracts
@@ -293,7 +283,7 @@ repository and Pages workflow.
   CloudKit synchronization. The absence of an app-owned remote-notification
   registration call does not contradict that disclosure.
 - **"on-device language model"** matches the `SystemLanguageModel.default`
-  selected by the recipe inference code. Private Cloud Compute is a separate
+  selected by default for extraction. Private Cloud Compute is a separate
   model choice, not an automatic routing property of this type.
 
 These correct the earlier inventory's contrary claims; they do not establish

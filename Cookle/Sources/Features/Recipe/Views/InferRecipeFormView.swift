@@ -27,6 +27,7 @@ struct InferRecipeFormView: View {
     @Environment(\.dismiss)
     private var dismiss
 
+    @State private var method: RecipeProcessingMethod
     @State private var hasOpenedSource = false
     @State private var localText = ""
     @State private var sourceURL: URL?
@@ -44,17 +45,21 @@ struct InferRecipeFormView: View {
             if source == .generation {
                 RecipeGenerationInputView(
                     style: generationInputStyle,
+                    method: $method,
                     text: textBinding,
                     isLoading: isLoading,
                     requestsFocus: onInferenceApplied == nil
                 )
             } else {
-                RecipeRequestEditorView(
-                    text: textBinding,
-                    source: source,
-                    isLoading: isLoading,
-                    requestsFocus: source == .text
-                )
+                VStack(alignment: .leading) {
+                    RecipeProcessingMethodView(method: $method, source: source, isLoading: isLoading)
+                    RecipeRequestEditorView(
+                        text: textBinding,
+                        source: source,
+                        isLoading: isLoading,
+                        requestsFocus: source == .text
+                    )
+                }
                 .padding()
             }
         }
@@ -138,7 +143,7 @@ struct InferRecipeFormView: View {
         !isLoading
             && !hasPendingGenerationRequest
             && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && (source != .generation || RecipeProcessingMethod.privateCloudCompute.unavailableReason == nil)
+            && source.unavailableReason(for: method) == nil
     }
 
     @ToolbarContentBuilder var toolbarItems: some ToolbarContent {
@@ -155,8 +160,10 @@ struct InferRecipeFormView: View {
         ToolbarItem(placement: .confirmationAction) {
             Button(action: requestInference) {
                 Label {
-                    if source == .generation {
+                    if method == .privateCloudCompute {
                         Text("Create with PCC")
+                    } else if source == .generation {
+                        Text("Create on This Device")
                     } else {
                         Text("Create Draft")
                     }
@@ -191,6 +198,7 @@ struct InferRecipeFormView: View {
             initialValue: initialWebsiteSource ?? (source == .text ? model.importWebsiteSource : nil)
         )
         _sourceURL = State(initialValue: initialSourceURL ?? (source == .text ? model.importSourceURL : nil))
+        _method = State(initialValue: source.recommendedMethod)
         self.model = model
         self.source = source
         self.generationInputStyle = generationInputStyle
@@ -324,7 +332,8 @@ private extension InferRecipeFormView {
             var inference: RecipeInferenceResult
             if source == .generation {
                 inference = try await RecipeModelGenerationOperations.generate(
-                    request: text
+                    request: text,
+                    method: method
                 ) { status in
                     guard !Task.isCancelled else {
                         return
@@ -332,7 +341,7 @@ private extension InferRecipeFormView {
                     generationStatus = status
                 }
             } else {
-                inference = try await RecipeFoundationModelInferenceOperations.infer(text: text)
+                inference = try await RecipeFoundationModelInferenceOperations.infer(text: text, method: method)
             }
             if let websiteSource, websiteSource.text == text {
                 inference = websiteSource.grounding(inference)

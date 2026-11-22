@@ -1,6 +1,312 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Infer Recipe with Private Cloud Compute" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Infer Recipe with Private Cloud Compute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inferir receta con Private Cloud Compute"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déduire une recette avec Private Cloud Compute"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Computeでレシピを推定"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Private Cloud Compute 推断食谱"
+          }
+        }
+      }
+    },
+    "AI-generated drafts may contain errors or omissions. Before cooking, review the ingredients, quantities, steps, heating, and storage instructions. Generation may fail even when the model is available." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI-generated drafts may contain errors or omissions. Before cooking, review the ingredients, quantities, steps, heating, and storage instructions. Generation may fail even when the model is available."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los borradores generados por IA pueden contener errores u omisiones. Antes de cocinar, revisa los ingredientes, las cantidades, los pasos y las indicaciones de cocción y conservación. La generación puede fallar aunque el modelo esté disponible."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les brouillons générés par IA peuvent contenir des erreurs ou des omissions. Avant de cuisiner, vérifiez les ingrédients, les quantités, les étapes et les consignes de cuisson et de conservation. La génération peut échouer même si le modèle est disponible."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AIによる下書きには誤りや抜けが含まれることがあります。調理前に、材料、分量、手順、加熱・保存方法を確認してください。モデルが利用可能な場合でも生成に失敗することがあります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 生成的草稿可能包含错误或遗漏。烹饪前请核对食材、用量、步骤以及加热和储存说明。即使模型可用，生成也可能失败。"
+          }
+        }
+      }
+    },
+    "Adding a preference does not start generation." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding a preference does not start generation."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir una preferencia no inicia la generación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La génération ne démarre pas à l’ajout d’une préférence."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "希望を追加した時点では生成は始まりません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加偏好不会开始生成。"
+          }
+        }
+      }
+    },
+    "Enter ingredients or preferences below, then tap +." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter ingredients or preferences below, then tap +."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce ingredientes o preferencias abajo y toca +."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez les ingrédients ou vos préférences ci-dessous, puis touchez +."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下の欄に食材や希望を入力して、＋をタップしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在下方输入食材或偏好，然后轻点 +。"
+          }
+        }
+      }
+    },
+    "The recipe text shown here is sent to Apple’s Private Cloud Compute when you create the draft." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The recipe text shown here is sent to Apple’s Private Cloud Compute when you create the draft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al crear el borrador, el texto de la receta que se muestra aquí se envía a Private Cloud Compute de Apple."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsque vous créez le brouillon, le texte de la recette affiché ici est envoyé à Private Cloud Compute d’Apple."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下書きを作成すると、ここに表示されているレシピのテキストがAppleのPrivate Cloud Computeに送信されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建草稿时，此处显示的食谱文本将发送至 Apple 的Private Cloud Compute。"
+          }
+        }
+      }
+    },
+    "Create on This Device" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create on This Device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear en este dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer sur cet appareil"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスで作成"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此设备上创建"
+          }
+        }
+      }
+    },
+    "Process Using" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process Using"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procesar con"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traiter avec"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "処理先"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "处理方式"
+          }
+        }
+      }
+    },
+    "Private Cloud Compute is currently unavailable." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute is currently unavailable."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute no está disponible en este momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute est actuellement indisponible."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在、Private Cloud Computeは利用できません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute当前不可用。"
+          }
+        }
+      }
+    },
+    "Creating a draft sends your recipe request to Apple’s Private Cloud Compute." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating a draft sends your recipe request to Apple’s Private Cloud Compute."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al crear un borrador, tu solicitud se envía a Private Cloud Compute de Apple."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsque vous créez un brouillon, votre demande est envoyée à Private Cloud Compute d’Apple."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下書きを作成すると、入力した希望がAppleのPrivate Cloud Computeに送信されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建草稿时，您的食谱要求将发送至 Apple 的Private Cloud Compute。"
+          }
+        }
+      }
+    },
     "This Device" : {
       "localizations" : {
         "en" : {
@@ -1037,40 +1343,6 @@
         }
       }
     },
-    "AI-generated drafts may contain errors or omissions. Before cooking, review the ingredients, quantities, steps, heating, and storage instructions. Generation may fail even when PCC is shown as available." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI-generated drafts may contain errors or omissions. Before cooking, review the ingredients, quantities, steps, heating, and storage instructions. Generation may fail even when PCC is shown as available."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los borradores generados por IA pueden contener errores u omisiones. Antes de cocinar, revisa los ingredientes, las cantidades, los pasos y las instrucciones de cocción y conservación. La generación puede fallar aunque PCC aparezca como disponible."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les brouillons générés par l’IA peuvent contenir des erreurs ou des omissions. Avant de cuisiner, vérifiez les ingrédients, les quantités, les étapes et les consignes de cuisson et de conservation. La génération peut échouer même si PCC est indiqué comme disponible."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AIが作成する下書きには、誤りや不足が含まれる場合があります。調理前に材料・分量・手順、加熱や保存の方法を確認してください。PCCが利用可能と表示されていても、生成に失敗する場合があります。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 生成的草稿可能存在错误或遗漏。烹饪前，请检查食材、用量、步骤以及加热和保存方法。即使 PCC 显示为可用，也可能生成失败。"
-          }
-        }
-      }
-    },
     "AI-Generated Draft" : {
       "localizations" : {
         "en" : {
@@ -1781,40 +2053,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已添加 0 张。%lld 张无法加载。请重新选择照片。"
-          }
-        }
-      }
-    },
-    "Adding a preference does not run AI. Create with PCC sends the preferences listed here." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adding a preference does not run AI. Create with PCC sends the preferences listed here."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir una preferencia no ejecuta la IA. Crear con PCC envía las preferencias de esta lista."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter une préférence ne lance pas l’IA. Créer avec PCC envoie les préférences de cette liste."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "希望を追加するだけではAIは実行されません。「PCCで作成」で、この一覧の希望をまとめて送ります。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加偏好不会运行 AI。“使用 PCC 创建”会发送此处列出的偏好。"
           }
         }
       }
@@ -4466,13 +4704,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Cloud Computeに接続できませんでした。希望は保持されています。インターネット接続を確認して再試行してください。"
+            "value" : "Private Cloud Computeに接続できませんでした。入力内容は保持されています。インターネット接続を確認して再試行してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法连接到 Private Cloud Compute。你的需求已保留。请检查网络连接后重试。"
+            "value" : "无法连接到 Private Cloud Compute。已保留输入内容。请检查网络连接后重试。"
           }
         }
       }
@@ -4814,40 +5052,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通过 Private Cloud Compute 创建"
-          }
-        }
-      }
-    },
-    "Creates recipe ideas with Apple's Private Cloud Compute. Requires internet. If PCC is unavailable, your request stays here so you can try again later." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creates recipe ideas with Apple's Private Cloud Compute. Requires internet. If PCC is unavailable, your request stays here so you can try again later."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crea propuestas de recetas con Private Cloud Compute de Apple. Requiere internet. Si PCC no está disponible, tu solicitud se conserva aquí para que puedas volver a intentarlo más tarde."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crée des idées de recettes avec Private Cloud Compute d’Apple. Une connexion internet est nécessaire. Si PCC est indisponible, votre demande reste ici pour réessayer plus tard."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AppleのPrivate Cloud Computeでレシピ案を作成します。インターネット接続が必要です。PCCが利用できない場合も希望はこの画面に残り、後で再試行できます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用 Apple 的 Private Cloud Compute 创建食谱建议。需要联网。如果 PCC 不可用，你的需求会保留在此处，以便稍后重试。"
           }
         }
       }
@@ -6754,40 +6958,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "批量输入步骤"
-          }
-        }
-      }
-    },
-    "Enter ingredients or preferences below, add them with +, then choose Create with PCC." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter ingredients or preferences below, add them with +, then choose Create with PCC."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribe ingredientes o preferencias abajo, añádelos con + y elige Crear con PCC."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saisissez des ingrédients ou des préférences ci-dessous, ajoutez-les avec +, puis choisissez Créer avec PCC."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下に食材や希望を入力し、＋で追加してから「PCCで作成」を押します。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在下方输入食材或偏好，点按＋添加后，再选择“使用 PCC 创建”。"
           }
         }
       }
@@ -11313,13 +11483,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Cloud Computeで処理を完了できませんでした。希望は保持されています。時間をおいて再試行してください。"
+            "value" : "Private Cloud Computeで処理を完了できませんでした。入力内容は保持されています。時間をおいて再試行してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Cloud Compute 未能完成请求。你的需求已保留。请稍后重试。"
+            "value" : "Private Cloud Compute 未能完成请求。已保留输入内容。请稍后重试。"
           }
         }
       }
@@ -11348,13 +11518,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Cloud Computeでリクエストが制限されています。希望は保持されています。時間をおいて再試行してください。"
+            "value" : "Private Cloud Computeでリクエストが制限されています。入力内容は保持されています。時間をおいて再試行してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Cloud Compute 正在限制请求。你的需求已保留。请等待一段时间后再重试。"
+            "value" : "Private Cloud Compute 正在限制请求。已保留输入内容。请等待一段时间后再重试。"
           }
         }
       }
@@ -11417,13 +11587,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Cloud Computeが一時的に利用できません。希望は保持されています。時間をおいて再試行してください。"
+            "value" : "Private Cloud Computeが一時的に利用できません。入力内容は保持されています。時間をおいて再試行してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Cloud Compute 暂时不可用。你的需求已保留。请稍后重试。"
+            "value" : "Private Cloud Compute 暂时不可用。已保留输入内容。请稍后重试。"
           }
         }
       }
@@ -11452,13 +11622,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Cloud Computeの利用上限に達しました。希望は保持されています。上限がリセットされてから再試行してください。"
+            "value" : "Private Cloud Computeの利用上限に達しました。入力内容は保持されています。上限がリセットされてから再試行してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已达到 Private Cloud Compute 的使用上限。你的需求已保留。请在上限重置后重试。"
+            "value" : "已达到 Private Cloud Compute 的使用上限。已保留输入内容。请在上限重置后重试。"
           }
         }
       }
@@ -11867,41 +12037,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "食谱网址"
-          }
-        }
-      }
-    },
-    "Recipe creation requires Private Cloud Compute, which is currently unavailable. Try again later." : {
-      "comment" : "PCC-only recipe generation is not available; input is retained.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recipe creation requires Private Cloud Compute, which is currently unavailable. Try again later."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para crear recetas se necesita Private Cloud Compute, que no está disponible en este momento. Inténtalo más tarde."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La création de recettes nécessite Private Cloud Compute, qui est actuellement indisponible. Réessayez plus tard."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レシピ案の作成にはPrivate Cloud Computeが必要ですが、現在は利用できません。時間をおいて再試行してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "创建食谱需要 Private Cloud Compute，但目前不可用。请稍后重试。"
           }
         }
       }

@@ -13,7 +13,7 @@ struct RecipeRequestStackSection: View {
     var body: some View {
         Section {
             if preferences.isEmpty {
-                Text("Enter ingredients or preferences below, add them with +, then choose Create with PCC.")
+                Text("Enter ingredients or preferences below, then tap +.")
                     .foregroundStyle(.secondary)
             }
             ForEach(Array(preferences.enumerated()), id: \.offset) { _, preference in
@@ -34,7 +34,7 @@ struct RecipeRequestStackSection: View {
         } header: {
             Text("Recipe Request")
         } footer: {
-            Text("Adding a preference does not run AI. Create with PCC sends the preferences listed here.")
+            Text("Adding a preference does not start generation.")
         }
     }
 }

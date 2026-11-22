@@ -97,12 +97,13 @@ Cookle uses adaptive tab navigation.
 - Edit existing recipes with the same form model.
 - Duplicate an existing recipe into a new draft.
 - On supported systems and devices, Add Recipe and Recipe Tools offer
-  PCC recipe draft creation. A visible notice explains request failures and
+  on-device or Private Cloud Compute (PCC) recipe draft creation. A visible notice explains request failures and
   potentially incomplete or inaccurate drafts before generation, including
   reviewing quantities, heating, and storage instructions before cooking.
   Preferences are collected in a modal, and the generated draft is applied to
   the ordinary editor for explicit review and saving. Text import remains a
-  separate on-device extraction flow.
+  separate extraction flow. On iOS 27 the initial model is PCC for creation
+  and this device for extraction. Each screen owns its choice until dismissal.
 - Delete recipes from the detail screen, list context menus, or App Intents.
 - Show recipe detail with:
   - photo gallery
@@ -136,7 +137,7 @@ Cookle uses adaptive tab navigation.
   - camera OCR
 - OCR is powered by Vision text recognition.
 - Structured inference is powered by Foundation Models when available.
-- If model-based inference fails, Cookle falls back to heuristics that extract:
+- If the selected on-device model is unavailable, Cookle can use heuristics to extract:
   - recipe name from the first non-empty line
   - serving size from simple `serves N` or `for N` patterns
   - cooking time from simple `N minutes` patterns

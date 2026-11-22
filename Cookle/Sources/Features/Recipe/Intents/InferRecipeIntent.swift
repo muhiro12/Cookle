@@ -6,7 +6,6 @@
 //
 
 import AppIntents
-import FoundationModels
 
 @available(iOS 26.0, *)
 struct InferRecipeIntent: AppIntent {

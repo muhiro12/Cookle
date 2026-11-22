@@ -10,11 +10,19 @@ enum RecipeDraftSource: CaseIterable, Identifiable {
         self
     }
 
+    var recommendedMethod: RecipeProcessingMethod {
+        if #available(iOS 27.0, *), self == .generation {
+            return .privateCloudCompute
+        }
+        return .onDevice
+    }
+
     var isAvailable: Bool {
         switch self {
         case .generation:
             if #available(iOS 26.0, *) {
-                RecipeProcessingMethod.privateCloudCompute.isModelAvailable
+                RecipeProcessingMethod.onDevice.isModelAvailable
+                    || RecipeProcessingMethod.privateCloudCompute.isModelAvailable
             } else {
                 false
             }
@@ -49,5 +57,14 @@ enum RecipeDraftSource: CaseIterable, Identifiable {
         case .website:
             "link"
         }
+    }
+
+    @available(iOS 26.0, *)
+    func unavailableReason(for method: RecipeProcessingMethod) -> RecipeModelInferenceError? {
+        // Import can still extract source-grounded fields locally without the model.
+        if self != .generation, method == .onDevice {
+            return nil
+        }
+        return method.unavailableReason
     }
 }

@@ -21,10 +21,12 @@ surface and applies suggested fields to the ordinary unsaved Recipe form.
 Output from an external AI uses Import from Text without a dedicated mode.
 Manual entry remains available on the full supported OS baseline.
 
-The existing extraction adapter uses the on-device Foundation Models model
-when available and conservative deterministic extraction when unavailable.
-A failed model request reports an error and keeps its source for retry. This
-flow makes no external AI request. Creative PCC generation remains separate.
+Text review initially selects this device. On iOS 27 or later, the user
+can select Private Cloud Compute to process the reviewed text when creating
+the draft. Photo recognition remains local. If the on-device model is
+unavailable, its extraction path can use conservative deterministic rules.
+A failed request keeps the source for an explicit retry with either method.
+Reopening the review starts with the recommended method again.
 The extraction follow-up below evaluates text fidelity independently of OCR.
 
 The open form owns the latest imported source text. Cancelling text assistance,

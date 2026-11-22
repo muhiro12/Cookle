@@ -36,28 +36,6 @@ extension RecipeProcessingMethod {
         return false
     }
 
-    func session(instructions: String) throws -> LanguageModelSession {
-        switch self {
-        case .onDevice:
-            return .init(model: SystemLanguageModel.default, instructions: instructions)
-        case .privateCloudCompute:
-            if #available(iOS 27.0, *) {
-                return .init(model: Self.cloudModel, instructions: instructions)
-            }
-            throw RecipeModelInferenceError.cloudUnavailable
-        }
-    }
-
-    func inferenceError(_ error: any Error) -> RecipeModelInferenceError {
-        if let error = error as? RecipeModelInferenceError {
-            return error
-        }
-        if #available(iOS 27.0, *), self == .privateCloudCompute {
-            return .init(error: Self.classifiedCloudError(error))
-        }
-        return .init(error: error)
-    }
-
     @available(iOS 27.0, *)
     private static func classifiedCloudError(_ error: any Error) -> any Error {
         if error is CancellationError || error is RecipeGenerationError || error is RecipeModelInferenceError {
@@ -84,5 +62,27 @@ extension RecipeProcessingMethod {
         // Opaque framework errors can hide a rate limit, but private numeric
         // codes are not a stable contract for classifying the cause.
         return RecipeGenerationError.requestFailed
+    }
+
+    func session(instructions: String) throws -> LanguageModelSession {
+        switch self {
+        case .onDevice:
+            return .init(model: SystemLanguageModel.default, instructions: instructions)
+        case .privateCloudCompute:
+            if #available(iOS 27.0, *) {
+                return .init(model: Self.cloudModel, instructions: instructions)
+            }
+            throw RecipeModelInferenceError.cloudUnavailable
+        }
+    }
+
+    func inferenceError(_ error: any Error) -> RecipeModelInferenceError {
+        if let inferenceError = error as? RecipeModelInferenceError {
+            return inferenceError
+        }
+        if #available(iOS 27.0, *), self == .privateCloudCompute {
+            return .init(error: Self.classifiedCloudError(error))
+        }
+        return .init(error: error)
     }
 }

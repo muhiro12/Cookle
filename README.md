@@ -49,21 +49,17 @@ starts from the previous released candidate.
   the last or a random recipe, and creating diary entries.
 - Image Playground integration (iOS 18.1+) to generate dish photos from recipe
   content.
-- Editable AI recipe drafts use Apple's Private Cloud
-  Compute (iOS 27+ on supported devices). Describe ingredients, a dish, or
-  preferences, then edit the generated recipe in the ordinary form and improve
-  it after cooking.
-  Generation requires internet and available PCC quota. Network, quota, and
-  service errors keep the request for an explicit retry; there is no on-device
-  generation or automatic model substitution. The screen explains PCC processing,
-  and the unsaved editor identifies the method used without storing it as recipe
-  data. Drafts are saved only through the form's Create or Update action.
-  Manual entry and text/photo/website import remain available; their existing
-  on-device text extraction is unchanged.
-  Debug and Release builds use the main app's PCC entitlement. Device builds
-  require a matching PCC-authorized provisioning profile and signing identity.
-  Unsupported systems and devices hide AI creation instead of offering
-  on-device generation.
+- Recipe import and creative draft generation can run on this device (iOS 26+)
+  or through Apple's Private Cloud Compute (PCC, iOS 27+) on supported devices.
+  Import opens with this device selected. Generation opens with PCC selected
+  on iOS 27 and uses this device on iOS 26. Each form keeps the choice only
+  while open. Only submitting starts processing. PCC requires internet and
+  available quota. A failure keeps the input available for an explicit retry
+  or change of method.
+  The ordinary editor identifies the generation method until the draft is saved.
+  Create or Update saves the reviewed draft. Manual entry remains available.
+  Debug and Release builds declare the main app's PCC entitlement. Device
+  builds using PCC require matching provisioning and signing.
   AI creation is a secondary option in Add Recipe and Recipe Tools, with a
   persistent notice before generation. Requests may fail despite available
   status, and generated ingredients, amounts, steps, heating and storage
@@ -81,7 +77,7 @@ starts from the previous released candidate.
   multiline text field in a bottom safe-area bar accepts preferences directly,
   with a separate circular Add button. The input follows the software keyboard and retains
   pending text while the modal is open. Preferences can be deleted or edited
-  together; only Create with PCC runs generation and applies the draft to the
+  together. Creating a draft runs the selected model and applies the result to the
   ordinary unsaved recipe editor. Pending text must be added before creating
   a draft. Cancelling generation discards a late result; failed requests keep
   the entered preferences available in the modal for an explicit retry.
@@ -275,8 +271,9 @@ Cookle exposes several intents so users can automate their workflows.
 - Settings and navigation intents open the same route-based destinations used by
   deep links and widgets.
 - On iOS 26.0 and later, recipe inference uses Foundation Models when available
-  and falls back to deterministic extraction when the model is unavailable or
-  cannot produce a meaningful result.
+  and can use deterministic extraction when the selected on-device model is
+  unavailable. The Infer Recipe shortcut processes text locally. A separate
+  Infer Recipe with Private Cloud Compute action is available on iOS 27 or later.
 
 ## Deep links
 
