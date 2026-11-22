@@ -49,10 +49,12 @@ enum CookleDevelopmentStore {
     }
 
     private static func insertSamples(context: ModelContext, storeURL: URL) throws {
-        try DevelopmentSampleOperations.insert(context: context, storeURL: storeURL) { context in
-            // Reuse the existing fixtures offline; captures retain their own photo-loading path.
-            try CooklePreviewStore().prepare(context)
-        }
+        try DevelopmentSampleOperations.insert(
+            context: context,
+            storeURL: storeURL,
+            baseDate: .now,
+            photoData: CookleSamplePhotos.load()
+        )
     }
 }
 #endif

@@ -42,8 +42,25 @@ public enum DevelopmentSampleOperations {
             && configuration.cloudKitContainerIdentifier == nil
     }
 
-    /// The fixture closure must not save. This boundary owns the single commit and rollback.
+    /// Adds the ordinary fixtures to an empty, isolated on-disk development store.
     public static func insert(
+        context: ModelContext,
+        storeURL: URL,
+        baseDate: Date,
+        photoData: [SamplePhotoAsset: Data]
+    ) throws {
+        try insert(context: context, storeURL: storeURL) { context in
+            _ = try CookleSampleSeed.insert(
+                profile: .ordinary,
+                context: context,
+                reference: .init(date: baseDate, calendar: .current, locale: nil),
+                photoData: photoData
+            )
+        }
+    }
+
+    /// The fixture closure must not save. This boundary owns the single commit and rollback.
+    static func insert(
         context: ModelContext,
         storeURL: URL,
         create: (ModelContext) throws -> Void

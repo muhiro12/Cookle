@@ -3,22 +3,7 @@ import SwiftUI
 
 #if DEBUG
 struct DiaryRecipeSelectionPreview: View {
-    static let assembly: CookleAppAssembly = {
-        do {
-            let container = try ModelContainer(
-                for: Recipe.self,
-                configurations: .init(
-                    isStoredInMemoryOnly: true,
-                    cloudKitDatabase: .none
-                )
-            )
-            try CooklePreviewStore().prepare(container.mainContext)
-            try container.mainContext.save()
-            return CookleAppAssemblyFactory.preview(modelContainer: container)
-        } catch {
-            fatalError("Failed to prepare recipe selection preview: \(error)")
-        }
-    }()
+    static let assembly = CookleSampleDataContext.makeSharedContext()
 
     @Query(.recipes(.all))
     private var recipes: [Recipe]

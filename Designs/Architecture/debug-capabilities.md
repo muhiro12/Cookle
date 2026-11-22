@@ -34,8 +34,8 @@ Development assemblies isolate cooking sessions and Watch delivery and disable
 Spotlight indexing. They use the existing development ad configuration without
 bypassing subscription entitlements.
 
-The first creation of this development store inserts the existing offline
-`CooklePreviewStore` fixtures. Set
+The first creation of this development store inserts the ordinary offline
+fixtures from `CookleLibrary`. Set
 `CookleDevelopmentStore.automaticallyInsertsSamples` to `false` before creating a
 fresh store to inspect empty states. Reopening an existing store preserves edits
 and deliberate emptiness, regardless of that setting. A failed initial insertion
@@ -50,8 +50,8 @@ those newly pending fixtures. Repeated insertion into a populated store is
 rejected. Inspector deletion also requires the separate development store before
 entering the existing guarded mutation workflow.
 
-SwiftUI Previews and the specialized capture workflow retain their isolated
-in-memory stores and existing fixtures. Their setup path is separate from manual
+SwiftUI Previews and the capture workflow use the same fixture definitions in
+isolated in-memory stores. Their setup path is separate from manual
 insertion into the persistent development store. Use a deliberately prepared
 Release configuration to verify the normal user-store path.
 

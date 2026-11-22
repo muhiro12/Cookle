@@ -14,15 +14,16 @@ struct DevelopmentSampleOperationsTests: MutationRollbackTestSupport {
     func sampleInsertionCommitsOnceAndRejectsDuplicatesAfterReopen() throws {
         try withDiskStore { url in
             let context = try makeContext(at: url)
-            try DevelopmentSampleOperations.insert(context: context, storeURL: url) { context in
-                _ = makeRecipe(context: context, name: "Sample")
-            }
+            let baseDate = Date(timeIntervalSince1970: 1_789_344_000)
+            let expected = try CookleSampleStore.make(baseDate: baseDate)
+            try DevelopmentSampleOperations.insert(context: context, storeURL: url, baseDate: baseDate, photoData: [:])
             let reopened = try makeContext(at: url)
-            #expect(try reopened.fetch(.recipes(.all)).map(\.name) == ["Sample"])
+            #expect(try reopened.fetch(.recipes(.all)).map(\.name) == expected.recipes.map(\.name).sorted())
+            #expect(try DiagnosticRecordCounts.read(container: reopened.container).diaries == expected.diaries.count)
             #expect(throws: DevelopmentSampleOperations.SampleError.nonemptyStore) {
-                try DevelopmentSampleOperations.insert(context: reopened, storeURL: url) { _ in
-                    Issue.record("A nonempty store must never invoke the fixture builder.")
-                }
+                try DevelopmentSampleOperations.insert(
+                    context: reopened, storeURL: url, baseDate: baseDate, photoData: [:]
+                )
             }
         }
     }

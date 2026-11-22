@@ -5,6 +5,7 @@ import PackageDescription
 
 let kPackage = Package(
     name: "CookleLibrary",
+    defaultLocalization: "en",
     platforms: [
         .iOS(.v18),
         .watchOS(.v11)
@@ -31,6 +32,9 @@ let kPackage = Package(
                     name: "MHPlatformCore",
                     package: "MHPlatform"
                 )
+            ],
+            resources: [
+                .process("SampleData/Resources")
             ]
         ),
         .testTarget(
