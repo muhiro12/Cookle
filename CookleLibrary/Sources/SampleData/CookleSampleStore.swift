@@ -12,6 +12,8 @@ public struct CookleSampleStore {
     /// Diaries from newest to oldest.
     public let diaries: [Diary]
 
+    private let recipesByID: [SampleRecipeID: Recipe]
+
     /// Creates a fresh CloudKit-disabled store and saves only its fixture records.
     /// Missing photo assets are omitted. Pass a locale to pin the sample content language.
     public static func make(
@@ -43,6 +45,16 @@ public struct CookleSampleStore {
         // Navigation should only receive models with permanent store identifiers.
         try context.save()
         context.autosaveEnabled = true
-        return .init(container: modelContainer, recipes: records.recipes, diaries: records.diaries)
+        return .init(
+            container: modelContainer,
+            recipes: records.recipes,
+            diaries: records.diaries,
+            recipesByID: records.recipesByID
+        )
+    }
+
+    /// Looks up a canonical recipe by its fixture identity in this store.
+    public func recipe(for id: SampleRecipeID) -> Recipe? {
+        recipesByID[id]
     }
 }

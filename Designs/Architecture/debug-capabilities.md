@@ -57,7 +57,6 @@ Release configuration to verify the normal user-store path.
 
 ## Scope
 
-This implements the access and build-capability split proposed in #166. The
-broader settings information-architecture review (#140) and fixture consolidation
-and profiles (#152) remain separate work. No stored schema or export format
-changes are part of this boundary.
+This implements the access and build-capability split proposed in #166. See the
+[sample data guide](sample-data.md) for the shared profiles and capture workflow.
+The broader settings information-architecture review is tracked in #140.

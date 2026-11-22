@@ -100,21 +100,13 @@ private extension RecipePhotosSection {
 }
 
 #Preview("No Photos") {
-    let container: ModelContainer = {
-        do {
-            return try ModelContainer(
-                for: Recipe.self,
-                configurations: .init(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-            )
-        } catch {
-            fatalError("Failed to prepare photo preview: \(error)")
+    if let samples = try? CookleSampleStore.make(baseDate: .now),
+       let recipe = samples.recipe(for: .vegetableSoup) {
+        NavigationStack {
+            RecipePhotosSection()
+                .environment(recipe)
+                .navigationTitle(recipe.name)
         }
-    }()
-    let recipe = Recipe.create(context: container.mainContext, content: .init(name: "野菜スープ"))
-    NavigationStack {
-        RecipePhotosSection()
-            .environment(recipe)
-            .navigationTitle(recipe.name)
+        .cooklePreviewAppAssembly(CookleAppAssemblyFactory.preview(modelContainer: samples.container))
     }
-    .cooklePreviewAppAssembly(CookleAppAssemblyFactory.preview(modelContainer: container))
 }

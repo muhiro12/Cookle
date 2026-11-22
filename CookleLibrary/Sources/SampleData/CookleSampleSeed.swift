@@ -13,11 +13,13 @@ enum CookleSampleSeed {
     struct Records {
         var recipes: [Recipe] = []
         var diaries: [Diary] = []
+        var recipesByID: [SampleRecipeID: Recipe] = [:]
     }
 
     private static let diaryCount = 10
     private static let diaryDayStride = 8
     private static let photoOrderInterval: TimeInterval = 0.1
+    private static let additionalRecipeCount = 500
 
     static func insert(
         profile: CookleSampleProfile,
@@ -37,17 +39,59 @@ enum CookleSampleSeed {
         for (index, id) in creationOrder.enumerated() {
             let timestamp = reference.date.addingTimeInterval(TimeInterval(index - creationOrder.count))
             recipesByID[id] = try insertRecipe(
-                id.definition(locale: reference.locale),
+                id.definition(profile: profile, locale: reference.locale),
                 context: context,
                 timestamp: timestamp,
                 photoData: photoData
             )
         }
 
+        var recipes = SampleRecipeID.allCases.compactMap { recipesByID[$0] }
+        if profile == .largeLibrary {
+            recipes += insertLargeLibrary(templates: recipes, context: context, baseDate: reference.date)
+        }
         return .init(
-            recipes: SampleRecipeID.allCases.compactMap { recipesByID[$0] },
-            diaries: insertDiaries(context: context, reference: reference, recipesByID: recipesByID)
+            recipes: recipes,
+            diaries: insertDiaries(context: context, reference: reference, recipesByID: recipesByID),
+            recipesByID: recipesByID
         )
+    }
+
+    private static func insertLargeLibrary(
+        templates: [Recipe],
+        context: ModelContext,
+        baseDate: Date
+    ) -> [Recipe] {
+        let contents = templates.map(\.content)
+        return (1...additionalRecipeCount).map { index in
+            let template = contents[(index - 1) % contents.count]
+            let timestamp = baseDate.addingTimeInterval(TimeInterval(-contents.count - index))
+            let timestamps = PersistentTimestamps(created: timestamp, modified: timestamp)
+            let ingredients = template.ingredients.compactMap { row in
+                row.ingredient.map { ingredient in
+                    IngredientObject.restore(
+                        context: context,
+                        ingredient: ingredient,
+                        amount: row.amount,
+                        order: row.order,
+                        timestamps: timestamps
+                    )
+                }
+            }
+            return Recipe.restore(
+                context: context,
+                content: .init(
+                    name: "\(template.name) \(String(format: "%03d", index))",
+                    servingSize: template.servingSize,
+                    cookingTime: template.cookingTime,
+                    ingredients: ingredients,
+                    steps: template.steps,
+                    categories: template.categories,
+                    note: template.note
+                ),
+                timestamps: timestamps
+            )
+        }
     }
 
     private static func insertDiaries(

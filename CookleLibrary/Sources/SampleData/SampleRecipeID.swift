@@ -7,13 +7,18 @@ public enum SampleRecipeID: String, CaseIterable, Sendable {
     case chickenStirFry
     case vegetableSoup
     case pancakes
+
+    /// Resolves this fixture's display name in the same way as the sample store.
+    public func displayName(locale: Locale? = nil) -> String {
+        definition(profile: .ordinary, locale: locale).name
+    }
 }
 
 extension SampleRecipeID {
-    func definition(locale: Locale?) -> SampleRecipeDefinition {
+    func definition(profile: CookleSampleProfile, locale: Locale?) -> SampleRecipeDefinition {
         switch self {
         case .spaghettiCarbonara:
-            Self.makeSpaghettiCarbonara(locale: locale)
+            Self.makeSpaghettiCarbonara(profile: profile, locale: locale)
         case .beefStew:
             Self.makeBeefStew(locale: locale)
         case .chickenStirFry:

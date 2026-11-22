@@ -181,14 +181,19 @@ newer SwiftData schema.
 Debug builds can open production screens with isolated sample content by setting
 `COOKLE_CAPTURE_MODE=1`. The capture assembly uses an in-memory store, disables
 CloudKit, cooking-session persistence, Watch synchronization, and runtime service
-startup, and loads the existing localized sample records.
+startup, and loads the shared localized fixtures. See the
+[sample data guide](../../Designs/Architecture/sample-data.md) for the profiles
+and their supported scenarios.
 
 - `COOKLE_CAPTURE_PHOTO_DIRECTORY`: absolute path to the repository's `.Resources`
   directory, containing the sample cooking photos.
-- `COOKLE_CAPTURE_BASE_DATE`: ISO 8601 reference date for sample diary entries.
+- `COOKLE_CAPTURE_BASE_DATE`: ISO 8601 reference date for sample records.
+  Defaults to `2026-09-14T12:00:00Z`.
+- `COOKLE_CAPTURE_PROFILE`: `ordinary` (default), `empty`, `longText`, or
+  `largeLibrary`. The legacy `COOKLE_CAPTURE_EMPTY_STORE=1` selects `empty`.
 - `COOKLE_CAPTURE_SCREEN`: `diary`, `diaryDetail`, `diaryDetailWithRecipe`,
-  `recipe`, `recipeDetail`, `recipeForm`, `cooking`, or `photo`. `diaryDetail`
-  selects only the diary, so a compact iPhone layout shows the diary entry;
+  `recipe`, `recipeDetail`, `recipeForm`, `cooking`, `photo`, `search`, or
+  `dataImport`. `diaryDetail` selects only the diary, so a compact iPhone layout shows the diary entry;
   `diaryDetailWithRecipe` also selects a recipe for the iPad three-column layout.
   `recipeForm` opens the recipe edit sheet over the recipe detail. `cooking`
   starts a session for the first sample recipe and opens the cooking screen over
@@ -199,8 +204,10 @@ WatchConnectivity session with a fixed cooking session.
 
 - `COOKLE_CAPTURE_SCREEN`: `cookingStep`, `cookingTimers`, or `cookingEmpty`.
   `cookingTimers` starts scrolled to the quick timers and step navigation.
-- `COOKLE_CAPTURE_SNAPSHOT`: JSON `CookingSessionSnapshot`, encoded exactly like
-  the payload the companion app delivers. `cookingEmpty` ignores it.
+- `COOKLE_CAPTURE_SNAPSHOT`: Optional JSON `CookingSessionSnapshot` in the
+  companion payload format. When omitted, the Watch uses the shared primary
+  recipe and honors `COOKLE_CAPTURE_PROFILE` and `COOKLE_CAPTURE_BASE_DATE`.
+  `cookingEmpty` or the `empty` profile shows an inactive session.
 
 Use a dedicated Simulator. Set its system language and region as well as the
 app language; iPad status-bar dates follow the system settings. With `simctl`,

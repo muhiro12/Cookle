@@ -2311,6 +2311,41 @@
         }
       }
     },
+    "Long Carbonara Cooking Step" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring a large pot of salted water to a boil and cook the spaghetti for 8 minutes. Stir gently from the bottom occasionally to keep the strands from sticking. Before draining, set aside a little of the cooking water to loosen the sauce if needed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pon a hervir abundante agua con sal en una olla grande y cuece los espaguetis durante 8 minutos. Remueve suavemente desde el fondo de vez en cuando para que no se peguen. Antes de escurrirlos, reserva un poco del agua de cocción para aligerar la salsa si hace falta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portez une grande casserole d’eau salée à ébullition et faites cuire les spaghettis pendant 8 minutes. Remuez délicatement en partant du fond de temps en temps pour éviter qu’ils ne collent. Avant de les égoutter, réservez un peu d’eau de cuisson pour détendre la sauce si nécessaire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大きな鍋に湯を沸かして塩を加え、スパゲッティを8分ゆでる。麺がくっつかないよう、ときどき鍋の底からやさしく混ぜる。湯を切る前にゆで汁を少し取り分け、ソースが固い場合に使えるようにしておく。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用大锅将加盐的水煮沸，把意大利面煮 8 分钟。中途偶尔从锅底轻轻搅动，以免面条粘连。沥水前留出一些煮面水，必要时可用来调稀酱汁。"
+          }
+        }
+      }
+    },
     "Make a well in the center and pour in the milk, egg, and melted butter." : {
       "extractionState" : "manual",
       "localizations" : {

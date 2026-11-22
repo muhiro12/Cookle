@@ -1,4 +1,6 @@
 #if DEBUG
+import Foundation
+
 /// Screens reachable by a capture run without simulated user interaction.
 enum CookleCaptureScreen: String {
     case diary
@@ -9,6 +11,7 @@ enum CookleCaptureScreen: String {
     case recipeForm
     case cooking
     case photo
+    case search
     case dataImport
 
     /// Indicates whether the capture run opens the recipe edit form over the recipe detail.
@@ -35,8 +38,9 @@ enum CookleCaptureScreen: String {
     func apply(
         to navigationModel: MainNavigationModel,
         cookingSessionStore: CookingSessionStore,
-        recipes: [Recipe],
-        diaries: [Diary]
+        primaryRecipe: Recipe?,
+        diaries: [Diary],
+        baseDate: Date
     ) {
         switch self {
         case .diary:
@@ -49,25 +53,27 @@ enum CookleCaptureScreen: String {
             navigationModel.selectedDiary = diaries.first
             navigationModel.selectedDiaryRecipe = Self.firstLunchRecipe(
                 in: diaries.first
-            ) ?? recipes.first
+            ) ?? primaryRecipe
         case .recipe:
             navigationModel.selectedTab = .recipe
         case .recipeDetail,
              .recipeForm:
             navigationModel.selectedTab = .recipe
-            navigationModel.selectedRecipe = recipes.first
+            navigationModel.selectedRecipe = primaryRecipe
         case .cooking:
             navigationModel.selectedTab = .recipe
-            navigationModel.selectedRecipe = recipes.first
+            navigationModel.selectedRecipe = primaryRecipe
             // The cooking screen is presented over the recipe detail, so the
             // session has to exist before the view appears.
-            if let recipe = recipes.first {
-                cookingSessionStore.startSession(for: recipe)
+            if let primaryRecipe {
+                cookingSessionStore.startSession(for: primaryRecipe, startedAt: baseDate)
             }
         case .dataImport:
             navigationModel.isSettingsPresented = true
         case .photo:
             navigationModel.selectedTab = .photo
+        case .search:
+            navigationModel.selectedTab = .search
         }
     }
 }

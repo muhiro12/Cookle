@@ -1,12 +1,12 @@
 import Foundation
 
 // Keep each recipe and its full localization keys together.
-// swiftlint:disable line_length
+// swiftlint:disable function_body_length line_length
 extension SampleRecipeID {
-    static func makeSpaghettiCarbonara(locale: Locale?) -> SampleRecipeDefinition {
+    static func makeSpaghettiCarbonara(profile: CookleSampleProfile, locale: Locale?) -> SampleRecipeDefinition {
         let servingSize = 2
         let cookingTime = 30
-        return .init(
+        var definition = SampleRecipeDefinition(
             name: SampleDataStrings.localized("Spaghetti Carbonara", locale: locale),
             photoAssets: [.spaghettiCarbonara1, .spaghettiCarbonara2],
             servingSize: servingSize,
@@ -50,7 +50,13 @@ extension SampleRecipeID {
             ],
             note: SampleDataStrings.localized("Use freshly grated Parmesan for the best flavor.", locale: locale)
         )
+        if profile == .longText {
+            let longStep = SampleDataStrings.localized("Long Carbonara Cooking Step", locale: locale)
+            definition.steps.replaceSubrange(...1, with: [longStep])
+            definition.note = ([definition.note] + definition.steps).joined(separator: "\n\n")
+        }
+        return definition
     }
 }
 
-// swiftlint:enable line_length
+// swiftlint:enable function_body_length line_length

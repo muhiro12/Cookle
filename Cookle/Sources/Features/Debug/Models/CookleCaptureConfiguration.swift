@@ -11,6 +11,7 @@ enum CookleCaptureConfiguration {
         static let photoDirectory = "COOKLE_CAPTURE_PHOTO_DIRECTORY"
         static let baseDate = "COOKLE_CAPTURE_BASE_DATE"
         static let screen = "COOKLE_CAPTURE_SCREEN"
+        static let profile = "COOKLE_CAPTURE_PROFILE"
         static let emptyStore = "COOKLE_CAPTURE_EMPTY_STORE"
         static let timerDelivery = "COOKLE_CAPTURE_TIMER_DELIVERY"
     }
@@ -29,9 +30,15 @@ enum CookleCaptureConfiguration {
         isEnabled && ProcessInfo.processInfo.environment["COOKLE_CAPTURE_WATCH_SYNC"] == "1"
     }
 
-    /// Uses an empty isolated store to verify first-use presentation.
-    static var usesEmptyStore: Bool {
-        isEnabled && environmentValue(for: EnvironmentKey.emptyStore) == EnabledValue.enabled
+    /// The isolated fixture dataset, including support for the original empty-store flag.
+    static var profile: CookleSampleProfile {
+        if environmentValue(for: EnvironmentKey.emptyStore) == EnabledValue.enabled {
+            return .empty
+        }
+        guard let rawValue = environmentValue(for: EnvironmentKey.profile) else {
+            return .ordinary
+        }
+        return CookleSampleProfile(rawValue: rawValue) ?? .ordinary
     }
 
     /// Lets an isolated capture run schedule real timer notifications and
@@ -58,11 +65,12 @@ enum CookleCaptureConfiguration {
     }
 
     /// Fixed reference date that keeps visible sample dates deterministic.
-    static var baseDate: Date? {
-        guard let baseDateValue = environmentValue(for: EnvironmentKey.baseDate) else {
-            return nil
+    static var baseDate: Date {
+        guard let baseDateValue = environmentValue(for: EnvironmentKey.baseDate),
+              let date = ISO8601DateFormatter().date(from: baseDateValue) else {
+            return CookleSampleProfile.captureReferenceDate
         }
-        return ISO8601DateFormatter().date(from: baseDateValue)
+        return date
     }
 
     /// Screen the capture run opens, so every locale captures the same state.

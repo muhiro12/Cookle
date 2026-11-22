@@ -2,26 +2,9 @@
 import SwiftUI
 
 private struct WatchCookingPreviews: View {
-    enum Data {
-        private static let sampleTimestamp: TimeInterval = 1_789_344_000
-
-        private static let sampleDate = Date(timeIntervalSince1970: sampleTimestamp)
-        static var activeSnapshot: CookingSessionSnapshot {
-            .init(
-                recipeID: "watch-cooking-preview",
-                recipeName: "きのこと春野菜のクリームパスタ",
-                steps: [
-                    "大きな鍋に湯を沸かして塩を加え、パスタを8分ゆでる。ときどき底からやさしく混ぜ、麺がくっつかないようにする。ゆで汁を少し取り分けてから湯を切り、ソースの入ったフライパンに移す。",
-                    "きのこと春野菜を弱火で炒め、生クリームとゆで汁を加えて全体を混ぜる。",
-                    "皿に盛り、黒こしょうとチーズをふって温かいうちに食べる。"
-                ],
-                currentStepIndex: .zero,
-                activeTimer: nil,
-                updatedAt: sampleDate,
-                isActive: true
-            )
-        }
-    }
+    static let activeSnapshot = CookleSampleProfile.longText.cookingSnapshot(
+        locale: .init(identifier: "ja")
+    )
 
     @StateObject private var cookingSessionStore: WatchCookingSessionStore
 
@@ -59,19 +42,19 @@ private struct WatchCookingPreviews: View {
 }
 
 #Preview("Long Japanese Steps") {
-    WatchCookingPreviews(snapshot: WatchCookingPreviews.Data.activeSnapshot)
+    WatchCookingPreviews(snapshot: WatchCookingPreviews.activeSnapshot)
 }
 
 #Preview("Timer Idle") {
     WatchCookingPreviews(
-        snapshot: WatchCookingPreviews.Data.activeSnapshot,
+        snapshot: WatchCookingPreviews.activeSnapshot,
         showsTimerOnly: true
     )
 }
 
 #Preview("Timer Running") {
     WatchCookingPreviews(
-        snapshot: WatchCookingPreviews.Data.activeSnapshot.startingTimer(
+        snapshot: WatchCookingPreviews.activeSnapshot?.startingTimer(
             durationMinutes: 8
         ),
         showsTimerOnly: true
@@ -80,7 +63,7 @@ private struct WatchCookingPreviews: View {
 
 #Preview("Timer Expired") {
     WatchCookingPreviews(
-        snapshot: WatchCookingPreviews.Data.activeSnapshot.startingTimer(
+        snapshot: WatchCookingPreviews.activeSnapshot?.startingTimer(
             durationMinutes: 1,
             startedAt: .now.addingTimeInterval(-120)
         ),

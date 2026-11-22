@@ -9,6 +9,8 @@ enum WatchCaptureConfiguration {
     private enum EnvironmentKey {
         static let isEnabled = "COOKLE_CAPTURE_MODE"
         static let screen = "COOKLE_CAPTURE_SCREEN"
+        static let profile = "COOKLE_CAPTURE_PROFILE"
+        static let baseDate = "COOKLE_CAPTURE_BASE_DATE"
         static let snapshot = "COOKLE_CAPTURE_SNAPSHOT"
     }
 
@@ -30,13 +32,23 @@ enum WatchCaptureConfiguration {
         return captureScreen
     }
 
-    /// Cooking session decoded from the same payload the companion app delivers.
+    /// Uses a supplied companion payload or starts the shared fixture recipe.
     static var snapshot: CookingSessionSnapshot? {
-        guard !screen.showsInactiveSession,
-              let encodedSnapshot = environmentValue(for: EnvironmentKey.snapshot) else {
+        guard !screen.showsInactiveSession else {
             return nil
         }
-        return CookingSessionSnapshot.decoded(from: encodedSnapshot)
+        let profile = environmentValue(for: EnvironmentKey.profile)
+            .flatMap(CookleSampleProfile.init(rawValue:)) ?? .ordinary
+        guard profile != .empty else {
+            return nil
+        }
+        if let encodedSnapshot = environmentValue(for: EnvironmentKey.snapshot) {
+            return CookingSessionSnapshot.decoded(from: encodedSnapshot)
+        }
+        let baseDate = environmentValue(for: EnvironmentKey.baseDate).flatMap { date in
+            ISO8601DateFormatter().date(from: date)
+        } ?? CookleSampleProfile.captureReferenceDate
+        return profile.cookingSnapshot(startedAt: baseDate)
     }
 
     private static func environmentValue(for key: String) -> String? {
