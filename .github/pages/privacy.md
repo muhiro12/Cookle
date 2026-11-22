@@ -64,14 +64,17 @@ a nonpersistent web browsing data store for this flow.
 You can review and edit recipe text before creating a draft. Importing text
 from a photo, a website, or the clipboard starts with on-device processing
 selected. When creating a recipe idea from ingredients or preferences, Private
-Cloud Compute starts selected on supported iOS 27 or later systems. On those systems, you
-can choose the processing method before starting each request.
+Cloud Compute starts selected on supported iOS 27 or later systems. On those
+systems, you can choose the processing method before starting each request.
 
 When you choose this device, the recipe text or cooking request is processed
 locally. When you use Apple's Private Cloud Compute, Cookle sends the recipe
 text or cooking request and processing instructions to Apple. Photo text
 recognition happens on your device. Cookle has no developer-operated AI server.
-You review the draft in the recipe form and choose whether to save it. For
+In the app, you review the draft in the recipe form and choose whether to save it.
+In Shortcuts, Infer Recipe processes text on your device. Infer Recipe with
+Private Cloud Compute sends the supplied text to Apple. Both actions return
+the extracted fields to your shortcut without saving a recipe. For
 website imports, the source address is included in the editable recipe note.
 Saved recipes follow the device-storage and optional iCloud behavior described
 above. Cookle does not automatically attach images from the source website.
