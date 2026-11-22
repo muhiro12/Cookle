@@ -14,7 +14,7 @@ enum RecipeDraftSource: CaseIterable, Identifiable {
         switch self {
         case .generation:
             if #available(iOS 26.0, *) {
-                RecipeModelGenerationOperations.isAvailable
+                RecipeProcessingMethod.privateCloudCompute.isModelAvailable
             } else {
                 false
             }

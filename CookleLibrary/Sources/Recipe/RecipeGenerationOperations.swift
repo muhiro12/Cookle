@@ -51,15 +51,30 @@ public enum RecipeGenerationOperations {
         generateWithCloud: () async throws -> RecipeInferenceResult,
         onStatus: (RecipeGenerationStatus) -> Void
     ) async throws -> RecipeInferenceResult {
+        try await generate(
+            method: .privateCloudCompute,
+            unavailableReason: unavailableReason,
+            using: { _ in try await generateWithCloud() },
+            onStatus: onStatus
+        )
+    }
+
+    /// Runs the chosen method once. Cancellation takes precedence over a late response.
+    public static func generate(
+        method: RecipeProcessingMethod,
+        unavailableReason: (any Error)?,
+        using generateRecipe: (RecipeProcessingMethod) async throws -> RecipeInferenceResult,
+        onStatus: (RecipeGenerationStatus) -> Void
+    ) async throws -> RecipeInferenceResult {
         try Task.checkCancellation()
         if let unavailableReason {
             throw unavailableReason
         }
 
-        onStatus(.privateCloudCompute)
+        onStatus(method)
         try Task.checkCancellation()
         do {
-            let recipe = try await generateWithCloud()
+            let recipe = try await generateRecipe(method)
             try Task.checkCancellation()
             return recipe
         } catch {

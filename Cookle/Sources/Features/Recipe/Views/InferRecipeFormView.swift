@@ -138,7 +138,7 @@ struct InferRecipeFormView: View {
         !isLoading
             && !hasPendingGenerationRequest
             && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && (source != .generation || RecipeModelGenerationOperations.canGenerate)
+            && (source != .generation || RecipeProcessingMethod.privateCloudCompute.unavailableReason == nil)
     }
 
     @ToolbarContentBuilder var toolbarItems: some ToolbarContent {

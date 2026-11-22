@@ -21,6 +21,24 @@ struct RecipeGenerationRoutingTests {
         )
     }
 
+    @Test(arguments: [RecipeProcessingMethod.onDevice, .privateCloudCompute])
+    func generation_uses_and_reports_the_selected_method(method: RecipeProcessingMethod) async throws {
+        var calls = [RecipeProcessingMethod]()
+        var statuses = [RecipeGenerationStatus]()
+        let result = try await RecipeGenerationOperations.generate(
+            method: method,
+            unavailableReason: nil,
+            using: { selectedMethod in
+                calls.append(selectedMethod)
+                return recipe
+            },
+            onStatus: { statuses.append($0) }
+        )
+        #expect(result == recipe)
+        #expect(calls == [method])
+        #expect(statuses == [method])
+    }
+
     @Test
     func a_successful_cloud_request_returns_one_draft() async throws {
         var cloudCalls = 0

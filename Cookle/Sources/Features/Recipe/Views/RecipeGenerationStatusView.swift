@@ -21,6 +21,16 @@ struct RecipeGenerationStatusView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Layout.spacing) {
             switch status {
+            case .onDevice:
+                Label {
+                    if isCompleted {
+                        Text("Created on This Device")
+                    } else {
+                        Text("This Device")
+                    }
+                } icon: {
+                    Image(systemName: "cpu")
+                }
             case .privateCloudCompute:
                 Label {
                     if isCompleted {

@@ -7,11 +7,11 @@ struct RecipeGenerationControlsView: View {
 
     var body: some View {
         RecipeGenerationStatusView(status: .privateCloudCompute)
-        if !isLoading, let reason = RecipeModelGenerationOperations.unavailableReason {
-            Text(RecipeModelInferenceError(error: reason).localizedDescription)
+        if !isLoading, let reason = RecipeProcessingMethod.privateCloudCompute.unavailableReason {
+            Text(reason.localizedDescription)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-        } else if RecipeModelGenerationOperations.isApproachingCloudLimit {
+        } else if RecipeProcessingMethod.privateCloudCompute.isApproachingLimit {
             Text("Private Cloud Compute is nearing its daily usage limit.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
