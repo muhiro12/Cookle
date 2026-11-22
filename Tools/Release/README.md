@@ -1,8 +1,8 @@
 # Cookle release tools
 
-This isolated macOS SwiftPM package pins Apogee **1.5.0** for Cookle release
+This isolated macOS SwiftPM package pins Apogee **1.8.0** for Cookle release
 preparation. The published tag resolves to
-`5492b06b750833fc945ae0fd041e011351d131d2`. Commit `Package.resolved` with any
+`1be65f954d3cfe44b3dd4e1e3b7f9718bd2b4ae2`. Commit `Package.resolved` with any
 intentional dependency update. No app, library, Widget, or Watch target links
 Apogee.
 
@@ -148,7 +148,7 @@ the exact candidate commit, Cloud toolchain/build, tests, signed archive,
 TestFlight checks, metadata, and remaining product gates before submission.
 Treat screenshot updates and version-setting writes as separate release
 decisions. Follow Apogee's dry-run, private recovery, and read-back requirements
-before applying them. Apogee 1.5 uses Apple's App Asset Library for production
+before applying them. Apogee uses Apple's App Asset Library for production
 screenshots, including `IPHONE_DUO`. Use Asset Library display classes instead
 of legacy `APP_*` directory names; Apple's current specifications determine
 accepted dimensions and placement groups.
