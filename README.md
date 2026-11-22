@@ -406,7 +406,7 @@ rediscover and restore its destination. Report any restoration failure.
   observations in `CookleSchemaResearchTests`. Run it initially and again when
   the declared schema, storage, model, dependency, or fixture inputs change, or
   when Xcode, Swift, the Simulator SDK, or the test runtime changes.
-  The input scope is recorded in `ci_scripts/push_verification.json`.
+  The input scope is recorded in `ci_scripts/schema_research.json`.
   Preserve its raw logs, diagnostic counts, native results, and assertion meaning.
   A passing observation characterizes possible data loss; it does not prove safety.
   See the [store upgrade paths](Designs/Overviews/cookle-store-upgrade-paths.md#6-synthetic-downgrade-exposes-a-data-loss-risk)
@@ -541,28 +541,7 @@ Xcode-native build and test evidence is owned by the active integration. The
 repository keeps `.build/ci/shared/DerivedData` as a compatibility DerivedData
 location.
 
-## Optional Local Push Verification
-
-`ci_scripts/push_verification.json` declares the `Cookle` build, the complete
-ordinary `CookleLibrary` plan, and retained rules. The Cookle adapter also requires
-a separate schema-research observation matching the declared inputs and native
-environment. An unrelated app-view or prose change can reuse that observation;
-a storage or environment change requires another research run.
-The optional local hook invokes
-`python3 ci_scripts/lib/agent_verification.py push <remote-name> <remote-location>`.
-It requires the installed `ci-verify-and-summarize` skill; set
-`CI_VERIFICATION_SKILL` for a non-default installation. Missing helpers or
-unsupported versions leave verification incomplete. Ordinary builds, rules,
-and Xcode Cloud do not require the skill.
-
-Set `CI_VERIFICATION_EVIDENCE=1` when capturing retained rules for a receipt.
-This binds strict SwiftLint execution to the registered project artifact, tracked
-package pin, and complete tracked Swift input list. Source searches distinguish
-no match from execution failure. The hook matches private `.git/push-verification`
-evidence without rerunning QA or scanners. Follow the skill's
-[receipt procedure](https://github.com/muhiro12/agent-skills/blob/main/ci-verify-and-summarize/references/push-verification.md)
-for complete native results, zero diagnostics, full outgoing-history scan/review,
-compatibility checks, and receipt refresh. Activation and publication are separate.
+## Recording schema research
 
 Capture the complete `CookleSchemaResearch` plan separately, without requesting
 a clean-diagnostics QA record. After reviewing every raw warning/error candidate
@@ -578,10 +557,7 @@ python3 ci_scripts/lib/schema_research.py record \
 The review binds each candidate to its raw line and hash, native test ID,
 committed test source and hash, start/pass span, and contextual reason. The
 observation retains the capture and native artifacts with `status: observed`
-and `safety_proof: false`; it cannot satisfy ordinary zero-warning QA. Add its
-store-relative `result.json` path to the private receipt under
-`schema_research[<proposed-commit>]`. Missing or stale observations stop the
-optional push hook without rerunning tests or hiding diagnostics.
+and `safety_proof: false`. Keep the observation directory private.
 
 ## Screenshots
 

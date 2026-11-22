@@ -121,7 +121,7 @@ plan retains corrupt-store and failed-validation recovery checks and requires
 zero raw warnings. Research preserves all raw diagnostics and their counts, with
 exact assertion context; a passed research plan is not data-loss safety evidence.
 Repeat research when the declared schema/storage/model/dependency/fixture inputs
-or Xcode/Swift/SDK/runtime change, as recorded in `ci_scripts/push_verification.json`.
+or Xcode/Swift/SDK/runtime change, as recorded in `ci_scripts/schema_research.json`.
 
 This is a characterization of one local schema shape on the test
 runtime. It is **not** a run of an older released binary, a real future schema,
