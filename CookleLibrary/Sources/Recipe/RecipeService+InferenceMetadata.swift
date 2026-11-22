@@ -22,7 +22,7 @@ extension RecipeService {
         guard let statement = cookingTimeStatement(in: text) else {
             return .zero
         }
-        let value = halfwidthDigits(in: statement)
+        let value = statement.folding(options: .widthInsensitive, locale: nil)
         let minutesInHeading = #"(?i)[（(](?:minutes|minutos|分|分钟)[）)]\s*[:：]?\s*\d+\s*$"#
         if value.range(of: minutesInHeading, options: .regularExpression) != nil,
            !CookingDurationText.containsAmbiguousMinutes(in: value) {

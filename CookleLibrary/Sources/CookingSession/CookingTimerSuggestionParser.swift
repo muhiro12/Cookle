@@ -6,10 +6,7 @@ public enum CookingTimerSuggestionParser {
     public static func suggestedTimer(
         for step: String
     ) -> CookingTimerSuggestion? {
-        let normalizedStep = (step.applyingTransform(
-            .fullwidthToHalfwidth,
-            reverse: false
-        ) ?? step).lowercased()
+        let normalizedStep = step.folding(options: .widthInsensitive, locale: nil)
         guard let minutes = CookingDurationText.wholeMinutes(in: normalizedStep),
               minutes > .zero,
               CookingSessionTimerSnapshot.seconds(forMinutes: minutes) != nil else {

@@ -130,9 +130,12 @@ struct RecipeInferenceLanguageCorpusTests {
             "Whisk for 1.5 minutes.",
             "Whisk for 1/2 minute.",
             "Whisk for 1 1/2 minutes.",
+            "Whisk for 1½ minutes.",
+            "Whisk for １．５ minutes.",
             "Bake for 10-15 minutes.",
             "Simmer for 2 to 3 minutes.",
             "Roast for 1 hour.",
+            "Cook for 1 h 30 min.",
             "Bake for 180°C."
         ]
     )

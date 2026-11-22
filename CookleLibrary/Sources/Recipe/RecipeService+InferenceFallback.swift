@@ -39,9 +39,9 @@ extension RecipeService {
     static let fallbackServingSizePattern = #"""
         (?ix)
         (?: serves | servings | serving \s+ size | 人数 ) \s* [:：]? \s* \d+
-        | \b for \s* \d+ (?!\d|\s*(?:\d+\s*)?[.,/]\s*\d)
+        | \b for \s* \d+ (?!\d|\s*\p{No}|\s*(?:\d+\s*)?[.,/⁄]\s*\d)
         (?! \s* (?: (?: [-–—~〜～] | to | or ) \s* \d+ \s* )?
-        (?: min | hour | hr | sec | ° | degree ) )
+        (?: min | hour | hr | h (?![a-z]) | sec | ° | degree ) )
         | \d+ \s* (?: servings? | people | persons? | 人分 | 人前 )
         """#
 
@@ -205,9 +205,7 @@ extension RecipeService {
             headings: stepSectionHeadings,
             joinsIndentedContinuations: true
         )
-        let sourceText = halfwidthDigits(
-            in: lines.joined(separator: " ")
-        )
+        let sourceText = lines.joined(separator: " ").folding(options: .widthInsensitive, locale: nil)
 
         return .init(
             name: fallbackName(from: lines),
@@ -222,24 +220,6 @@ extension RecipeService {
             note: fallbackSectionItems(from: lines, headings: noteSectionHeadings)
                 .joined(separator: "\n")
         )
-    }
-
-    /// Replaces full-width digits, common in Japanese text, with ASCII digits.
-    static func halfwidthDigits(
-        in value: String
-    ) -> String {
-        let fullwidthDigits: ClosedRange<Unicode.Scalar> = "０"..."９"
-        let fullwidthOffset = fullwidthDigits.lowerBound.value - ("0" as Unicode.Scalar).value
-        var scalars = String.UnicodeScalarView()
-        for scalar in value.unicodeScalars {
-            if fullwidthDigits.contains(scalar),
-               let halfwidthScalar = Unicode.Scalar(scalar.value - fullwidthOffset) {
-                scalars.append(halfwidthScalar)
-            } else {
-                scalars.append(scalar)
-            }
-        }
-        return String(scalars)
     }
 
     static func extractedNumber(

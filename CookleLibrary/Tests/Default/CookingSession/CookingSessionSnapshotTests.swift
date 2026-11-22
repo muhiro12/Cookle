@@ -54,7 +54,7 @@ struct CookingSessionSnapshotTests {
             for: "Bake for 10 min until golden."
         )
         let englishLong = CookingTimerSuggestionParser.suggestedTimer(
-            for: "Rest for 10 minutes before serving."
+            for: "Rest for 10 minutes. 30 seconds before the end, add parsley."
         )
         let japanese = CookingTimerSuggestionParser.suggestedTimer(
             for: "１０分ほど煮込む。"
@@ -71,6 +71,12 @@ struct CookingSessionSnapshotTests {
         "Rest for 5–10 minutes.",
         "Cocinar durante 1 hora y 30 minutos.",
         "Cocinar durante 5 a 10 minutos.",
+        "Cocinar entre 5 y 10 minutos.",
+        "Cocinar durante 1 minuto y medio.",
+        "5分から10分煮る。",
+        "30秒〜1分待つ。",
+        "１．５分温める。",
+        "Simmer for 1 hr. 30 min.",
         "Rest for 1 minute and 30 seconds.",
         "１分３０秒煮る。",
         "Simmer for 1 hour and 30 minutes.",
