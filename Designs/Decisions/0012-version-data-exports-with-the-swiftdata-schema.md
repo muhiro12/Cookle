@@ -4,6 +4,8 @@
 - Status: Accepted
 - Amendment: October 25, 2026, separates shared evolution semantics from file
   import execution; see [#162](https://github.com/muhiro12/Cookle/issues/162).
+- Amendment: November 23, 2026, clarifies the purpose of whole-library
+  export; see [#167](https://github.com/muhiro12/Cookle/issues/167).
 
 ## Context
 
@@ -21,6 +23,17 @@ file did not record which schema wrote it. Readers accepted exactly one value of
 each, so the first change to any of them had no defined upgrade path.
 
 ## Decision
+
+### Purpose of whole-library export
+
+Whole-library export primarily lets people use their records with tools they
+choose, including AI tools. A tool can read the recipes, diary entries, and tags
+in `manifest.json` and use the associated files in `photos/`.
+
+Import supports transfer to another device soon after export. Cookle also
+offers export before importing or deleting data so people can recover their
+previous library. Settings explains external use first and keeps recovery
+guidance alongside those actions.
 
 ### Name and file type
 

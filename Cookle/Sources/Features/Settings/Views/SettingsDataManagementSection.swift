@@ -32,22 +32,28 @@ struct SettingsDataManagementSection: View {
         } header: {
             Text("Manage")
         } footer: {
-            if isICloudEnabled {
+            VStack(alignment: .leading) {
                 Text(
                     """
-                    Export your data to keep a copy you can import on any device. Export before \
-                    importing or deleting, because neither can be undone. Imports and Delete All sync \
-                    to other devices using the same iCloud account.
+                    Export your recipes, diary entries, and photos for use in other apps. \
+                    To transfer them to another device, import the file there soon after exporting.
                     """
                 )
-            } else {
-                Text(
-                    """
-                    Export your data to keep a copy you can import on any device. Export before \
-                    importing or deleting, because neither can be undone. Delete All permanently \
-                    removes recipes, diaries, tags, and photos from this device.
-                    """
-                )
+                if isICloudEnabled {
+                    Text(
+                        """
+                        Export before importing or deleting, because neither can be undone. \
+                        Imports and Delete All sync to other devices using the same iCloud account.
+                        """
+                    )
+                } else {
+                    Text(
+                        """
+                        Export before importing or deleting, because neither can be undone. \
+                        Delete All permanently removes recipes, diaries, tags, and photos from this device.
+                        """
+                    )
+                }
             }
         }
         .task(id: exportRequestID) {
