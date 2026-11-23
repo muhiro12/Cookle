@@ -42,9 +42,10 @@ and deliberate emptiness, regardless of that setting. A failed initial insertion
 is reported; reopening does not silently retry it.
 
 Create Preview Diaries remains a manual action independent of the initial-seeding
-setting. Its operation checks the exact development store URL, rejects CloudKit,
-shared, read-only, in-memory, and multi-configuration stores, requires no pending
-edits, and checks all eight model types for emptiness. Fixture generation and the
+setting. The library owns the expected location for both opening and insertion.
+It rejects redirected development paths and App Group, CloudKit, read-only,
+in-memory, and multi-configuration stores. Insertion requires no pending edits
+and checks all eight model types for emptiness. Fixture generation and the
 single save run synchronously with autosave disabled; a failure rolls back only
 those newly pending fixtures. Repeated insertion into a populated store is
 rejected. Inspector deletion also requires the separate development store before
