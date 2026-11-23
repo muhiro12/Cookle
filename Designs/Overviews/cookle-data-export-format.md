@@ -12,12 +12,16 @@ A `.cookle` file is a package directory with the uniform type
 `com.muhiro12.Cookle.data`, conforming to `com.apple.package`:
 
 ```text
-Cookle-Export-20260929-101500.cookle/
+Cookle-Export-2026-09-29_10-15-00+0900.cookle/
 ├── manifest.json
 └── photos/
     ├── photo-000001.jpeg
     └── photo-000002.heic
 ```
+
+The suggested filename uses local export time and its numeric UTC offset.
+People can rename the package while keeping the `.cookle` extension.
+Import works with earlier suggested names and custom names.
 
 The root holds exactly `manifest.json` and `photos`. Symbolic links, extra
 entries, and nested folders are rejected.

@@ -35,7 +35,7 @@ struct DataImportView: View {
                 contentTypes: [
                     .cookleData
                 ],
-                defaultFilename: model.exportFilename
+                defaultFilename: exportDocument?.suggestedFilename
             ) { result in
                 exportDocument = nil
                 if case .failure(let error) = result {

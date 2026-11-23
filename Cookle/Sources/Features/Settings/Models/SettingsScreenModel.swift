@@ -24,7 +24,6 @@ final class SettingsScreenModel {
     var isSubscriptionTipEligible = false
     var isShortcutsTipEligible = false
     var exportDocument: CookleDataArchiveDocument?
-    var exportFilename = "Cookle-Export.cookle"
     var pendingImport: PendingDataImport?
     var importErrorMessage: String?
     var errorMessage: String?
@@ -77,7 +76,6 @@ final class SettingsScreenModel {
                     modelContainer: modelContainer
                 )
             )
-            exportFilename = Self.exportFilename()
             isDataExporterPresented = true
         } catch is CancellationError {
             // Leaving Settings cancels export preparation without showing an error.
@@ -271,15 +269,6 @@ final class SettingsScreenModel {
 }
 
 extension SettingsScreenModel {
-    static func exportFilename(now: Date = .now) -> String {
-        let formatter = DateFormatter()
-        formatter.calendar = .init(identifier: .gregorian)
-        formatter.locale = .init(identifier: "en_US_POSIX")
-        formatter.timeZone = .current
-        formatter.dateFormat = "yyyyMMdd-HHmmss"
-        return "Cookle-Export-\(formatter.string(from: now)).cookle"
-    }
-
     static func mergeMessage(_ summary: CookleDataImportSummary) -> String {
         // Whole sentences rather than joined fragments: word order and the
         // position of each count differ per language.
