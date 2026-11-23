@@ -224,11 +224,8 @@ private extension CookleAppAssemblyFactory {
         isolatesRemoteUpdates: Bool
     ) -> CookleAppServices {
         let updateLogger = logging.logger(category: "RemoteUpdate", source: #fileID)
-        let remoteConfigurationService = RemoteConfigurationService(
-            updates: CookleRemoteUpdateConfiguration.makeOperations(
-                isIsolated: isolatesRemoteUpdates,
-                logger: updateLogger
-            ),
+        let remoteConfigurationService = CookleRemoteUpdateConfiguration.makeService(
+            isIsolated: isolatesRemoteUpdates,
             logger: updateLogger
         )
         let routePipeline = MainRouteService.makeRoutePipeline(

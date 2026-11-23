@@ -336,6 +336,18 @@ Universal Links require Apple App Site Association (AASA) deployment for
   identity-validated publication checks in the Japanese storefront. Startup and
   foreground transitions restore and refresh the same controller used by the
   app and shortcuts. The first headless mutation also restores cached evidence.
+- Cookle also reads `features.announcements` from that request on launch and
+  foreground refresh. An active notice appears above the main tabs. Tap its
+  title to read all current notices in publication order. The app selects
+  plain text for its language and filters by the installed marketing version
+  and publication dates. While the app stays open, the banner and its detail
+  list recheck visibility every minute. Schedule notices for at least a full
+  minute. A fetched feed can be displayed for up to 24 hours in the current
+  app session. An empty, removed, or invalid section clears it on refresh.
+  To publish or withdraw a notice after release, update the announcement
+  section of `cookle/app.json` in MHAppConfig. Keep the update policy revision
+  when editing only notices. See the
+  [publication format and validation steps](https://github.com/muhiro12/MHPlatform/blob/1.24.0/Designs/Architecture/announcements.md#publication-format).
 - A confirmed required update blocks user-data mutations, including imports,
   replacement, and deletion. The update notice can be dismissed to keep reading
   and exporting. Missing, expired, or unavailable evidence allows offline editing;
