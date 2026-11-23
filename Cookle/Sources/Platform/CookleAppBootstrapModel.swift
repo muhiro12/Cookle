@@ -314,7 +314,13 @@ private extension CookleAppBootstrapModel {
         startupLogger: MHLogger
     ) {
         appAssembly = assembly
+        #if DEBUG
+        if !CookleCaptureConfiguration.isEnabled {
+            CookleShortcuts.updateAppShortcutParameters()
+        }
+        #else
         CookleShortcuts.updateAppShortcutParameters()
+        #endif
         startupLogger.notice(
             "startup wiring finished in \(Self.durationMilliseconds(since: startupStartedAt)) ms"
         )

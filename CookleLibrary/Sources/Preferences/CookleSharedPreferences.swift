@@ -7,7 +7,7 @@ public enum CookleSharedPreferences {
     public static let appGroupIdentifier = UserDefaults.appGroupIdentifier
 
     private static var store: MHPreferenceStore {
-        .init(selection: .suite(appGroupIdentifier))
+        .init(selection: CooklePreferenceDomains.shared)
     }
 
     /// Returns the shared string value visible to both the app and extensions.

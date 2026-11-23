@@ -68,6 +68,15 @@ struct CookleApp: App {
         // scene builds its hierarchy.
         MHTheme.standard.configureNativeAppearance()
 
+        #if DEBUG
+        if CookleCaptureConfiguration.isEnabled {
+            let model = CookleAppBootstrapModel(logging: .preview())
+            _bootstrapModel = State(wrappedValue: model)
+            model.start(notificationAppDelegate: notificationAppDelegate)
+            return
+        }
+        #endif
+
         // Must happen here, not in the scene: an App Intent can launch this
         // process without a scene, and its dependencies have to be registered
         // before `perform()` runs.

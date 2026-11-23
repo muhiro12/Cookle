@@ -53,8 +53,12 @@ final class NotificationService: NSObject {
             logger: syncLogger
         )
         super.init()
-        notificationCenter.delegate = self
-        registerNotificationCategories()
+        if handlesNotificationResponses {
+            notificationCenter.delegate = self
+        }
+        if deliversSuggestions {
+            registerNotificationCategories()
+        }
         if recordsUsage {
             observeForegroundUsage()
         }
@@ -73,6 +77,9 @@ final class NotificationService: NSObject {
     }
 
     func requestSettingsAuthorizationIfNeeded() async {
+        guard deliversSuggestions else {
+            return
+        }
         await refreshAuthorizationStatus()
 
         guard authorizationStatus == .notDetermined else {
@@ -93,6 +100,9 @@ final class NotificationService: NSObject {
     }
 
     func refreshAuthorizationStatus() async {
+        guard deliversSuggestions else {
+            return
+        }
         let settings = await notificationCenter.notificationSettings()
         await MainActor.run {
             authorizationStatus = settings.authorizationStatus
@@ -100,6 +110,9 @@ final class NotificationService: NSObject {
     }
 
     func refreshScheduledSuggestionDates() async {
+        guard deliversSuggestions else {
+            return
+        }
         let requests = await notificationCenter.pendingNotificationRequests()
         guard isAuthorizationGranted, CooklePreferences.suggestionNotificationMode != .off else {
             scheduledSuggestionDates = []
@@ -117,6 +130,9 @@ final class NotificationService: NSObject {
     }
 
     func sendTestSuggestionNotification() async throws {
+        guard deliversSuggestions else {
+            return
+        }
         let status = await MHNotificationOrchestrator.requestAuthorizationIfNeeded(
             center: notificationCenter,
             options: authorizationOptions
@@ -231,6 +247,9 @@ extension NotificationService {
     }
 
     func syncSuggestions() async {
+        guard deliversSuggestions else {
+            return
+        }
         if await handleDisabledSuggestionSyncIfNeeded() {
             return
         }

@@ -91,6 +91,12 @@ nonisolated final class NotificationAttachmentStore {
 
 nonisolated private extension NotificationAttachmentStore {
     static func makeDirectoryURL(fileManager: FileManager) -> URL {
+        #if DEBUG
+        if CookleCaptureEnvironment.isEnabled {
+            return (fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first ?? .temporaryDirectory)
+                .appendingPathComponent("CookleCaptureNotificationAttachments", isDirectory: true)
+        }
+        #endif
         let baseDirectoryURL: URL
         if let appGroupURL = fileManager.containerURL(
             forSecurityApplicationGroupIdentifier: CookleSharedPreferences.appGroupIdentifier

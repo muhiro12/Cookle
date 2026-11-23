@@ -7,7 +7,7 @@ public extension MHPreferenceDescriptors {
     var isSubscribeOn: MHBoolPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.isSubscribeOn.rawValue,
-            defaultSelection: .standard,
+            defaultSelection: CooklePreferenceDomains.standard,
             default: false
         )
     }
@@ -16,7 +16,7 @@ public extension MHPreferenceDescriptors {
     var isICloudOn: MHBoolPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.isICloudOn.rawValue,
-            defaultSelection: .standard,
+            defaultSelection: CooklePreferenceDomains.standard,
             default: false
         )
     }
@@ -25,7 +25,7 @@ public extension MHPreferenceDescriptors {
     var isDailyRecipeSuggestionNotificationOn: MHBoolPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.isDailyRecipeSuggestionNotificationOn.rawValue,
-            defaultSelection: .standard,
+            defaultSelection: CooklePreferenceDomains.standard,
             default: false
         )
     }
@@ -34,7 +34,7 @@ public extension MHPreferenceDescriptors {
     var recipeSuggestionNotificationMode: MHStringPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.recipeSuggestionNotificationMode.rawValue,
-            defaultSelection: .standard
+            defaultSelection: CooklePreferenceDomains.suggestions
         )
     }
 
@@ -42,7 +42,7 @@ public extension MHPreferenceDescriptors {
     var adaptiveRecipeSuggestionState: MHStringPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.adaptiveRecipeSuggestionState.rawValue,
-            defaultSelection: .standard
+            defaultSelection: CooklePreferenceDomains.suggestions
         )
     }
 
@@ -50,7 +50,7 @@ public extension MHPreferenceDescriptors {
     var dailyRecipeSuggestionHour: MHIntPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.dailyRecipeSuggestionHour.rawValue,
-            defaultSelection: .standard,
+            defaultSelection: CooklePreferenceDomains.suggestions,
             default: DailySuggestionTimePolicy.defaultHour
         )
     }
@@ -59,7 +59,7 @@ public extension MHPreferenceDescriptors {
     var dailyRecipeSuggestionMinute: MHIntPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.dailyRecipeSuggestionMinute.rawValue,
-            defaultSelection: .standard,
+            defaultSelection: CooklePreferenceDomains.suggestions,
             default: .zero
         )
     }
@@ -68,7 +68,7 @@ public extension MHPreferenceDescriptors {
     var tipExperienceVersion: MHIntPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.tipExperienceVersion.rawValue,
-            defaultSelection: .standard,
+            defaultSelection: CooklePreferenceDomains.standard,
             default: .zero
         )
     }
@@ -77,7 +77,7 @@ public extension MHPreferenceDescriptors {
     var lastOpenedRecipeID: MHStringPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.AppGroup.lastOpenedRecipeID.rawValue,
-            defaultSelection: .suite(UserDefaults.appGroupIdentifier)
+            defaultSelection: CooklePreferenceDomains.shared
         )
     }
 
@@ -85,7 +85,7 @@ public extension MHPreferenceDescriptors {
     var lastLaunchedAppVersion: MHStringPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.lastLaunchedAppVersion.rawValue,
-            defaultSelection: .standard
+            defaultSelection: CooklePreferenceDomains.standard
         )
     }
 
@@ -93,7 +93,7 @@ public extension MHPreferenceDescriptors {
     var activeCookingSessionSnapshot: MHStringPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.activeCookingSessionSnapshot.rawValue,
-            defaultSelection: .standard
+            defaultSelection: CooklePreferenceDomains.standard
         )
     }
 
@@ -101,7 +101,7 @@ public extension MHPreferenceDescriptors {
     var cookingSessionState: MHStringPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.cookingSessionState.rawValue,
-            defaultSelection: .standard
+            defaultSelection: CooklePreferenceDomains.standard
         )
     }
 
@@ -109,7 +109,7 @@ public extension MHPreferenceDescriptors {
     var recentRecipeIDs: MHStringPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.recentRecipeIDs.rawValue,
-            defaultSelection: .standard
+            defaultSelection: CooklePreferenceDomains.standard
         )
     }
 
@@ -117,7 +117,7 @@ public extension MHPreferenceDescriptors {
     var recentRecipeCatalog: MHStringPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.recentRecipeCatalog.rawValue,
-            defaultSelection: .standard
+            defaultSelection: CooklePreferenceDomains.standard
         )
     }
 
@@ -125,7 +125,7 @@ public extension MHPreferenceDescriptors {
     var detachedObjectCleanupCompleted: MHBoolPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.detachedObjectCleanupCompleted.rawValue,
-            defaultSelection: .standard,
+            defaultSelection: CooklePreferenceDomains.standard,
             default: false
         )
     }
@@ -134,7 +134,7 @@ public extension MHPreferenceDescriptors {
     var recipeBrowseSortSelection: MHStringPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.recipeBrowseSortSelection.rawValue,
-            defaultSelection: .standard
+            defaultSelection: CooklePreferenceDomains.standard
         )
     }
 
@@ -142,7 +142,7 @@ public extension MHPreferenceDescriptors {
     var isRecipeGenerationOnDeviceOnly: MHBoolPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.isRecipeGenerationOnDeviceOnly.rawValue,
-            defaultSelection: .standard,
+            defaultSelection: CooklePreferenceDomains.standard,
             default: false
         )
     }
@@ -151,7 +151,7 @@ public extension MHPreferenceDescriptors {
     var pendingIntentDeepLinkURL: MHStringPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.AppGroup.pendingIntentDeepLinkURL.rawValue,
-            defaultSelection: .suite(UserDefaults.appGroupIdentifier)
+            defaultSelection: CooklePreferenceDomains.shared
         )
     }
 }

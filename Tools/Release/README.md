@@ -185,6 +185,12 @@ startup, and loads the shared localized fixtures. See the
 [sample data guide](../../Designs/Architecture/sample-data.md) for the profiles
 and their supported scenarios.
 
+Capture starts with a fresh preference domain for sorting, drafts, and recipe
+history. Normal startup preference migration, logging history, and TipKit setup
+are skipped. Real notification delivery is reserved for explicitly opted-in
+QA runs. Timer delivery, suggestion delivery, and Watch synchronization keep
+their dedicated state for cold launches during those runs.
+
 - `COOKLE_CAPTURE_PHOTO_DIRECTORY`: absolute path to the repository's `.Resources`
   directory, containing the sample cooking photos.
 - `COOKLE_CAPTURE_BASE_DATE`: ISO 8601 reference date for sample records.

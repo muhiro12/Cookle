@@ -7,13 +7,11 @@ import Foundation
 /// screenshots stay reproducible across locales and device families.
 enum CookleCaptureConfiguration {
     private enum EnvironmentKey {
-        static let isEnabled = "COOKLE_CAPTURE_MODE"
         static let photoDirectory = "COOKLE_CAPTURE_PHOTO_DIRECTORY"
         static let baseDate = "COOKLE_CAPTURE_BASE_DATE"
         static let screen = "COOKLE_CAPTURE_SCREEN"
         static let profile = "COOKLE_CAPTURE_PROFILE"
         static let emptyStore = "COOKLE_CAPTURE_EMPTY_STORE"
-        static let timerDelivery = "COOKLE_CAPTURE_TIMER_DELIVERY"
     }
 
     private enum EnabledValue {
@@ -22,20 +20,20 @@ enum CookleCaptureConfiguration {
 
     /// Indicates whether the current process runs with capture fixtures.
     static var isEnabled: Bool {
-        environmentValue(for: EnvironmentKey.isEnabled) == EnabledValue.enabled
+        CookleCaptureEnvironment.isEnabled
     }
 
     /// Enables real companion transport over the isolated capture store.
     static var usesWatchSync: Bool {
-        isEnabled && ProcessInfo.processInfo.environment["COOKLE_CAPTURE_WATCH_SYNC"] == "1"
+        isEnabled && CookleCaptureEnvironment.value(for: "COOKLE_CAPTURE_WATCH_SYNC") == EnabledValue.enabled
     }
 
     /// The isolated fixture dataset, including support for the original empty-store flag.
     static var profile: CookleSampleProfile {
-        if environmentValue(for: EnvironmentKey.emptyStore) == EnabledValue.enabled {
+        if CookleCaptureEnvironment.value(for: EnvironmentKey.emptyStore) == EnabledValue.enabled {
             return .empty
         }
-        guard let rawValue = environmentValue(for: EnvironmentKey.profile) else {
+        guard let rawValue = CookleCaptureEnvironment.value(for: EnvironmentKey.profile) else {
             return .ordinary
         }
         return CookleSampleProfile(rawValue: rawValue) ?? .ordinary
@@ -45,17 +43,17 @@ enum CookleCaptureConfiguration {
     /// Live Activities for native verification. Off by default so captures
     /// never prompt for permission or leave system alerts behind.
     static var usesTimerDelivery: Bool {
-        isEnabled && environmentValue(for: EnvironmentKey.timerDelivery) == EnabledValue.enabled
+        CookleCaptureEnvironment.usesTimerDelivery
     }
 
     /// Opts dedicated notification QA into native delivery over sample data only.
     static var usesSuggestionDelivery: Bool {
-        isEnabled && environmentValue(for: "COOKLE_CAPTURE_SUGGESTION_DELIVERY") == EnabledValue.enabled
+        CookleCaptureEnvironment.usesSuggestionDelivery
     }
 
     /// Directory holding the sample photo files named by `SamplePhotoAsset`.
     static var photoDirectoryURL: URL? {
-        guard let photoDirectoryPath = environmentValue(for: EnvironmentKey.photoDirectory) else {
+        guard let photoDirectoryPath = CookleCaptureEnvironment.value(for: EnvironmentKey.photoDirectory) else {
             return nil
         }
         return .init(
@@ -66,7 +64,7 @@ enum CookleCaptureConfiguration {
 
     /// Fixed reference date that keeps visible sample dates deterministic.
     static var baseDate: Date {
-        guard let baseDateValue = environmentValue(for: EnvironmentKey.baseDate),
+        guard let baseDateValue = CookleCaptureEnvironment.value(for: EnvironmentKey.baseDate),
               let date = ISO8601DateFormatter().date(from: baseDateValue) else {
             return CookleSampleProfile.captureReferenceDate
         }
@@ -75,7 +73,7 @@ enum CookleCaptureConfiguration {
 
     /// Screen the capture run opens, so every locale captures the same state.
     static var screen: CookleCaptureScreen {
-        guard let screenValue = environmentValue(for: EnvironmentKey.screen),
+        guard let screenValue = CookleCaptureEnvironment.value(for: EnvironmentKey.screen),
               let captureScreen = CookleCaptureScreen(rawValue: screenValue) else {
             return .diary
         }
@@ -91,17 +89,5 @@ enum CookleCaptureConfiguration {
     static var presentsCooking: Bool {
         isEnabled && screen.presentsCooking
     }
-
-    private static func environmentValue(for key: String) -> String? {
-        // A locally signed QA bundle can retain capture isolation when the
-        // system cold-launches it from a notification without launch arguments.
-        let configuredValue = ProcessInfo.processInfo.environment[key]
-            ?? Bundle.main.object(forInfoDictionaryKey: key) as? String
-        guard let value = configuredValue, !value.isEmpty else {
-            return nil
-        }
-        return value
-    }
 }
-
 #endif
