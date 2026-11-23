@@ -144,7 +144,7 @@ mode and time changes replace managed requests within the existing 14-day horizo
 - MHPlatform 1.x using the current consumer boundaries: the `Cookle` app target
   stays on the default `MHPlatform` umbrella, `CookleLibrary` stays on
   `MHPlatformCore`, and the repository keeps MHPlatform on the
-  `1.22.0..<2.0.0` range for consent-managed ads, native ad layouts, the
+  `1.24.0..<2.0.0` range for consent-managed ads, native ad layouts, the
   synchronous preference registry, and shared remote-update evaluation.
 - MHUI `2.6.0..<3.0.0` through the full `MHUI` product. The main app applies
   the neutral standard root theme and its native appearance once, keeping
@@ -329,6 +329,8 @@ Universal Links require Apple App Site Association (AASA) deployment for
   confirmation dialogs.
 - Cookle reads its shared configuration from
   [MHAppConfig](https://raw.githubusercontent.com/muhiro12/MHAppConfig/main/cookle/app.json).
+  MHPlatform 1.24 requires `schemaVersion: 1` in both the envelope and
+  `features.remoteUpdate`. The policy revision changes only when the policy changes.
   The initial revision has no minimum version or scheduled requirement.
   MHPlatform owns decoding, immutable revisions, retained evidence, and
   identity-validated publication checks in the Japanese storefront. Startup and
