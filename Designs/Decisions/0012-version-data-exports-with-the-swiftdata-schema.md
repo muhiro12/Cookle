@@ -6,6 +6,8 @@
   import execution; see [#162](https://github.com/muhiro12/Cookle/issues/162).
 - Amendment: November 23, 2026, clarifies the purpose of whole-library
   export; see [#167](https://github.com/muhiro12/Cookle/issues/167).
+- Amendment: November 25, 2026, adopts the format first shipped in Cookle 4.2
+  as the V1 specification and records when to retire a historical reader.
 
 ## Context
 
@@ -58,6 +60,12 @@ unaffected. The schema-reader policy below applies within the corrected format.
 
 ### Versions
 
+The V1 specification covers the `.cookle` files first written by Cookle 4.2
+with the identifier `com.muhiro12.Cookle.data`, integer `formatVersion` of
+`1`, and `schemaVersion` of `1.0.0`. Those exports already conform to V1
+and use the same reader as new exports with that header. The export purpose,
+suggested filename, and support policy can evolve independently of the header.
+
 An export file carries two numbers with separate jobs:
 
 - `formatVersion` versions the package layout, manifest envelope, and encoding
@@ -84,6 +92,24 @@ A storage-only schema change, such as an attribute option, also produces a new
 `schemaVersion` even when the exported records look the same. That cost is
 accepted: App Store updates move forward, and downgrade safety is not promised
 (see [store upgrade paths](../Overviews/cookle-store-upgrade-paths.md)).
+
+### Retiring a historical reader
+
+A valid file remains importable for as long as Cookle supports its format and
+schema pair, regardless of its export date. Preserve V1 import across the
+next schema transition as described below. There is no fixed support period,
+reader count, or review schedule.
+
+When a format change or project cleanup makes retirement worth considering,
+weigh the cost of maintaining the reader against who may still rely on it.
+Consider older or offline apps that can still write the format and people who
+followed Cookle’s advice to export before deleting their library. For someone
+whose only copy is the export, assess how they could recover it. Elapsed time
+and low observed usage alone cannot establish that nobody needs the reader.
+
+If Cookle retires a reader, document the affected format and recovery options,
+remove its dedicated code, and verify that the app rejects the file before
+changing stored data. On-device store migrations have a separate lifecycle.
 
 ### Importing
 

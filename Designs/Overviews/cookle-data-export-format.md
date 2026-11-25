@@ -1,6 +1,7 @@
 # Cookle Data Export Format
 
-Format version 1, schema version `1.0.0`. Source review October 25, 2026.
+Cookle 4.2 first shipped the `com.muhiro12.Cookle.data` format documented
+here with format version `1` and schema version `1.0.0`.
 
 This note specifies the file that Settings → Export Data writes and Import Data
 reads. [ADR 0012](../Decisions/0012-version-data-exports-with-the-swiftdata-schema.md)
@@ -82,6 +83,10 @@ The supported pair for `com.muhiro12.Cookle.data` is currently:
 | `formatVersion` | `schemaVersion` | Reader |
 | --- | --- | --- |
 | `1` | `1.0.0` | V1 manifest and photo package |
+
+A valid file with this identifier and version pair can be imported regardless
+of its export date. See the
+[reader retirement policy](../Decisions/0012-version-data-exports-with-the-swiftdata-schema.md#retiring-a-historical-reader).
 
 Other combinations are unsupported. A future reader retains supported published
 pairs explicitly; it does not infer support from the store migration plan or
