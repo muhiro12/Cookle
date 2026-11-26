@@ -1,0 +1,76 @@
+{
+  "categories" : [
+
+  ],
+  "contents" : {
+    "scope" : "all"
+  },
+  "diaries" : [
+    {
+      "createdTimestamp" : "2026-11-26T14:32:06Z",
+      "date" : "2026-09-01T12:00:00Z",
+      "id" : "diary-1",
+      "modifiedTimestamp" : "2026-11-26T14:32:06Z",
+      "note" : "",
+      "objects" : [
+        {
+          "createdTimestamp" : "2026-11-26T14:32:06Z",
+          "modifiedTimestamp" : "2026-11-26T14:32:06Z",
+          "order" : 1,
+          "recipeID" : "recipe-1",
+          "type" : {
+            "dinner" : {
+
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "exportedAt" : "2026-11-26T14:32:06Z",
+  "format" : "com.muhiro12.Cookle.data",
+  "formatVersion" : 1,
+  "ingredients" : [
+
+  ],
+  "photos" : [
+    {
+      "byteCount" : 7,
+      "createdTimestamp" : "2026-11-26T14:32:06Z",
+      "filename" : "photo-000001.data",
+      "id" : "photo-1",
+      "modifiedTimestamp" : "2026-11-26T14:32:06Z",
+      "sha256" : "f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d",
+      "sourceID" : "zW8rLxK4"
+    }
+  ],
+  "recipes" : [
+    {
+      "categoryIDs" : [
+
+      ],
+      "cookingTime" : 20,
+      "createdTimestamp" : "2026-11-26T14:32:06Z",
+      "id" : "recipe-1",
+      "ingredients" : [
+
+      ],
+      "modifiedTimestamp" : "2026-11-26T14:32:06Z",
+      "name" : "Soup",
+      "note" : "",
+      "photos" : [
+        {
+          "createdTimestamp" : "2026-11-26T14:32:06Z",
+          "modifiedTimestamp" : "2026-11-26T14:32:06Z",
+          "order" : 1,
+          "photoID" : "photo-1"
+        }
+      ],
+      "servingSize" : 2,
+      "steps" : [
+        "Simmer"
+      ]
+    }
+  ],
+  "schemaVersion" : "1.0.0"
+}

@@ -42,7 +42,8 @@ let kPackage = Package(
             dependencies: [
                 "CookleLibrary"
             ],
-            path: "Tests/Default"
+            path: "Tests/Default",
+            resources: [.copy("Fixtures/Cookle-4.2.cookle")]
         ),
         .testTarget(
             name: "CookleSchemaResearchTests",
