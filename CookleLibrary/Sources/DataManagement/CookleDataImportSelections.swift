@@ -31,6 +31,7 @@ public struct CookleDataImportSelections: Equatable, Sendable {
         for conflict in review.recipeConflicts {
             if let identical = conflict.candidates.first(where: { candidate in
                 candidate.isIdenticalToBackup
+                    && (conflict.backup.omittedPhotoCount == nil || keptTargets.contains(candidate.id) == false)
                     && replacedTargets.contains(candidate.id) == false
             }) {
                 selections.recipeChoices[conflict.id] = .keepCurrent(identical.id)

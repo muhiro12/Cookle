@@ -24,6 +24,11 @@ enum CookleDataArchivePackageValidator {
         )
     }
 
+    static func validateRecordsData(_ data: Data, limits: CookleDataArchiveResourceLimits) throws {
+        try validateManifestData(data, limits: limits)
+        try validateByteCount(data.count, maximumByteCount: limits.maximumPackageByteCount, category: .packageData)
+    }
+
     static func validatedPhotoData(
         package: CookleDataArchivePackage,
         manifest: CookleDataArchivePackageManifest,

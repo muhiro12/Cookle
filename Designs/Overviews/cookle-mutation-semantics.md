@@ -315,6 +315,12 @@ references follow that choice. Updating a current recipe also changes what its
 existing diary references display. `[runtime confirmed]` —
 `CookleDataImportRecipeTests` and `CookleDataImportMergeTests`.
 
+For records without image payloads, recipe comparison uses the supplied text,
+tags and ingredient rows. If several current recipes match those fields, the
+review exposes the candidates. An update preserves the destination's photo
+rows, flattened relationships and ordering even when the source had zero
+photos. A new or separately kept recipe has no image to attach.
+
 Diary matching uses the review's calendar day. A day is unchanged when its note
 and, in order, each meal's type and recipe name match, so editing a recipe does
 not make the days that show it differ. Differing same-day diaries are kept,

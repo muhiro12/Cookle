@@ -110,6 +110,12 @@ private extension CookleDataImportService {
             CookleDataImportSnapshotBuilder.nameKey(recipe.name)
         }
         var classification = RecipeClassification()
+        var sourceCounts = [CookleDataImportReview.RecipeSnapshot: Int]()
+        if archive.omitsPhotoData {
+            for record in archive.recipes {
+                sourceCounts[builder.snapshot(of: record).excludingPhotoData, default: .zero] += 1
+            }
+        }
         for record in archive.recipes {
             let matches = (recipesByName[CookleDataImportSnapshotBuilder.nameKey(record.name)] ?? [])
                 .sorted(by: isOrderedBefore)
@@ -125,21 +131,17 @@ private extension CookleDataImportService {
                     id: recipe.persistentModelID,
                     recipe: current,
                     diaryMealRowCount: (recipe.diaryObjects ?? []).count,
-                    isIdenticalToBackup: current == backup,
+                    isIdenticalToBackup: current.matchesImportedContent(backup),
                     diaryReview: .init(recipe: recipe)
                 )
             }
-            // Candidates are oldest first, so identical duplicates resolve to the oldest.
-            if let target = candidates.first(where: \.isIdenticalToBackup) {
+            let identical = candidates.filter(\.isIdenticalToBackup)
+            let canResolve = archive.omitsPhotoData == false
+                || (identical.count == 1 && sourceCounts[backup.excludingPhotoData] == 1)
+            if let target = identical.first, canResolve {
                 classification.unchangedTargets[record.id] = target.id
             } else {
-                classification.conflicts.append(
-                    .init(
-                        id: record.id,
-                        backup: backup,
-                        candidates: candidates
-                    )
-                )
+                classification.conflicts.append(.init(id: record.id, backup: backup, candidates: candidates))
             }
         }
         return classification

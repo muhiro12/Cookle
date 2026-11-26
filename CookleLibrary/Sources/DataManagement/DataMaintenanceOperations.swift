@@ -25,10 +25,12 @@ public enum DataMaintenanceOperations {
     /// stored outside its manifest.
     public static func archivePackage(
         from context: ModelContext,
+        includingPhotoData: Bool = true,
         calendar: Calendar = .current
     ) async throws -> CookleDataArchivePackage {
         try await CookleDataArchiveService.archivePackage(
             from: context,
+            includingPhotoData: includingPhotoData,
             calendar: calendar
         )
     }
@@ -45,6 +47,14 @@ public enum DataMaintenanceOperations {
             from: package,
             calendar: calendar
         )
+    }
+
+    /// Reads standalone records JSON, which describes photo order without carrying image bytes.
+    nonisolated public static func validatedRecords(
+        from data: Data,
+        calendar: Calendar = .current
+    ) throws -> CookleDataArchive {
+        try CookleDataArchivePackageCodec.validatedRecords(from: data, calendar: calendar, limits: .standard)
     }
 
     /// Reviews how merging a validated archive into current data would go,

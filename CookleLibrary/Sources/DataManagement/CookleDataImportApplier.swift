@@ -2,10 +2,6 @@ import Foundation
 import SwiftData
 
 /// Performs the mutations of an already validated merge import.
-///
-/// Tags reuse a current record with the same value or keep the file's timestamps,
-/// photos reuse a current photo with the same image bytes, and only imported content
-/// the choices keep is inserted, so repeating an import does not duplicate data.
 @MainActor
 final class CookleDataImportApplier {
     private let archive: CookleDataArchive
@@ -53,8 +49,10 @@ final class CookleDataImportApplier {
     }
 
     func apply() throws -> CookleDataImportSummary {
-        for photo in try context.fetch(.photos(.all)) {
-            photoIndex[builder.currentDigest(for: photo), default: []].append(photo)
+        if archive.photos.isEmpty == false {
+            for photo in try context.fetch(.photos(.all)) {
+                photoIndex[builder.currentDigest(for: photo), default: []].append(photo)
+            }
         }
         let recipeCounts = try applyRecipes()
         let diaryCounts = try applyDiaries()
@@ -182,19 +180,19 @@ private extension CookleDataImportApplier {
         of recipe: Recipe,
         with record: CookleDataArchive.RecipeRecord
     ) throws {
-        let previousPhotoObjects = recipe.photoObjects ?? []
+        let replacedPhotos = archive.omitsPhotoData ? [] : recipe.photoObjects ?? []
         let previousIngredientObjects = recipe.ingredientObjects ?? []
-        CascadeDeletionSupport.materialize(previousPhotoObjects)
+        CascadeDeletionSupport.materialize(replacedPhotos)
         CascadeDeletionSupport.materialize(previousIngredientObjects)
-        recipe.update(content: try content(of: record))
-        previousPhotoObjects.forEach(context.delete)
+        recipe.update(content: try content(of: record), preservingPhotos: archive.omitsPhotoData)
+        replacedPhotos.forEach(context.delete)
         previousIngredientObjects.forEach(context.delete)
     }
 
     func content(of record: CookleDataArchive.RecipeRecord) throws -> RecipeContent {
         .init(
             name: record.name,
-            photos: try record.photos.map { photo in
+            photos: archive.omitsPhotoData ? [] : try record.photos.map { photo in
                 PhotoObject.restore(
                     context: context,
                     photo: try resolvedPhoto(photo.photoID),

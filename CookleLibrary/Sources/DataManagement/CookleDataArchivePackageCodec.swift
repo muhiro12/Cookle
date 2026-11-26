@@ -47,6 +47,13 @@ enum CookleDataArchivePackageCodec {
             limits: limits
         )
 
+        if archive.omitsPhotoData {
+            let data = try CookleDataArchiveService.encoder.encode(
+                CookleRecordsDocument(archive: archive)
+            )
+            try CookleDataArchivePackageValidator.validateRecordsData(data, limits: limits)
+            return .init(manifestData: data, photoFiles: [])
+        }
         let contents = try packageContents(
             from: archive.photos
         )
@@ -91,12 +98,14 @@ enum CookleDataArchivePackageCodec {
             package.manifestData,
             limits: limits
         )
-        try validateHeader(
-            try CookleDataArchiveService.decoder.decode(
-                Manifest.Header.self,
-                from: package.manifestData
-            )
-        )
+        let header = try CookleDataArchiveService.decoder.decode(Manifest.Header.self, from: package.manifestData)
+        if header.format == CookleRecordsDocument.formatIdentifier {
+            if let photo = package.photoFiles.first {
+                throw CookleDataArchivePackageError.unexpectedPhotoFile(photo.filename)
+            }
+            return try validatedRecords(from: package.manifestData, calendar: calendar, limits: limits)
+        }
+        try validateHeader(header, expectedFormat: Manifest.formatIdentifier)
         let manifest = try CookleDataArchiveService.decoder.decode(
             Manifest.self,
             from: package.manifestData
@@ -116,6 +125,23 @@ enum CookleDataArchivePackageCodec {
             calendar: calendar,
             limits: limits
         )
+        return archive
+    }
+
+    static func validatedRecords(
+        from data: Data,
+        calendar: Calendar,
+        limits: CookleDataArchiveResourceLimits
+    ) throws -> CookleDataArchive {
+        try Task.checkCancellation()
+        try CookleDataArchivePackageValidator.validateRecordsData(data, limits: limits)
+        let decoder = CookleDataArchiveService.decoder
+        try validateHeader(
+            decoder.decode(Manifest.Header.self, from: data),
+            expectedFormat: CookleRecordsDocument.formatIdentifier
+        )
+        let archive = try decoder.decode(CookleRecordsDocument.self, from: data).archive
+        try CookleDataArchiveService.validate(archive, calendar: calendar, limits: limits)
         return archive
     }
 
@@ -210,9 +236,10 @@ enum CookleDataArchivePackageCodec {
 
 private extension CookleDataArchivePackageCodec {
     static func validateHeader(
-        _ header: Manifest.Header
+        _ header: Manifest.Header,
+        expectedFormat: String
     ) throws {
-        guard header.format == Manifest.formatIdentifier else {
+        guard header.format == expectedFormat else {
             throw CookleDataArchivePackageError.unsupportedFormat(
                 header.format
             )

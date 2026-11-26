@@ -5,12 +5,14 @@ extension CookleDataArchiveService {
     /// Builds an export package with photo payloads stored outside the manifest.
     static func archivePackage(
         from context: ModelContext,
+        includingPhotoData: Bool = true,
         calendar: Calendar = .current,
         limits: CookleDataArchiveResourceLimits = .standard
     ) async throws -> CookleDataArchivePackage {
         try Task.checkCancellation()
         let archive = try makeArchive(
-            context: context
+            context: context,
+            includingPhotoData: includingPhotoData
         )
         let packageTask = Task.detached(priority: .userInitiated) {
             try CookleDataArchivePackageCodec.package(

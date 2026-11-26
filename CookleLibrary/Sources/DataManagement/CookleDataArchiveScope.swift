@@ -8,6 +8,8 @@ public enum CookleDataArchiveScope: Hashable, Sendable {
     case all
     /// A subset such as selected recipes, identified by its scope name.
     case partial(String)
+    /// Records with file-local photo references and no image payloads.
+    case recordsWithoutPhotoData
 
     static let allRawValue = "all"
 
@@ -16,6 +18,8 @@ public enum CookleDataArchiveScope: Hashable, Sendable {
         switch self {
         case .all:
             Self.allRawValue
+        case .recordsWithoutPhotoData:
+            "records"
         case .partial(let name):
             name
         }

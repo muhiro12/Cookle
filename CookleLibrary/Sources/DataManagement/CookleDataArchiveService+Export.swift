@@ -80,7 +80,7 @@ extension CookleDataArchiveService {
                 id: id,
                 name: recipe.name,
                 photos: recipePhotoRecords(
-                    (recipe.photoObjects ?? []).sorted(),
+                    recipe,
                     photoIDs: photoIDs
                 ),
                 servingSize: recipe.servingSize,
@@ -104,10 +104,24 @@ extension CookleDataArchiveService {
     }
 
     static func recipePhotoRecords(
-        _ photoObjects: [PhotoObject],
+        _ recipe: Recipe,
         photoIDs: [PersistentIdentifier: String]
     ) -> [CookleDataArchive.RecipePhotoRecord] {
-        photoObjects.compactMap { object in
+        let rows = recipe.orderedPhotoObjects
+        if rows.allSatisfy({ $0.photo == nil }) {
+            return (recipe.photos ?? []).enumerated().compactMap { index, photo in
+                guard let photoID = photoIDs[photo.persistentModelID] else {
+                    return nil
+                }
+                return .init(
+                    photoID: photoID,
+                    order: index + 1,
+                    createdTimestamp: photo.createdTimestamp,
+                    modifiedTimestamp: photo.modifiedTimestamp
+                )
+            }
+        }
+        return rows.compactMap { object in
             guard let photo = object.photo,
                   let photoID = identifier(
                     for: photo,

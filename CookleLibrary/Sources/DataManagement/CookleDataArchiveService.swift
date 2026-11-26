@@ -51,7 +51,8 @@ enum CookleDataArchiveService {
 
     /// Builds an in-memory archive from the current persisted user data.
     static func makeArchive(
-        context: ModelContext
+        context: ModelContext,
+        includingPhotoData: Bool = true
     ) throws -> CookleDataArchive {
         let ingredients = try context.fetch(.ingredients(.all))
         let categories = try context.fetch(.categories(.all))
@@ -65,7 +66,7 @@ enum CookleDataArchiveService {
         let recipeIDs = identifierMap(for: recipes, prefix: "recipe")
 
         return .init(
-            scope: .all,
+            scope: includingPhotoData ? .all : .recordsWithoutPhotoData,
             exportedAt: .now,
             ingredients: ingredientRecords(
                 ingredients,
@@ -75,10 +76,10 @@ enum CookleDataArchiveService {
                 categories,
                 identifiers: categoryIDs
             ),
-            photos: photoRecords(
+            photos: includingPhotoData ? photoRecords(
                 photos,
                 identifiers: photoIDs
-            ),
+            ) : [],
             recipes: recipeRecords(
                 recipes,
                 recipeIDs: recipeIDs,
@@ -93,7 +94,8 @@ enum CookleDataArchiveService {
                     prefix: "diary"
                 ),
                 recipeIDs: recipeIDs
-            )
+            ),
+            omittedPhotoIDs: includingPhotoData ? [] : photos.compactMap { photoIDs[$0.persistentModelID] }
         )
     }
 

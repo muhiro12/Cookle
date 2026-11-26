@@ -27,6 +27,11 @@ Import works with earlier suggested names and custom names.
 The root holds exactly `manifest.json` and `photos`. Symbolic links, extra
 entries, and nested folders are rejected.
 
+Settings can also export without image bytes. The person can choose a standalone
+JSON file or a `.cookle` package whose `manifest.json` contains the same JSON
+and whose `photos/` directory is empty. Both use the same local timestamp in the
+suggested filename. The pre-import recovery export always includes photo data.
+
 ## 2) Manifest
 
 `manifest.json` is UTF-8 JSON with sorted keys. Dates are ISO 8601 strings.
@@ -34,7 +39,7 @@ entries, and nested folders are rejected.
 <!-- markdownlint-disable MD013 -->
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `format` | string | Always `com.muhiro12.Cookle.data` |
+| `format` | string | `com.muhiro12.Cookle.data` for packages with photo data |
 | `formatVersion` | integer | Container and encoding version, currently `1` |
 | `schemaVersion` | string | SwiftData schema that wrote the records, currently `1.0.0` |
 | `contents.scope` | string | What the file covers; `all` is the complete library |
@@ -61,6 +66,24 @@ Every record has `createdTimestamp` and `modifiedTimestamp`.
 
 Identifiers such as `recipe-1` are local to one file. They connect records
 inside the file and never identify records across files or devices.
+
+### Records without photo data
+
+`com.muhiro12.Cookle.records` V1 (schema `1.0.0`) identifies both forms of
+the image-free export. The header, export time, recipes, diaries, ingredients
+and categories have the same encoding. The document carries a `photoIDs` array
+in place of the photo metadata table. It lists unique file-local IDs, including
+unreferenced library photos. Each recipe retains its ordered `photos` rows,
+including repeated and shared references. For example, two rows with orders
+`1` and `2` refer to two placements even if their `photoID` is identical.
+An empty list records that the source recipe had zero photos.
+
+This format always omits image data and has merge-only semantics, including
+when `photoIDs` is empty. Updating a recipe keeps both its photo relationships
+and their original order on the destination. New recipes and copies contain
+no photos. Import validates all photo references and never infers an image
+match from a file-local ID. Earlier Cookle releases reject this identifier.
+A standalone copy of the image-inclusive manifest cannot be imported as JSON.
 
 ## 3) Photo files
 
@@ -127,6 +150,10 @@ matching and each method.
 decodes a frozen hand-authored V1 contract fixture without today's encoder, and
 checks unsupported headers. The fixture is synthetic contract evidence, not an
 export captured from a released app.
+
+`ReleasedExportImportTests` also reads a synthetic package captured from
+the Cookle 4.2 writer (revision `7712afbdfb82`, format `1`, schema `1.0.0`).
+Its manifest and photo payload are frozen test resources.
 
 `ArchivePersistentStoreTests`, `CookleDataImportRecipeTests`,
 `CookleDataImportDiaryTests`, and `CookleDataImportSafetyTests` cover existing

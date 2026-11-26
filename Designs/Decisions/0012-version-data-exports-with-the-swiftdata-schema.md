@@ -58,6 +58,14 @@ read by builds using the same identifier. The package layout and record schema
 are unchanged, so neither version number changes, and the on-device store is
 unaffected. The schema-reader policy below applies within the corrected format.
 
+A separate records document identified by `com.muhiro12.Cookle.records` can
+be written as standalone JSON or inside the package when photos are excluded.
+Both representations keep the photo placements. A separate header lets older
+readers reject the file even when its source has zero photos. Changing only
+the scope would let those readers merge it using authoritative photo semantics.
+The complete package remains available for transfers that include images and
+for recovery before destructive actions.
+
 ### Versions
 
 The V1 specification covers the `.cookle` files first written by Cookle 4.2
