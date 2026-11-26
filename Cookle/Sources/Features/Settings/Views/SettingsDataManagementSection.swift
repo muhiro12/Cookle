@@ -10,18 +10,8 @@ struct SettingsDataManagementSection: View {
 
     var body: some View {
         Section {
-            Menu("Export Data", systemImage: "tray.and.arrow.up") {
-                Button("Cookle File with Photos") {
-                    requestedFormat = .package
-                }
-                Button("Cookle File without Photos") {
-                    requestedFormat = .packageWithoutPhotos
-                }
-                Button("JSON without Photos") {
-                    requestedFormat = .recordsJSON
-                }
-            }
-            .disabled(isManageActionUnavailable)
+            exportMenu
+                .disabled(isManageActionUnavailable)
             Button("Import Data", systemImage: "tray.and.arrow.down") {
                 model.isDataImporterPresented = true
             }
@@ -74,6 +64,24 @@ struct SettingsDataManagementSection: View {
 }
 
 private extension SettingsDataManagementSection {
+    var exportMenu: some View {
+        Menu {
+            Button("Cookle File with Photos") {
+                requestedFormat = .package
+            }
+            Button("Cookle File without Photos") {
+                requestedFormat = .packageWithoutPhotos
+            }
+            Button("JSON without Photos") {
+                requestedFormat = .recordsJSON
+            }
+        } label: {
+            Label("Export Data", systemImage: "tray.and.arrow.up")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
+        }
+    }
+
     var isManageActionUnavailable: Bool {
         model.isManageActionInProgress || requestedFormat != nil
     }
