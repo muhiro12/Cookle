@@ -124,9 +124,16 @@ nonisolated private extension CookleDataFileReader {
                 .isSymbolicLinkKey
             ]
         )
-        guard resourceValues.isSymbolicLink != true,
-              resourceValues.isDirectory == true else {
+        guard resourceValues.isSymbolicLink != true else {
             throw Failure.invalidDataFile
+        }
+        if resourceValues.isDirectory != true {
+            try requireRegularFile(url)
+            let data = try readBoundedData(
+                from: url,
+                maximumByteCount: DataMaintenanceOperations.maximumArchiveManifestByteCount
+            )
+            return try DataMaintenanceOperations.validatedRecords(from: data, calendar: calendar)
         }
 
         return try DataMaintenanceOperations.validatedArchive(

@@ -243,7 +243,14 @@ private extension DataImportView {
         } header: {
             Text("Summary")
         } footer: {
-            if pendingImport.needsMethodChoice == false {
+            if pendingImport.archive.omitsPhotoData {
+                Text(
+                    """
+                    This file omits photo data. Existing recipes keep their photos and \
+                    new recipes are added without photos.
+                    """
+                )
+            } else if pendingImport.needsMethodChoice == false {
                 Text("You have no data on this device yet, so everything in this file will be added.")
             } else if review.hasConflicts {
                 Text("Items differ when a recipe name or diary day matches but the content does not.")

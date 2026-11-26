@@ -9,6 +9,7 @@ extension SettingsScreenModel {
     ) async {
         guard var pendingImport,
               pendingImport.canReplace,
+              let replacementReview = pendingImport.replacementReview,
               beginManageAction() else {
             return
         }
@@ -20,7 +21,7 @@ extension SettingsScreenModel {
         do {
             let summary = try await settingsActionService.replaceAllData(
                 with: pendingImport.archive,
-                review: pendingImport.replacementReview,
+                review: replacementReview,
                 modelContainer: modelContainer
             )
             finishImport(message: Self.replacementMessage(summary))

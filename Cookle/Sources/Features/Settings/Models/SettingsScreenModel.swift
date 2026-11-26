@@ -60,7 +60,8 @@ final class SettingsScreenModel {
 
     func prepareDataExport(
         modelContainer: ModelContainer,
-        settingsActionService: SettingsActionService
+        settingsActionService: SettingsActionService,
+        format: CookleDataArchiveDocument.Format
     ) async {
         guard beginManageAction() else {
             return
@@ -73,8 +74,10 @@ final class SettingsScreenModel {
         do {
             exportDocument = .init(
                 archivePackage: try await settingsActionService.exportDataPackage(
-                    modelContainer: modelContainer
-                )
+                    modelContainer: modelContainer,
+                    includingPhotoData: format == .package
+                ),
+                format: format
             )
             isDataExporterPresented = true
         } catch is CancellationError {

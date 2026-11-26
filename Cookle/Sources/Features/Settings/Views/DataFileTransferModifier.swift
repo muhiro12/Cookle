@@ -21,7 +21,7 @@ struct DataFileTransferModifier: ViewModifier {
                 isPresented: $model.isDataExporterPresented,
                 document: model.exportDocument,
                 contentTypes: [
-                    .cookleData
+                    model.exportDocument?.format.contentType ?? .cookleData
                 ],
                 defaultFilename: model.exportDocument?.suggestedFilename
             ) { result in

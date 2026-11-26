@@ -6,12 +6,20 @@ struct SettingsDataManagementSection: View {
     let modelContainer: ModelContainer
     let settingsActionService: SettingsActionService
     let isICloudEnabled: Bool
-    @State private var exportRequestID: UUID?
+    @State private var requestedFormat: CookleDataArchiveDocument.Format?
 
     var body: some View {
         Section {
-            Button("Export Data", systemImage: "tray.and.arrow.up") {
-                exportRequestID = UUID()
+            Menu("Export Data", systemImage: "tray.and.arrow.up") {
+                Button("Cookle File with Photos") {
+                    requestedFormat = .package
+                }
+                Button("Cookle File without Photos") {
+                    requestedFormat = .packageWithoutPhotos
+                }
+                Button("JSON without Photos") {
+                    requestedFormat = .recordsJSON
+                }
             }
             .disabled(isManageActionUnavailable)
             Button("Import Data", systemImage: "tray.and.arrow.down") {
@@ -42,44 +50,43 @@ struct SettingsDataManagementSection: View {
                 if isICloudEnabled {
                     Text(
                         """
-                        Export before importing or deleting, because neither can be undone. \
+                        Export with photos before importing or deleting, because neither can be undone. \
                         Imports and Delete All sync to other devices using the same iCloud account.
                         """
                     )
                 } else {
                     Text(
                         """
-                        Export before importing or deleting, because neither can be undone. \
+                        Export with photos before importing or deleting, because neither can be undone. \
                         Delete All permanently removes recipes, diaries, tags, and photos from this device.
                         """
                     )
                 }
             }
         }
-        .task(id: exportRequestID) {
+        .task(id: requestedFormat) {
             await prepareRequestedExport()
         }
         .onDisappear {
-            exportRequestID = nil
+            requestedFormat = nil
         }
     }
 }
 
 private extension SettingsDataManagementSection {
     var isManageActionUnavailable: Bool {
-        model.isManageActionInProgress || exportRequestID != nil
+        model.isManageActionInProgress || requestedFormat != nil
     }
 
     func prepareRequestedExport() async {
-        guard let requestID = exportRequestID else {
+        guard let requestedFormat else {
             return
         }
         await model.prepareDataExport(
             modelContainer: modelContainer,
-            settingsActionService: settingsActionService
+            settingsActionService: settingsActionService,
+            format: requestedFormat
         )
-        if exportRequestID == requestID {
-            exportRequestID = nil
-        }
+        self.requestedFormat = nil
     }
 }

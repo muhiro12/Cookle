@@ -1,6 +1,176 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Cookle File with Photos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookle File with Photos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo de Cookle con fotos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichier Cookle avec photos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookleファイル（写真を含む）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookle 文件（含照片）"
+          }
+        }
+      }
+    },
+    "Cookle File without Photos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookle File without Photos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo de Cookle sin fotos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichier Cookle sans photos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookleファイル（写真を除く）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookle 文件（不含照片）"
+          }
+        }
+      }
+    },
+    "JSON without Photos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON without Photos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON sin fotos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON sans photos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON（写真を除く）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON（不含照片）"
+          }
+        }
+      }
+    },
+    "Photos in Original Recipe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos in Original Recipe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos en la receta original"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos dans la recette d’origine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元のレシピの写真枚数"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原食谱中的照片数"
+          }
+        }
+      }
+    },
+    "This file omits photo data. Existing recipes keep their photos and new recipes are added without photos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file omits photo data. Existing recipes keep their photos and new recipes are added without photos."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo omite los datos de las fotos. Las recetas existentes conservan sus fotos y las nuevas se añaden sin fotos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier ne contient pas les données des photos. Les recettes existantes conservent leurs photos et les nouvelles sont ajoutées sans photos."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルには写真データが含まれていません。既存のレシピの写真はそのまま残り、新しいレシピは写真なしで追加されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件不含照片数据。现有食谱会保留原有照片，新添加的食谱不含照片。"
+          }
+        }
+      }
+    },
     "Infer Recipe with Private Cloud Compute" : {
       "localizations" : {
         "en" : {
@@ -7030,70 +7200,70 @@
         }
       }
     },
-    "Export before importing or deleting, because neither can be undone. Delete All permanently removes recipes, diaries, tags, and photos from this device." : {
+    "Export with photos before importing or deleting, because neither can be undone. Delete All permanently removes recipes, diaries, tags, and photos from this device." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Export before importing or deleting, because neither can be undone. Delete All permanently removes recipes, diaries, tags, and photos from this device."
+            "value" : "Export with photos before importing or deleting, because neither can be undone. Delete All permanently removes recipes, diaries, tags, and photos from this device."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exporta antes de importar o eliminar, porque ninguna de las dos acciones se puede deshacer. Eliminar todo borra de forma permanente las recetas, diarios, etiquetas y fotos de este dispositivo."
+            "value" : "Exporta con fotos antes de importar o eliminar, porque ninguna de las dos acciones se puede deshacer. Eliminar todo borra de forma permanente las recetas, diarios, etiquetas y fotos de este dispositivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exportez vos données avant d’importer ou de supprimer, car ces actions sont irréversibles. Tout supprimer efface définitivement les recettes, journaux, étiquettes et photos de cet appareil."
+            "value" : "Exportez vos données avec les photos avant d’importer ou de supprimer, car ces actions sont irréversibles. Tout supprimer efface définitivement les recettes, journaux, étiquettes et photos de cet appareil."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "取り込みや削除は元に戻せないため、その前に書き出してください。すべて削除すると、このデバイスからレシピ、日記、タグ、写真が完全に削除されます。"
+            "value" : "取り込みや削除は元に戻せないため、その前に写真を含めて書き出してください。すべて削除すると、このデバイスからレシピ、日記、タグ、写真が完全に削除されます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "导入和删除都无法撤销，请在操作前先导出。“全部删除”会从此设备永久移除食谱、日记、标签和照片。"
+            "value" : "导入和删除都无法撤销，请在操作前连同照片一起导出。“全部删除”会从此设备永久移除食谱、日记、标签和照片。"
           }
         }
       }
     },
-    "Export before importing or deleting, because neither can be undone. Imports and Delete All sync to other devices using the same iCloud account." : {
+    "Export with photos before importing or deleting, because neither can be undone. Imports and Delete All sync to other devices using the same iCloud account." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Export before importing or deleting, because neither can be undone. Imports and Delete All sync to other devices using the same iCloud account."
+            "value" : "Export with photos before importing or deleting, because neither can be undone. Imports and Delete All sync to other devices using the same iCloud account."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exporta antes de importar o eliminar, porque ninguna de las dos acciones se puede deshacer. Las importaciones y Eliminar todo se sincronizan con otros dispositivos que usan la misma cuenta de iCloud."
+            "value" : "Exporta con fotos antes de importar o eliminar, porque ninguna de las dos acciones se puede deshacer. Las importaciones y Eliminar todo se sincronizan con otros dispositivos que usan la misma cuenta de iCloud."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exportez vos données avant d’importer ou de supprimer, car ces actions sont irréversibles. Les importations et Tout supprimer se synchronisent avec les autres appareils utilisant le même compte iCloud."
+            "value" : "Exportez vos données avec les photos avant d’importer ou de supprimer, car ces actions sont irréversibles. Les importations et Tout supprimer se synchronisent avec les autres appareils utilisant le même compte iCloud."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "取り込みや削除は元に戻せないため、その前に書き出してください。取り込みとすべて削除は、同じiCloudアカウントを使うほかのデバイスにも同期されます。"
+            "value" : "取り込みや削除は元に戻せないため、その前に写真を含めて書き出してください。取り込みとすべて削除は、同じiCloudアカウントを使うほかのデバイスにも同期されます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "导入和删除都无法撤销，请在操作前先导出。导入和“全部删除”会同步到使用同一 iCloud 账户的其他设备。"
+            "value" : "导入和删除都无法撤销，请在操作前连同照片一起导出。导入和“全部删除”会同步到使用同一 iCloud 账户的其他设备。"
           }
         }
       }
@@ -15889,70 +16059,70 @@
         }
       }
     },
-    "This permanently deletes all recipes, diaries, tags, and photos from this device. Export your data first if you need to keep it." : {
+    "This permanently deletes all recipes, diaries, tags, and photos from this device. To keep your data, export a Cookle file with photos first." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This permanently deletes all recipes, diaries, tags, and photos from this device. Export your data first if you need to keep it."
+            "value" : "This permanently deletes all recipes, diaries, tags, and photos from this device. To keep your data, export a Cookle file with photos first."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta acción elimina permanentemente de este dispositivo todas las recetas, entradas del diario, etiquetas y fotos. Si necesitas conservar los datos, expórtalos primero."
+            "value" : "Esta acción elimina permanentemente de este dispositivo todas las recetas, entradas del diario, etiquetas y fotos. Para conservar tus datos, exporta primero un archivo de Cookle con fotos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette action supprime définitivement de cet appareil toutes les recettes, les entrées du journal, les étiquettes et les photos. Si vous souhaitez conserver les données, exportez-les d’abord."
+            "value" : "Cette action supprime définitivement de cet appareil toutes les recettes, les entrées du journal, les étiquettes et les photos. Pour conserver vos données, exportez d’abord un fichier Cookle avec les photos."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この操作を実行すると、このデバイス上のすべてのレシピ、日記、タグ、写真が完全に削除されます。データを残す必要がある場合は、先にデータを書き出してください。"
+            "value" : "この操作を実行すると、このデバイス上のすべてのレシピ、日記、タグ、写真が完全に削除されます。データを残すには、先に写真を含むCookleファイルを書き出してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此操作会永久删除此设备上的所有食谱、日记、标签和照片。如果需要保留这些数据，请先导出数据。"
+            "value" : "此操作会永久删除此设备上的所有食谱、日记、标签和照片。如需保留数据，请先导出包含照片的 Cookle 文件。"
           }
         }
       }
     },
-    "This permanently deletes all recipes, diaries, tags, and photos. The deletions sync to other devices using the same iCloud account. Export your data first if you need to keep it." : {
+    "This permanently deletes all recipes, diaries, tags, and photos. The deletions sync to other devices using the same iCloud account. To keep your data, export a Cookle file with photos first." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This permanently deletes all recipes, diaries, tags, and photos. The deletions sync to other devices using the same iCloud account. Export your data first if you need to keep it."
+            "value" : "This permanently deletes all recipes, diaries, tags, and photos. The deletions sync to other devices using the same iCloud account. To keep your data, export a Cookle file with photos first."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta acción elimina permanentemente todas las recetas, entradas del diario, etiquetas y fotos. Las eliminaciones se sincronizan con otros dispositivos que utilizan la misma cuenta de iCloud. Si necesitas conservar los datos, expórtalos primero."
+            "value" : "Esta acción elimina permanentemente todas las recetas, entradas del diario, etiquetas y fotos. Las eliminaciones se sincronizan con otros dispositivos que utilizan la misma cuenta de iCloud. Para conservar tus datos, exporta primero un archivo de Cookle con fotos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette action supprime définitivement toutes les recettes, les entrées du journal, les étiquettes et les photos. Les suppressions sont synchronisées avec les autres appareils utilisant le même compte iCloud. Si vous souhaitez conserver les données, exportez-les d’abord."
+            "value" : "Cette action supprime définitivement toutes les recettes, les entrées du journal, les étiquettes et les photos. Les suppressions sont synchronisées avec les autres appareils utilisant le même compte iCloud. Pour conserver vos données, exportez d’abord un fichier Cookle avec les photos."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この操作を実行すると、すべてのレシピ、日記、タグ、写真が完全に削除されます。削除内容は、同じiCloudアカウントを使用しているほかのデバイスにも同期されます。データを残す必要がある場合は、先にデータを書き出してください。"
+            "value" : "この操作を実行すると、すべてのレシピ、日記、タグ、写真が完全に削除されます。削除内容は、同じiCloudアカウントを使用しているほかのデバイスにも同期されます。データを残すには、先に写真を含むCookleファイルを書き出してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此操作会永久删除所有食谱、日记、标签和照片。删除内容会同步到使用同一iCloud账户的其他设备。如果需要保留这些数据，请先导出数据。"
+            "value" : "此操作会永久删除所有食谱、日记、标签和照片。删除内容会同步到使用同一iCloud账户的其他设备。如需保留数据，请先导出包含照片的 Cookle 文件。"
           }
         }
       }
