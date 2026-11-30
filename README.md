@@ -65,6 +65,16 @@ starts from the previous released candidate.
   status, and generated ingredients, amounts, steps, heating and storage
   instructions require review. Generation instructions prioritize food safety
   over unsafe timing or storage requests. The feature does not occupy a tab.
+- Plan a Meal opens a temporary conversation from Add Recipe or Recipe Tools.
+  Discuss recent meals, ingredients, servings, time, or effort. Choose a suggested
+  dish or enter its name to review a request for one recipe. The request includes
+  the conversation and opens in the ordinary draft generator.
+  Planning starts on this device. On iOS 27, switching to PCC and sending a
+  message shares the completed conversation and that message with PCC. The
+  generator initially uses the method selected in the conversation. Cooking
+  diary entries and saved recipes are not read for the conversation. See the
+  [meal planning evaluation](Designs/Plans/meal-planning-evaluation.md) for
+  the tested conversations and observed limitations.
 - Google Mobile Ads monetization and StoreKit-based subscriptions configured
   through MHPlatform runtime defaults.
 - Remote configuration fetch that can require users to update before continuing,
