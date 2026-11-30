@@ -10,13 +10,10 @@ public struct MealPlanningConversation: Sendable {
         public let savedRecipes: [MealPlanningLibrary.Reference]
 
         /// Prefer marked names. Some Japanese replies instead put one dish on an explicitly labeled line.
-        public var dishes: [String] {
-            var seen = Set<String>()
-            let lines = reply.split(whereSeparator: \.isNewline)
-            return lines.flatMap(Self.dishNames).filter { name in
-                !name.isEmpty && seen.insert(name).inserted
-            }
-        }
+        public let dishes: [String]
+
+        /// Suggested dishes that can be drafted without duplicating a known saved recipe.
+        public let draftSuggestions: [String]
 
         /// Present model prose as plain text without activating generated links.
         public var displayReply: String {
@@ -28,21 +25,55 @@ public struct MealPlanningConversation: Sendable {
             }
         }
 
-        private static func dishNames(in line: Substring) -> [String] {
-            let marked = line.matches(of: /\[\[([^\[\]\r\n]+)\]\]/)
-            if !marked.isEmpty {
-                return marked.map { match in
-                    match.1.trimmingCharacters(in: .whitespaces)
+        init(
+            question: String,
+            reply: String,
+            savedRecipes: [MealPlanningLibrary.Reference],
+            library: MealPlanningLibrary?
+        ) {
+            self.question = question
+            self.reply = reply
+            let parsed = Self.parse(reply)
+            dishes = parsed.dishes
+            self.savedRecipes = library?.mentionedRecipes(dishes: dishes, prose: parsed.prose) ?? savedRecipes
+            draftSuggestions = dishes.filter { dish in
+                if let library {
+                    return !library.containsRecipe(named: dish)
+                }
+                return !savedRecipes.contains { $0.name.caseInsensitiveCompare(dish) == .orderedSame }
+            }
+        }
+
+        static func parse(_ reply: String) -> (dishes: [String], prose: String) {
+            let marker = /\[\[([^\[\]\r\n]+)\]\]|【([^【】\r\n]+)】(?=は(?:どう|いかが))/
+            var names = [String]()
+            var prose = [String]()
+            for line in reply.split(whereSeparator: \.isNewline) {
+                let marked = line.matches(of: marker)
+                if !marked.isEmpty {
+                    names += marked.compactMap { match in
+                        (match.1 ?? match.2)?.trimmingCharacters(in: .whitespaces)
+                    }
+                    prose.append(String(line.replacing(marker, with: " ")))
+                } else if let name = labeledDish(in: line) {
+                    names.append(name)
+                } else {
+                    prose.append(String(line))
                 }
             }
+            var seen = Set<String>()
+            return (names.filter { !$0.isEmpty && seen.insert($0).inserted }, prose.joined(separator: "\n"))
+        }
+
+        private static func labeledDish(in line: Substring) -> String? {
             let plain = line.trimmingCharacters(in: .whitespaces)
             if let labeled = plain.wholeMatch(of: /(?:主菜|副菜)\s*[:：]\s*([^。！？!?：:「」*【】\[\]]+)/) {
-                return [String(labeled.1)]
+                return String(labeled.1)
             }
             if let quoted = plain.wholeMatch(of: /(?:主菜|副菜)は「([^「」]+)」です。?/) {
-                return [String(quoted.1)]
+                return String(quoted.1)
             }
-            return []
+            return nil
         }
     }
 
@@ -65,6 +96,11 @@ public struct MealPlanningConversation: Sendable {
         reply: String,
         savedRecipes: [MealPlanningLibrary.Reference] = []
     ) {
-        turns.append(.init(question: question, reply: reply, savedRecipes: savedRecipes))
+        turns.append(.init(question: question, reply: reply, savedRecipes: savedRecipes, library: nil))
+    }
+
+    /// Resolve the suggested dishes locally after a successful reply.
+    public mutating func append(question: String, reply: String, library: MealPlanningLibrary?) {
+        turns.append(.init(question: question, reply: reply, savedRecipes: [], library: library))
     }
 }

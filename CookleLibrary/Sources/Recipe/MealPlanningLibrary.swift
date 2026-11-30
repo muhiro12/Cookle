@@ -37,6 +37,7 @@ public struct MealPlanningLibrary {
 
     private var facts = Facts()
     private var references = [Reference]()
+    private var localRecipes = [String: [Reference]]()
 
     /// Recipes are supplied in most-recently-edited order to break ties.
     @preconcurrency
@@ -92,9 +93,14 @@ public struct MealPlanningLibrary {
                 minutes: recipe.cookingTime > 0 ? recipe.cookingTime : nil
             ))
         }
+        // Exact dish-name lookups stay local, including recipes outside this request's context.
+        let catalog = recipes.map { recipe in
+            Reference(id: recipe.id, name: recipe.name.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
+        localRecipes = Dictionary(grouping: Set(catalog + references)) { $0.name.lowercased() }
     }
 
-    /// Only the records represented in this bounded JSON can produce links for this reply.
+    /// Model input contains only the selected recipe summaries and meal groupings.
     public func promptContext() throws -> String? {
         guard !references.isEmpty else {
             return nil
@@ -102,12 +108,15 @@ public struct MealPlanningLibrary {
         return try String(bytes: JSONEncoder().encode(facts), encoding: .utf8)
     }
 
-    /// Resolve names in the reply only when the supplied records identify an unambiguous recipe.
+    /// Resolve names from the provided context and exact dish suggestions against the local catalog.
     public func mentionedRecipes(in reply: String) -> [Reference] {
-        var mentioned = Set(reply.matches(of: /\[\[([^\[\]\r\n]+)\]\]/).map { match in
-            String(match.1).trimmingCharacters(in: .whitespaces).lowercased()
-        })
-        var prose = reply.replacing(/\[\[[^\[\]\r\n]+\]\]/, with: " ")
+        let parsed = MealPlanningConversation.Turn.parse(reply)
+        return mentionedRecipes(dishes: parsed.dishes, prose: parsed.prose)
+    }
+
+    func mentionedRecipes(dishes: [String], prose: String) -> [Reference] {
+        var mentioned = Set<String>()
+        var prose = prose
         let groups = Dictionary(grouping: references) { $0.name.lowercased() }
         // Match longer names first so a mention of curry udon does not also open curry.
         for name in groups.keys.sorted(by: { $0.count > $1.count }) {
@@ -120,10 +129,21 @@ public struct MealPlanningLibrary {
                 )
             }
         }
-        return references.filter { reference in
+        var matches = references.filter { reference in
             let name = reference.name.lowercased()
-            return mentioned.contains(name) && groups[name]?.count == 1
+            return mentioned.contains(name) && localRecipes[name]?.count == 1
         }
+        for dish in dishes {
+            if let candidates = localRecipes[dish.lowercased()], candidates.count == 1,
+               let recipe = candidates.first, !matches.contains(recipe) {
+                matches.append(recipe)
+            }
+        }
+        return matches
+    }
+
+    func containsRecipe(named dish: String) -> Bool {
+        localRecipes[dish.lowercased()] != nil
     }
 
     private mutating func include(_ recipe: Recipe) -> String? {

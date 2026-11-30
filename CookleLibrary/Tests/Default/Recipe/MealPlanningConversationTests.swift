@@ -23,9 +23,10 @@ struct MealPlanningConversationTests {
             副菜は「キャベツの酢和え」です。
             副菜：[[キャベツの酢和え]]
             副菜はどうしますか？
+            【提案】例えば、【きゅうりの酢の物】はどうかな？
             """
         )
-        #expect(conversation.turns.last?.dishes == ["豆腐の照り焼き", "キャベツの酢和え"])
+        #expect(conversation.turns.last?.dishes == ["豆腐の照り焼き", "キャベツの酢和え", "きゅうりの酢の物"])
     }
 
     @Test

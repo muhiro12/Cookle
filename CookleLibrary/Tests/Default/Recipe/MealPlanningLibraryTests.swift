@@ -38,6 +38,40 @@ struct MealPlanningLibraryTests {
     }
 
     @Test
+    func a_mixed_menu_keeps_the_saved_main_and_offers_the_suggested_side_for_drafting() throws {
+        let context = makeTestContext()
+        let main = Recipe.create(context: context, content: .init(name: "Ginger tofu"))
+        try context.save()
+        let library = try MealPlanningLibrary(recipes: [main], context: context, question: "", previousQuestions: "")
+        let reply = "Keep [[Ginger Tofu]] and pair it with [[Sesame cabbage]]."
+        var conversation = MealPlanningConversation()
+        conversation.append(question: "One new side?", reply: reply, library: library)
+        let turn = try #require(conversation.turns.last)
+        #expect(turn.savedRecipes.map(\.id) == [main.id])
+        #expect(turn.draftSuggestions == ["Sesame cabbage"])
+    }
+
+    @Test
+    func keeping_a_saved_dish_works_when_later_context_selects_other_recipes() throws {
+        let context = makeTestContext()
+        let recipes = (0..<10).map { Recipe.create(context: context, content: .init(name: "Dish \($0)")) }
+        try context.save()
+        var conversation = MealPlanningConversation()
+        let first = try MealPlanningLibrary(
+            recipes: recipes, context: context, question: "Dish 9", previousQuestions: ""
+        )
+        conversation.append(question: "Pick a main", reply: "[[Dish 9]]", library: first)
+        let next = try MealPlanningLibrary(
+            recipes: recipes, context: context, question: "New side?", previousQuestions: ""
+        )
+        #expect(try next.promptContext()?.contains("Dish 9") == false)
+        conversation.append(question: "New side?", reply: "[[Dish 9]] with [[Apple slaw]]", library: next)
+        let turn = try #require(conversation.turns.last)
+        #expect(turn.savedRecipes.map(\.id) == [recipes[9].id])
+        #expect(turn.draftSuggestions == ["Apple slaw"])
+    }
+
+    @Test
     func a_mentioned_recipe_outside_the_recent_choices_is_included() throws {
         let context = makeTestContext()
         let recipes = (0..<10).map { index in
@@ -63,6 +97,13 @@ struct MealPlanningLibraryTests {
         let library = try MealPlanningLibrary(recipes: recipes, context: context, question: "", previousQuestions: "")
         #expect(library.mentionedRecipes(in: "[[カレーうどん]]もいいね。").map(\.id) == [recipes[1].id])
         #expect(library.mentionedRecipes(in: "今日はカレーうどんかな。").map(\.id) == [recipes[1].id])
+        #expect(library.mentionedRecipes(in: "【焼きカレー】はどうかな？").isEmpty)
+        #expect(library.mentionedRecipes(in: "副菜：焼きカレー").isEmpty)
+        #expect(library.mentionedRecipes(in: "カレーの翌日は【焼きカレー】はどうかな？").map(\.id) == [recipes[0].id])
         #expect(library.mentionedRecipes(in: "Check the price of [[Soup]].").isEmpty)
+        var conversation = MealPlanningConversation()
+        conversation.append(question: "A menu?", reply: "[[Soup]] and [[Apple slaw]]", library: library)
+        #expect(conversation.turns.last?.savedRecipes.isEmpty == true)
+        #expect(conversation.turns.last?.draftSuggestions == ["Apple slaw"])
     }
 }
