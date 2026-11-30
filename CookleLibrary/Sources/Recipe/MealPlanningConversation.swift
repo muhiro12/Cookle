@@ -8,10 +8,10 @@ public struct MealPlanningConversation: Sendable {
         public let question: String
         public let reply: String
 
-        /// The model marks suggested dish names with bold spans. Unmarked prose stays readable.
+        /// The model marks suggested dish names with double brackets. Unmarked prose stays readable.
         public var dishes: [String] {
             var seen = Set<String>()
-            return reply.matches(of: /\*\*([^*\r\n]+)\*\*/).compactMap { match in
+            return reply.matches(of: /\[\[([^\[\]\r\n]+)\]\]/).compactMap { match in
                 let name = match.1.trimmingCharacters(in: .whitespaces)
                 guard !name.isEmpty, seen.insert(name).inserted else {
                     return nil
@@ -22,15 +22,20 @@ public struct MealPlanningConversation: Sendable {
 
         /// Present model prose as plain text without activating generated links.
         public var displayReply: String {
-            reply.replacing(/\*\*([^*\r\n]+)\*\*/) { match in
+            reply.replacing(/\[\[([^\[\]\r\n]+)\]\]/) { match in
+                String(match.1)
+            }
+            .replacing(/\*\*([^*\r\n]+)\*\*/) { match in
                 String(match.1)
             }
         }
     }
 
-    public private(set) var turns = [Turn]()
+    public private(set) var turns: [Turn]
 
-    public init() {}
+    public init() {
+        turns = []
+    }
 
     /// Keep questions and replies together so later references and corrections reach the draft editor.
     public func recipeContext(userLabel: String, assistantLabel: String) -> String {
