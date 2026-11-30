@@ -33,8 +33,14 @@ struct SettingsDataManagementSection: View {
             VStack(alignment: .leading) {
                 Text(
                     """
-                    Export your recipes, diary entries, and photos for use in other apps. \
-                    To transfer them to another device, import the file there soon after exporting.
+                    Export your records for use in other apps. \
+                    Even without photos, the file includes the text of your recipes and diary entries.
+                    """
+                )
+                Text(
+                    """
+                    When moving to another device, import the file soon after export. \
+                    Future versions of Cookle may not support older file formats.
                     """
                 )
                 if isICloudEnabled {

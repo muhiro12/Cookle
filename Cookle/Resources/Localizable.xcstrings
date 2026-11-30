@@ -7336,36 +7336,36 @@
         }
       }
     },
-    "Export your recipes, diary entries, and photos for use in other apps. To transfer them to another device, import the file there soon after exporting." : {
+    "Export your records for use in other apps. Even without photos, the file includes the text of your recipes and diary entries." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Export your recipes, diary entries, and photos for use in other apps. To transfer them to another device, import the file there soon after exporting."
+            "value" : "Export your records for use in other apps. Even without photos, the file includes the text of your recipes and diary entries."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exporta tus recetas, entradas del diario y fotos para usarlas en otras apps. Para transferirlas a otro dispositivo, importa allí el archivo poco después de exportarlo."
+            "value" : "Exporta tus datos para usarlos en otras apps. Aunque no incluyas fotos, el archivo contiene el texto de tus recetas y de las entradas del diario."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exportez vos recettes, vos entrées de journal et vos photos pour les utiliser dans d’autres apps. Pour les transférer sur un autre appareil, importez-y le fichier peu après l’exportation."
+            "value" : "Exportez vos données pour les utiliser dans d’autres apps. Même sans photos, le fichier contient le texte de vos recettes et de vos entrées de journal."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レシピや日記、写真を書き出して、ほかのアプリで活用できます。別のデバイスに移すときは、書き出したら早めに移行先でファイルを取り込んでください。"
+            "value" : "ほかのアプリで使えるようにデータを書き出せます。写真を含めない場合も、レシピと日記の本文は書き出されます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "导出食谱、日记和照片，即可在其他 App 中使用。要将这些内容转移到另一台设备，请在导出后尽快在那台设备上导入文件。"
+            "value" : "你可以导出数据，在其他 App 中使用。即使不包含照片，文件中也会包含食谱和日记的正文。"
           }
         }
       }
@@ -17963,6 +17963,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天想吃什么？"
+          }
+        }
+      }
+    },
+    "When moving to another device, import the file soon after export. Future versions of Cookle may not support older file formats." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When moving to another device, import the file soon after export. Future versions of Cookle may not support older file formats."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al cambiar de dispositivo, importa el archivo poco después de exportarlo. Es posible que las futuras versiones de Cookle no admitan formatos de archivo antiguos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lors d’un transfert vers un autre appareil, importez le fichier peu après l’exportation. Les futures versions de Cookle pourraient ne plus prendre en charge les anciens formats de fichier."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "機種変更の際は、書き出したファイルを早めに新しい端末で取り込んでください。今後のバージョンでは、古い形式のファイルを読み込めない場合があります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转移到其他设备时，请在导出后尽快在新设备上导入文件。未来版本的 Cookle 可能不支持旧的文件格式。"
           }
         }
       }
