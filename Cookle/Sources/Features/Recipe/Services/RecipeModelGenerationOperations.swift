@@ -1,11 +1,9 @@
 import Foundation
 import FoundationModels
-import NaturalLanguage
 import OSLog
 
 @available(iOS 26.0, *)
 enum RecipeModelGenerationOperations {
-    private static let minimumLanguageConfidence = 0.8
     private static let maximumDiagnosticCauseCount = 8
     private static let logger = Logger(subsystem: "Cookle", category: "RecipeGeneration")
 
@@ -158,17 +156,7 @@ enum RecipeModelGenerationOperations {
     }
 
     static func generationInstructions(request: String, locale: Locale) -> String {
-        let recognizer = NLLanguageRecognizer()
-        recognizer.processString(request)
-        let hypothesis = recognizer.languageHypotheses(withMaximum: 1).first
-        let languageIdentifier: String
-        // Shared ingredient names are often ambiguous across languages.
-        if let hypothesis, hypothesis.key != .undetermined, hypothesis.value >= minimumLanguageConfidence {
-            languageIdentifier = hypothesis.key.rawValue
-        } else {
-            languageIdentifier = locale.identifier
-        }
-        let language = Locale(identifier: "en").localizedString(forIdentifier: languageIdentifier) ?? languageIdentifier
+        let language = RecipeRequestLanguage.name(for: request, locale: locale)
         return """
         Follow any explicit request for the recipe's output language in every text field.
         Otherwise, you MUST write every recipe text field in \(language).
