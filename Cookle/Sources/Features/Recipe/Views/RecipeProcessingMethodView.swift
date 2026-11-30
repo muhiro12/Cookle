@@ -18,7 +18,9 @@ struct RecipeProcessingMethodView: View {
                 .disabled(isLoading)
             }
             if method == .privateCloudCompute {
-                if source == .generation {
+                if source == .mealPlanning {
+                    Text("Sending a message shares this conversation with Apple’s Private Cloud Compute.")
+                } else if source == .generation {
                     Text("Creating a draft sends your recipe request to Apple’s Private Cloud Compute.")
                 } else {
                     Text(

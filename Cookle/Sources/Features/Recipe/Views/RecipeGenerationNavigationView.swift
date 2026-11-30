@@ -42,3 +42,11 @@ struct RecipeGenerationNavigationView: View {
         RecipeGenerationNavigationView(model: .init(type: .create))
     }
 }
+
+#Preview("AI Recipe Draft") {
+    if #available(iOS 26.0, *) {
+        NavigationStack {
+            InferRecipeFormView(model: .init(type: .create), source: .generation)
+        }
+    }
+}

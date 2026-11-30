@@ -14,6 +14,21 @@ struct MealPlanningConversationTests {
     }
 
     @Test
+    func clearly_labeled_japanese_dishes_remain_selectable_when_the_model_omits_markers() {
+        var conversation = MealPlanningConversation()
+        conversation.append(
+            question: "今日の献立は？",
+            reply: """
+            主菜：豆腐の照り焼き
+            副菜は「キャベツの酢和え」です。
+            副菜：[[キャベツの酢和え]]
+            副菜はどうしますか？
+            """
+        )
+        #expect(conversation.turns.last?.dishes == ["豆腐の照り焼き", "キャベツの酢和え"])
+    }
+
+    @Test
     func recipe_context_preserves_questions_referenced_choices_and_later_corrections() {
         var conversation = MealPlanningConversation()
         conversation.append(question: "Two servings, no dairy.", reply: "[[Stew]] or [[Slaw]]? Do you have soy milk?")

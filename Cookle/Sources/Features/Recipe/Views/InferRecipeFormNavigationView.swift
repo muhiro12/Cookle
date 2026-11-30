@@ -10,7 +10,9 @@ struct InferRecipeFormNavigationView: View {
     private let model: RecipeFormModel
 
     var body: some View {
-        if source == .generation {
+        if source == .mealPlanning {
+            MealPlanningView(model: model)
+        } else if source == .generation {
             RecipeGenerationNavigationView(model: model)
         } else if source == .website, websiteSource == nil {
             RecipeWebsiteImportView(dismissAfterImport: false) { importedSource, url in

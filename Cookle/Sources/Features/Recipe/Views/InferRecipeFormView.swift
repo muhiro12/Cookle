@@ -16,6 +16,7 @@ struct InferRecipeFormView: View {
 
     private let model: RecipeFormModel
     private let source: RecipeDraftSource
+    private let mealPlan: MealPlanningRecipeRequest?
     private let generationInputStyle: RecipeGenerationInputStyle
     private let generationRequest: Binding<String>?
     private let generationLoading: Binding<Bool>?
@@ -183,6 +184,7 @@ struct InferRecipeFormView: View {
         source: RecipeDraftSource,
         generationInputStyle: RecipeGenerationInputStyle = .editor,
         generationRequest: Binding<String>? = nil,
+        mealPlan: MealPlanningRecipeRequest? = nil,
         generationLoading: Binding<Bool>? = nil,
         hasPendingGenerationRequest: Bool = false,
         initialWebsiteSource: RecipeWebsiteSource? = nil,
@@ -198,9 +200,11 @@ struct InferRecipeFormView: View {
             initialValue: initialWebsiteSource ?? (source == .text ? model.importWebsiteSource : nil)
         )
         _sourceURL = State(initialValue: initialSourceURL ?? (source == .text ? model.importSourceURL : nil))
-        _method = State(initialValue: source.recommendedMethod)
+        _method = State(initialValue: mealPlan?.method ?? source.recommendedMethod)
+        _localText = State(initialValue: mealPlan?.text ?? "")
         self.model = model
         self.source = source
+        self.mealPlan = mealPlan
         self.generationInputStyle = generationInputStyle
         self.generationRequest = generationRequest
         self.generationLoading = generationLoading
@@ -333,7 +337,8 @@ private extension InferRecipeFormView {
             if source == .generation {
                 inference = try await RecipeModelGenerationOperations.generate(
                     request: text,
-                    method: method
+                    method: method,
+                    languageSample: text == mealPlan?.text ? mealPlan?.languageSample : nil
                 ) { status in
                     guard !Task.isCancelled else {
                         return
@@ -387,14 +392,6 @@ private extension InferRecipeFormView {
             onInferenceApplied()
         } else {
             dismiss()
-        }
-    }
-}
-
-#Preview("AI Recipe Draft") {
-    if #available(iOS 26.0, *) {
-        NavigationStack {
-            InferRecipeFormView(model: .init(type: .create), source: .generation)
         }
     }
 }

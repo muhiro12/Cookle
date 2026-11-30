@@ -61,6 +61,7 @@ enum RecipeModelGenerationOperations {
         request: String,
         method: RecipeProcessingMethod = .privateCloudCompute,
         locale: Locale = .current,
+        languageSample: String? = nil,
         onStatus: (RecipeGenerationStatus) -> Void
     ) async throws -> RecipeInferenceResult {
         try Task.checkCancellation()
@@ -70,7 +71,7 @@ enum RecipeModelGenerationOperations {
         }
 
         do {
-            let instructions = generationInstructions(request: normalizedRequest, locale: locale)
+            let instructions = generationInstructions(request: languageSample ?? normalizedRequest, locale: locale)
             return try await RecipeGenerationOperations.generate(
                 method: method,
                 unavailableReason: method.unavailableReason,

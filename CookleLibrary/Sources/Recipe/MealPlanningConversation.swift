@@ -8,15 +8,12 @@ public struct MealPlanningConversation: Sendable {
         public let question: String
         public let reply: String
 
-        /// The model marks suggested dish names with double brackets. Unmarked prose stays readable.
+        /// Prefer marked names. Some Japanese replies instead put one dish on an explicitly labeled line.
         public var dishes: [String] {
             var seen = Set<String>()
-            return reply.matches(of: /\[\[([^\[\]\r\n]+)\]\]/).compactMap { match in
-                let name = match.1.trimmingCharacters(in: .whitespaces)
-                guard !name.isEmpty, seen.insert(name).inserted else {
-                    return nil
-                }
-                return name
+            let lines = reply.split(whereSeparator: \.isNewline)
+            return lines.flatMap(Self.dishNames).filter { name in
+                !name.isEmpty && seen.insert(name).inserted
             }
         }
 
@@ -28,6 +25,23 @@ public struct MealPlanningConversation: Sendable {
             .replacing(/\*\*([^*\r\n]+)\*\*/) { match in
                 String(match.1)
             }
+        }
+
+        private static func dishNames(in line: Substring) -> [String] {
+            let marked = line.matches(of: /\[\[([^\[\]\r\n]+)\]\]/)
+            if !marked.isEmpty {
+                return marked.map { match in
+                    match.1.trimmingCharacters(in: .whitespaces)
+                }
+            }
+            let plain = line.trimmingCharacters(in: .whitespaces)
+            if let labeled = plain.wholeMatch(of: /(?:主菜|副菜)\s*[:：]\s*([^。！？!?：:「」*【】\[\]]+)/) {
+                return [String(labeled.1)]
+            }
+            if let quoted = plain.wholeMatch(of: /(?:主菜|副菜)は「([^「」]+)」です。?/) {
+                return [String(quoted.1)]
+            }
+            return []
         }
     }
 
