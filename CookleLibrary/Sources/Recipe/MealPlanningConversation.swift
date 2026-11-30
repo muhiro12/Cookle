@@ -17,10 +17,7 @@ public struct MealPlanningConversation: Sendable {
 
         /// Present model prose as plain text without activating generated links.
         public var displayReply: String {
-            reply.replacing(/\[\[([^\[\]\r\n]+)\]\]/) { match in
-                String(match.1)
-            }
-            .replacing(/\*\*([^*\r\n]+)\*\*/) { match in
+            Self.removingEmphasis(from: reply).replacing(/\[\[([^\[\]\r\n]+)\]\]/) { match in
                 String(match.1)
             }
         }
@@ -48,7 +45,7 @@ public struct MealPlanningConversation: Sendable {
             let marker = /\[\[([^\[\]\r\n]+)\]\]|【([^【】\r\n]+)】(?=は(?:どう|いかが))/
             var names = [String]()
             var prose = [String]()
-            for line in reply.split(whereSeparator: \.isNewline) {
+            for line in removingEmphasis(from: reply).split(whereSeparator: \.isNewline) {
                 let marked = line.matches(of: marker)
                 if !marked.isEmpty {
                     names += marked.compactMap { match in
@@ -74,6 +71,12 @@ public struct MealPlanningConversation: Sendable {
                 return String(quoted.1)
             }
             return nil
+        }
+
+        private static func removingEmphasis(from reply: String) -> String {
+            reply.replacing(/\*\*([^*\r\n]+)\*\*/) { match in
+                String(match.1)
+            }
         }
     }
 

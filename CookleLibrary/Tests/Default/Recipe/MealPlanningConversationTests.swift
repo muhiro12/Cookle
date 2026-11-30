@@ -19,7 +19,7 @@ struct MealPlanningConversationTests {
         conversation.append(
             question: "今日の献立は？",
             reply: """
-            主菜：豆腐の照り焼き
+            **主菜：豆腐の照り焼き**
             副菜は「キャベツの酢和え」です。
             副菜：[[キャベツの酢和え]]
             副菜はどうしますか？
