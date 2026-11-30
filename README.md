@@ -66,11 +66,13 @@ starts from the previous released candidate.
   instructions require review. Generation instructions prioritize food safety
   over unsafe timing or storage requests. The feature does not occupy a tab.
 - Plan a Meal opens a temporary conversation from Diary, Add Recipe, or Recipe
-  Tools. Discuss what sounds good and why, or revisit a meal logged together.
+  Tools. The same conversation can revisit a meal logged together, suggest a
+  fresh menu, or pair a favorite main with a new side.
   With “Use My Recipes and Diary” enabled, the planner can draw on selected
   saved recipe names, ingredients, servings and cooking times, plus recent meal
   groupings. A matching saved dish opens its ingredients, steps, cooking mode
-  and diary action. Creating a new recipe is a separate choice in the toolbar.
+  and diary action. A named suggestion can open an editable request for just
+  that dish. The toolbar also accepts a dish name directly.
   Planning starts on this device. On iOS 27, sending with PCC shares the
   conversation, new message and any selected library facts. Turning library
   access off excludes fresh records from the next request. Earlier replies

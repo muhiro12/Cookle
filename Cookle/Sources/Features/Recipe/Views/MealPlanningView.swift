@@ -200,6 +200,10 @@ private extension MealPlanningView {
         .padding(.bottom, Layout.composerInset)
     }
 
+    var canReviewDish: Bool {
+        task == nil && message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     func exchange(_ turn: MealPlanningConversation.Turn) -> some View {
         let matches = turn.savedRecipes.compactMap { reference in
             recipes.first { $0.id == reference.id }
@@ -221,6 +225,27 @@ private extension MealPlanningView {
                     .accessibilityIdentifier("mealPlanningSavedRecipe")
                 }
             }
+            draftSuggestions(for: turn)
+        }
+    }
+
+    @ViewBuilder
+    func draftSuggestions(for turn: MealPlanningConversation.Turn) -> some View {
+        let dishes = turn.draftSuggestions
+        if !dishes.isEmpty {
+            Text("Create Recipe Draft with AI")
+                .font(.subheadline.weight(.semibold))
+            ForEach(dishes, id: \.self) { dish in
+                Button {
+                    review(dish)
+                } label: {
+                    Label(dish, systemImage: "text.badge.plus")
+                }
+                .buttonStyle(.bordered)
+                .accessibilityHint(Text("Create Recipe Draft with AI"))
+                .accessibilityIdentifier("mealPlanningDraftSuggestion")
+                .disabled(!canReviewDish)
+            }
         }
     }
 
@@ -239,7 +264,7 @@ private extension MealPlanningView {
             Label("Create Recipe Draft with AI", systemImage: "text.badge.plus")
         }
         .accessibilityIdentifier("mealPlanningDraftMenu")
-        .disabled(task != nil || !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        .disabled(!canReviewDish)
     }
 
     func questionBubble(_ question: String) -> some View {
@@ -289,7 +314,7 @@ private extension MealPlanningView {
                 conversation.append(
                     question: question,
                     reply: reply,
-                    savedRecipes: library?.mentionedRecipes(in: reply) ?? []
+                    library: library
                 )
                 message = ""
             } catch {

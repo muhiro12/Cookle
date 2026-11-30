@@ -79,7 +79,10 @@ routes. The user could turn off access before sending.
   question, earlier user messages, recent diary appearances and edit order.
   This is a bounded selection, so a missing result cannot establish that the
   cook has never logged or saved a dish.
-- Only unambiguous names from the selected records can link to a local recipe.
+- A mention from the selected records or an explicitly named dish in the
+  reply can link to a local recipe. Exact dish-name lookup also searches the
+  rest of the catalog on the device. Duplicate names do not create automatic
+  links or inline draft actions.
   Store IDs, notes, photos and steps are excluded from the record data.
   Text already visible in the conversation continues to accompany later turns
   even after turning off access. Switching to PCC and sending includes the
@@ -102,3 +105,19 @@ routes. The user could turn off access before sending.
   eating. When given tofu, cabbage and one frying pan, it proposed a warm
   stir-fry. It also mentioned sesame without checking availability. Explicit
   draft creation delivered an editable tofu and cabbage recipe.
+
+## Combining saved dishes and original suggestions
+
+With the sample library enabled, both routes received the same two Japanese
+requests. The first kept the saved Chicken Stir Fry and asked for an original
+side using cucumber and vinegar. The second replaced both dishes and asked
+for a new main and side using tofu, tomato, cucumber, salt and oil.
+
+- PCC suggested a cucumber and vinegar side alongside the saved stir-fry.
+  The same reply linked the saved main and opened draft review for the side.
+  When asked to replace both, it proposed a tofu and tomato main and a
+  cucumber side with library access still enabled.
+- On-device replies could suggest the requested pairing in conversation, but
+  sometimes omitted the dish markers, asked again about an already settled
+  preference, or kept the stir-fry after the cook changed their mind. A cook
+  can enter the dish name directly when an inline action is missing.
