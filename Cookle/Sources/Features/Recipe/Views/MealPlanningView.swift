@@ -26,7 +26,7 @@ struct MealPlanningView: View {
     private var dismiss
     @FocusState private var isComposing: Bool
     @State private var conversation = MealPlanningConversation()
-    @State private var method: RecipeProcessingMethod = .onDevice
+    @State private var method = RecipeDraftSource.mealPlanning.recommendedMethod
     @State private var message = ""
     @State private var task: Task<Void, Never>?
     @State private var error: RecipeModelInferenceError?

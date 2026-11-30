@@ -15,6 +15,10 @@ enum RecipeDraftSource: CaseIterable, Identifiable {
         if #available(iOS 27.0, *), self == .generation {
             return .privateCloudCompute
         }
+        if #available(iOS 27.0, *), self == .mealPlanning,
+           RecipeProcessingMethod.privateCloudCompute.unavailableReason == nil {
+            return .privateCloudCompute
+        }
         return .onDevice
     }
 

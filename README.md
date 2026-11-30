@@ -73,7 +73,9 @@ starts from the previous released candidate.
   groupings. A matching saved dish opens its ingredients, steps, cooking mode
   and diary action. A named suggestion can open an editable request for just
   that dish. The toolbar also accepts a dish name directly.
-  Planning starts on this device. On iOS 27, sending with PCC shares the
+  New conversations start with PCC on iOS 27 when the model reports that it
+  is available and its quota has not been reached. Otherwise they start on
+  this device. The cook can change the method before sending. Sending with PCC shares the
   conversation, new message and any selected library facts. Turning library
   access off excludes fresh records from the next request. Earlier replies
   remain part of the conversation. A new draft starts with the selected model
