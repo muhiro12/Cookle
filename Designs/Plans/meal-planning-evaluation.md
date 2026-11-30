@@ -1,10 +1,9 @@
 # Meal planning evaluation
 
-The planner helps choose dinner before asking for a full recipe. It sends
-completed exchanges with separate user and assistant roles and the next message
-to the selected Foundation Models model. A dish opens an editable request for
-the existing single-recipe generator. The two operations can be evaluated
-independently.
+The planner helps a cook decide what to make, including dishes they have
+already saved. It sends completed exchanges with separate user and assistant
+roles plus the new question to the selected Foundation Models model. A cook
+can follow a saved dish back to its recipe or explicitly ask for a new draft.
 
 Cookle supports the on-device model from iOS 26. From iOS 27, the existing PCC
 entitlement also enables the server model, which Apple documents with a larger
@@ -15,7 +14,7 @@ A context-limit error offers a fresh conversation.
 [LanguageModelSession](https://developer.apple.com/documentation/foundationmodels/languagemodelsession)
 and [Private Cloud Compute](https://developer.apple.com/documentation/foundationmodels/adding-server-side-intelligence-with-private-cloud-compute).
 
-## Conversation trials
+## Initial conversation trials
 
 These synthetic trials used Xcode 27.2 and an iOS 27.2 iPhone Simulator.
 On-device trials called the app's planning operation from a Simulator probe.
@@ -51,7 +50,7 @@ in those exact replies. A recognized dish can still violate a cooking constraint
   short exchanges without spending a PCC request on each turn. PCC remains an
   explicit option and can receive the existing conversation on the next send.
 
-## Assessment
+## Initial assessment
 
 The conversation and recipe handoff are feasible. The Simulator app produced an
 editable, unsaved recipe after two on-device messages. The Japanese PCC trial
@@ -59,9 +58,47 @@ carried the selection, earlier corrections, and PCC method to the draft screen.
 Stopping an on-device reply in the app preserved the message text for retry and
 kept the interrupted exchange out of the visible conversation.
 
-Keep the entry in Add Recipe and Recipe Tools while evaluating broader
-usability. Before considering a dedicated tab, repeat pantry substitutions and
+The initial prototype opened from Add Recipe and Recipe Tools. Before
+considering a dedicated tab, repeat pantry substitutions and
 no-cook requests with unfamiliar ingredients, compare both routes on a physical
 device, and observe whether people can pick the dish they meant without
 repairing the request. Response quality, request limits, and latency can change
 with the model and the operating system.
+
+## Reusing recipes and diary meals
+
+The follow-up trials opened the planner directly from Diary in a signed
+Simulator build with an isolated sample store. Yesterday's lunch paired
+Chicken Stir Fry and Vegetable Soup. Recipe facts were available to both
+routes. The user could turn off access before sending.
+
+- Each send can include up to five recipe summaries and six meal groupings from
+  the four most recent diary records through today. A grouping contains at
+  most four dish names. Recipe summaries include up to eight ingredient names,
+  servings and cooking time when recorded. The local selection uses the current
+  question, earlier user messages, recent diary appearances and edit order.
+  This is a bounded selection, so a missing result cannot establish that the
+  cook has never logged or saved a dish.
+- Only unambiguous names from the selected records can link to a local recipe.
+  Store IDs, notes, photos and steps are excluded from the record data.
+  Text already visible in the conversation continues to accompany later turns
+  even after turning off access. Switching to PCC and sending includes the
+  conversation and any newly selected records.
+- In the first PCC trial, the model correctly identified the lunch pairing but
+  proposed a second main and a 120-minute stew when the cook wanted one filling
+  soup. After changing the instructions to keep the chosen dish and suggest
+  a practical adjustment, it proposed cutting the soup's potatoes and onions
+  into larger pieces. From the saved soup, the cook could choose Dinner in
+  Add to Today's Diary and return to the chat. The optional draft review kept
+  PCC selected.
+- One on-device trial responded to a request for something crunchy instead of
+  soup by suggesting soup again. Naming a real dish and opening the right
+  record are independently testable. The shorter Japanese instructions produced
+  Chicken Stir Fry after the change to a crunchy dish, but the same run first
+  recommended Beef Stew from dinner for a question about lunch. The cook's
+  reported tiredness also sat poorly with its 120-minute cooking time.
+- With library access off, the revised Japanese on-device instructions prompted
+  the model to ask a cook who wanted less washing up what they felt like
+  eating. When given tofu, cabbage and one frying pan, it proposed a warm
+  stir-fry. It also mentioned sesame without checking availability. Explicit
+  draft creation delivered an editable tofu and cabbage recipe.

@@ -65,16 +65,18 @@ starts from the previous released candidate.
   status, and generated ingredients, amounts, steps, heating and storage
   instructions require review. Generation instructions prioritize food safety
   over unsafe timing or storage requests. The feature does not occupy a tab.
-- Plan a Meal opens a temporary conversation from Add Recipe or Recipe Tools.
-  Discuss recent meals, ingredients, servings, time, or effort. Choose a suggested
-  dish or enter its name to review a request for one recipe. The request includes
-  the conversation and opens in the ordinary draft generator.
-  Planning starts on this device. On iOS 27, switching to PCC and sending a
-  message shares the completed conversation and that message with PCC. The
-  generator initially uses the method selected in the conversation. Cooking
-  diary entries and saved recipes are not read for the conversation. See the
-  [meal planning evaluation](Designs/Plans/meal-planning-evaluation.md) for
-  the tested conversations and observed limitations.
+- Plan a Meal opens a temporary conversation from Diary, Add Recipe, or Recipe
+  Tools. Discuss what sounds good and why, or revisit a meal logged together.
+  With “Use My Recipes and Diary” enabled, the planner can draw on selected
+  saved recipe names, ingredients, servings and cooking times, plus recent meal
+  groupings. A matching saved dish opens its ingredients, steps, cooking mode
+  and diary action. Creating a new recipe is a separate choice in the toolbar.
+  Planning starts on this device. On iOS 27, sending with PCC shares the
+  conversation, new message and any selected library facts. Turning library
+  access off excludes fresh records from the next request. Earlier replies
+  remain part of the conversation. A new draft starts with the selected model
+  and an editable request. See the
+  [meal planning evaluation](Designs/Plans/meal-planning-evaluation.md).
 - Google Mobile Ads monetization and StoreKit-based subscriptions configured
   through MHPlatform runtime defaults.
 - Remote configuration fetch that can require users to update before continuing,
