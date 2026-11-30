@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 @available(iOS 26.0, *)
@@ -14,6 +15,12 @@ struct MealPlanningView: View {
     }
 
     let model: RecipeFormModel
+    var onDraftReady: (() -> Void)?
+
+    @Environment(\.modelContext)
+    private var context
+    @Query(sort: \Recipe.modifiedTimestamp, order: .reverse)
+    private var recipes: [Recipe]
 
     @Environment(\.dismiss)
     private var dismiss
@@ -24,6 +31,7 @@ struct MealPlanningView: View {
     @State private var task: Task<Void, Never>?
     @State private var error: RecipeModelInferenceError?
     @State private var recipeRequest: MealPlanningRecipeRequest?
+    @State private var usesLibrary = true
     @State private var dishName = ""
     @State private var isEnteringDish = false
 
@@ -37,16 +45,22 @@ struct MealPlanningView: View {
                     composer
                 }
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        CancelButton {
-                            task?.cancel()
-                            dismiss()
-                        }
-                    }
+                    planningToolbar
                 }
                 .navigationDestination(item: $recipeRequest) { request in
-                    InferRecipeFormView(model: model, source: .generation, mealPlan: request) {
-                        dismiss()
+                    InferRecipeFormView(
+                        model: model,
+                        source: .generation,
+                        mealPlan: request,
+                        onInferenceApplied: finishDraft
+                    )
+                }
+                .navigationDestination(for: Recipe.ID.self) { identifier in
+                    if let recipe = recipes.first(where: { $0.id == identifier }) {
+                        RecipeView(isMealPlanningSelection: true)
+                            .environment(recipe)
+                    } else {
+                        ContentUnavailableView("Recipe Unavailable", systemImage: "book.closed")
                     }
                 }
         }
@@ -89,11 +103,25 @@ struct MealPlanningView: View {
 
 @available(iOS 26.0, *)
 private extension MealPlanningView {
+    @ToolbarContentBuilder var planningToolbar: some ToolbarContent {
+        if let turn = conversation.turns.last {
+            ToolbarItem(placement: .primaryAction) {
+                draftMenu(for: turn)
+            }
+        }
+        ToolbarItem(placement: .cancellationAction) {
+            CancelButton {
+                task?.cancel()
+                dismiss()
+            }
+        }
+    }
+
     var chat: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: Layout.conversationSpacing) {
-                    RecipeProcessingMethodView(method: $method, source: .mealPlanning, isLoading: task != nil)
+                    planningSettings
                     Text("AI suggestions may contain mistakes. Check ingredients and cooking instructions.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -120,6 +148,19 @@ private extension MealPlanningView {
                     proxy.scrollTo(last.id, anchor: .top)
                 }
             }
+        }
+    }
+
+    var planningSettings: some View {
+        VStack(alignment: .leading) {
+            Toggle("Use My Recipes and Diary", isOn: $usesLibrary)
+                .disabled(task != nil)
+            RecipeProcessingMethodView(
+                method: $method,
+                source: .mealPlanning,
+                isLoading: task != nil,
+                usesPlanningLibrary: usesLibrary
+            )
         }
     }
 
@@ -160,33 +201,45 @@ private extension MealPlanningView {
     }
 
     func exchange(_ turn: MealPlanningConversation.Turn) -> some View {
-        VStack(alignment: .leading, spacing: Layout.replySpacing) {
+        let matches = turn.savedRecipes.compactMap { reference in
+            recipes.first { $0.id == reference.id }
+        }
+        return VStack(alignment: .leading, spacing: Layout.replySpacing) {
             questionBubble(turn.question)
             Text(verbatim: turn.displayReply)
                 .textSelection(.enabled)
-            if turn.id == conversation.turns.last?.id {
-                VStack(alignment: .leading) {
-                    let dishes = turn.dishes
-                    if !dishes.isEmpty {
-                        Text("Choose a dish for a recipe draft")
-                            .font(.subheadline.weight(.semibold))
+                .accessibilityIdentifier("mealPlanningReply")
+            if !matches.isEmpty {
+                Text("From Your Recipes")
+                    .font(.subheadline.weight(.semibold))
+                ForEach(matches) { recipe in
+                    NavigationLink(value: recipe.id) {
+                        Label(recipe.name, systemImage: "book")
                     }
-                    ForEach(dishes, id: \.self) { dish in
-                        Button {
-                            review(dish)
-                        } label: {
-                            Label(dish, systemImage: "text.badge.plus")
-                        }
-                        .buttonStyle(.bordered)
-                    }
-                    Button("Enter a Dish Name") {
-                        dishName = ""
-                        isEnteringDish = true
-                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityHint(Text("Open saved recipe"))
+                    .accessibilityIdentifier("mealPlanningSavedRecipe")
                 }
-                .disabled(task != nil || !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
+    }
+
+    func draftMenu(for turn: MealPlanningConversation.Turn) -> some View {
+        Menu {
+            ForEach(turn.dishes, id: \.self) { dish in
+                Button(dish) {
+                    review(dish)
+                }
+            }
+            Button("Enter a Dish Name") {
+                dishName = ""
+                isEnteringDish = true
+            }
+        } label: {
+            Label("Create Recipe Draft with AI", systemImage: "text.badge.plus")
+        }
+        .accessibilityIdentifier("mealPlanningDraftMenu")
+        .disabled(task != nil || !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 
     func questionBubble(_ question: String) -> some View {
@@ -195,6 +248,14 @@ private extension MealPlanningView {
             .padding(Layout.bubbleInset)
             .background(.quaternary, in: .rect(cornerRadius: Layout.bubbleRadius))
             .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+
+    func finishDraft() {
+        if let onDraftReady {
+            onDraftReady()
+        } else {
+            dismiss()
+        }
     }
 
     func review(_ dish: String) {
@@ -212,9 +273,24 @@ private extension MealPlanningView {
                 task = nil
             }
             do {
-                let reply = try await MealPlanningOperations.response(to: question, in: conversation, method: method)
+                let library = usesLibrary ? try MealPlanningLibrary(
+                    recipes: recipes,
+                    context: context,
+                    question: question,
+                    previousQuestions: conversation.turns.map(\.question).joined(separator: "\n")
+                ) : nil
+                let reply = try await MealPlanningOperations.response(
+                    to: question,
+                    in: conversation,
+                    method: method,
+                    libraryContext: try library?.promptContext()
+                )
                 try Task.checkCancellation()
-                conversation.append(question: question, reply: reply)
+                conversation.append(
+                    question: question,
+                    reply: reply,
+                    savedRecipes: library?.mentionedRecipes(in: reply) ?? []
+                )
                 message = ""
             } catch {
                 guard !Task.isCancelled, !(error is CancellationError) else {

@@ -37,6 +37,7 @@ struct DiaryListView: View {
                 } description: {
                     Text("A dish name or a few words is enough to start.")
                 } actions: {
+                    DiaryMealPlanningButton()
                     AddDiaryButton()
                     AddRecipeButton()
                 }

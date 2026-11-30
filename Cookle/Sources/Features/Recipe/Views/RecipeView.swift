@@ -11,6 +11,8 @@ import SwiftData
 import SwiftUI
 
 struct RecipeView: View {
+    var isMealPlanningSelection = false
+
     @Environment(Recipe.self)
     private var recipe
     @Environment(CookingSessionStore.self)
@@ -42,7 +44,9 @@ struct RecipeView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.section) {
-            RecipePhotosSection()
+            if !isMealPlanningSelection || !recipe.orderedPhotos.isEmpty {
+                RecipePhotosSection()
+            }
             RecipeOverview(
                 servingSize: recipe.servingSize,
                 cookingTime: recipe.cookingTime
@@ -53,7 +57,9 @@ struct RecipeView: View {
                 AddRecipeToTodayDiaryButton()
             }
             recipeSections
-            RecipeSecondaryActions()
+            if !isMealPlanningSelection {
+                RecipeSecondaryActions()
+            }
             RecipeProvenance(
                 createdAt: recipe.createdTimestamp,
                 updatedAt: recipe.modifiedTimestamp
@@ -74,8 +80,10 @@ struct RecipeView: View {
         }
         #endif
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                EditRecipeButton()
+            if !isMealPlanningSelection {
+                ToolbarItem(placement: .primaryAction) {
+                    EditRecipeButton()
+                }
             }
         }
         .task {
@@ -114,12 +122,16 @@ struct RecipeView: View {
 
 private extension RecipeView {
     @ViewBuilder var recipeSections: some View {
-        RecipeIngredientsSection(presentation: .mhui)
+        RecipeIngredientsSection(presentation: .mhui, linksToIngredients: !isMealPlanningSelection)
         RecipeStepsSection(presentation: .reading)
         AdvertisementSection(.media)
-        RecipeCategoriesSection(presentation: .mhui)
+        if !isMealPlanningSelection {
+            RecipeCategoriesSection(presentation: .mhui)
+        }
         RecipeNoteSection(presentation: .reading)
-        RecipeDiariesSection(presentation: .mhui)
+        if !isMealPlanningSelection {
+            RecipeDiariesSection(presentation: .mhui)
+        }
     }
 
     @ViewBuilder var startCookingButton: some View {

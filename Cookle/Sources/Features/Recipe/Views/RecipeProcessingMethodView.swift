@@ -6,6 +6,7 @@ struct RecipeProcessingMethodView: View {
     @Binding var method: RecipeProcessingMethod
     let source: RecipeDraftSource
     let isLoading: Bool
+    var usesPlanningLibrary = false
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -18,17 +19,7 @@ struct RecipeProcessingMethodView: View {
                 .disabled(isLoading)
             }
             if method == .privateCloudCompute {
-                if source == .mealPlanning {
-                    Text("Sending a message shares this conversation with Apple’s Private Cloud Compute.")
-                } else if source == .generation {
-                    Text("Creating a draft sends your recipe request to Apple’s Private Cloud Compute.")
-                } else {
-                    Text(
-                        """
-                        The recipe text shown here is sent to Apple’s Private Cloud Compute when you create the draft.
-                        """
-                    )
-                }
+                privacyNotice
             }
             if !isLoading, let reason = source.unavailableReason(for: method) {
                 Text(reason.localizedDescription)
@@ -38,5 +29,26 @@ struct RecipeProcessingMethodView: View {
         }
         .font(.footnote)
         .foregroundStyle(.secondary)
+    }
+
+    @ViewBuilder private var privacyNotice: some View {
+        if source == .mealPlanning, usesPlanningLibrary {
+            Text(
+                """
+                Sending shares this conversation, selected recipe details, and recent meals \
+                with Apple’s Private Cloud Compute.
+                """
+            )
+        } else if source == .mealPlanning {
+            Text("Sending a message shares this conversation with Apple’s Private Cloud Compute.")
+        } else if source == .generation {
+            Text("Creating a draft sends your recipe request to Apple’s Private Cloud Compute.")
+        } else {
+            Text(
+                """
+                The recipe text shown here is sent to Apple’s Private Cloud Compute when you create the draft.
+                """
+            )
+        }
     }
 }
