@@ -7,6 +7,7 @@ public struct MealPlanningConversation: Sendable {
         public let id = UUID()
         public let question: String
         public let reply: String
+        public let savedRecipes: [MealPlanningLibrary.Reference]
 
         /// Prefer marked names. Some Japanese replies instead put one dish on an explicitly labeled line.
         public var dishes: [String] {
@@ -59,7 +60,11 @@ public struct MealPlanningConversation: Sendable {
         .joined(separator: "\n\n")
     }
 
-    public mutating func append(question: String, reply: String) {
-        turns.append(.init(question: question, reply: reply))
+    public mutating func append(
+        question: String,
+        reply: String,
+        savedRecipes: [MealPlanningLibrary.Reference] = []
+    ) {
+        turns.append(.init(question: question, reply: reply, savedRecipes: savedRecipes))
     }
 }
