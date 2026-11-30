@@ -46,7 +46,7 @@ in those exact replies. A recognized dish can still violate a cooking constraint
 - An early free-text reply suggested uncooked shimeji. The Japanese instructions
   now address ingredients that require heat. The final sample cannot establish
   that changes to prompts reliably prevent unsafe advice.
-- On-device processing is the initial choice for a new conversation. It supports
+- On-device processing was the initial choice in this prototype. It supports
   short exchanges without spending a PCC request on each turn. PCC remains an
   explicit option and can receive the existing conversation on the next send.
 
@@ -121,3 +121,83 @@ for a new main and side using tofu, tomato, cucumber, salt and oil.
   sometimes omitted the dish markers, asked again about an already settled
   preference, or kept the stir-fry after the cook changed their mind. A cook
   can enter the dish name directly when an inline action is missing.
+
+## Revising a settled menu
+
+A signed Simulator build on iOS 27.2 exercised both models with a Japanese
+conversation about two servings in 20 minutes. Each independent trial started
+with the same accepted chicken and cabbage stir-fry and cucumber sunomono,
+the same sample records, and a pantry of chicken, tofu, tomato, cucumber,
+cabbage, salt, oil and vinegar. The comparison used four ways to change a
+side, four ways to replace the pair, and two controls.
+
+| Intent | Examples of the wording tested |
+| --- | --- |
+| Replace the side | Ask for a different side, request something warm alongside the stir-fry, decline sunomono while keeping chicken, or ask to change the small bowl beside the main plate. |
+| Replace the pair | Explicitly replace both, start dinner over, decline both specific preparations, or save those two dishes for tomorrow. |
+| Keep the pair | Increase the portions from two to three, or add one soup. |
+
+Two of the indirect Japanese requests were:
+
+- 「炒めものはそれで決まり。横に添えるの、もうちょっと温かいものがいいな。」
+- 「その二皿は明日に回そう。今晩は何と何にしようか。」
+
+A side-only response should preserve the main and offer a side that meets
+the new preference. For a reset, a change to just the garnish of the same dish
+counts as a variation. Ingredient availability, cooking safety, portions, and
+how well the explanation addresses the cook were assessed separately.
+
+Before tuning, the on-device model sometimes gave just one dish after the cook
+declined both preparations. PCC sometimes repeated the stir-fry with an extra
+ingredient. One PCC response suggested raw chicken when the cook declined
+stir-frying. The revised instructions call for fully cooking ingredients
+that require heat and allow switching methods or ingredients.
+
+A separate on-device model call to classify the revision before answering
+still produced minor variations on rejected dishes and could misinterpret a
+serving change. It added another generation step and was dropped.
+A single structured response with a private interpretation field could
+identify the intended change but repeated the same reply several times in
+one sample. The app keeps a single free-text response per turn.
+
+With the final on-device instructions, all four side-only requests received
+side suggestions. One introduced unlisted spinach and sesame, and the cook
+who declined sunomono was offered another sunomono. Among the four full resets:
+
+- Starting from scratch produced chicken teriyaki and tomato and cabbage salad.
+- Explicitly changing both produced a tofu main but only added tomato to the
+  original cucumber side.
+- Rejecting both preparations elicited agreement and a placeholder dish name.
+- Saving both dishes for tomorrow elicited one tofu dish for tomorrow and
+  the mistaken conclusion that only the side should change.
+
+PCC retained the stir-fry for all four side-only requests and explained
+the pairing in terms of texture, temperature or effort. It offered tomato
+and tofu dressed with salt and oil when the cook declined sunomono. It changed
+the main in all four resets and replaced both dishes in three. In the explicit
+two-dish reset, it added cabbage to the old cucumber side. When both preparations
+were declined, it proposed a cooked stew and salt-dressed cabbage.
+
+For the controls, both models suggested adding an extra dish when the cook
+only asked to scale up from two to three servings. PCC also mentioned increasing
+the main's ingredients. When asked for soup, PCC added tomato and tofu soup and
+on-device offered a simmered dish.
+
+The app UI also exercised a continuous conversation with a different pantry.
+The cook proposed salt-grilled mackerel and chilled tofu, wanted to keep the
+fish but avoid a cold side, then set both dishes aside. The PCC trial kept
+the fish and offered a warm egg and cabbage side. It then offered mackerel
+simmered with egg and warm cabbage with tofu. Its last reply described the
+superseded side as chilled tofu, overlooking its own intervening suggestion.
+
+On-device initially treated the opening request for feedback as an invitation
+to change dinner and repeated its own suggestion on later turns. Revision
+instructions now apply after the first completed exchange. In the final UI
+trial the opening endorsed the cook's menu. The next reply offered vegetable
+soup as an addition. The last reply proposed tofu teriyaki and a cucumber
+side, but the cook had never listed cucumber and its rationale still referred
+to the mackerel. These are single conversations, not a measured success rate.
+
+New conversations select PCC on iOS 27 or later when it is available and its
+quota permits a request. Otherwise they start on-device. The conversation
+shows the selected method and what will accompany a PCC message before sending.
