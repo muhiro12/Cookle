@@ -48,6 +48,11 @@ nonisolated struct CookleDataArchiveDocument: FileDocument {
         if format == .recordsJSON {
             return .init(regularFileWithContents: archivePackage.manifestData)
         }
+        let manifest = FileWrapper(regularFileWithContents: archivePackage.manifestData)
+        if format == .packageWithoutPhotos {
+            return .init(directoryWithFileWrappers: [CookleDataArchivePackage.manifestFilename: manifest])
+        }
+
         var photoWrappers = [String: FileWrapper]()
         for photoFile in archivePackage.photoFiles {
             guard photoWrappers.updateValue(
@@ -58,11 +63,10 @@ nonisolated struct CookleDataArchiveDocument: FileDocument {
             }
         }
 
+        // Released V1 readers require photos/ even when the library has no photos.
         return .init(
             directoryWithFileWrappers: [
-                CookleDataArchivePackage.manifestFilename: .init(
-                    regularFileWithContents: archivePackage.manifestData
-                ),
+                CookleDataArchivePackage.manifestFilename: manifest,
                 CookleDataArchivePackage.photosDirectoryName: .init(
                     directoryWithFileWrappers: photoWrappers
                 )

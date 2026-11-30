@@ -24,13 +24,20 @@ The suggested filename uses local export time and its numeric UTC offset.
 People can rename the package while keeping the `.cookle` extension.
 Import works with earlier suggested names and custom names.
 
-The root holds exactly `manifest.json` and `photos`. Symbolic links, extra
-entries, and nested folders are rejected.
+The root requires `manifest.json`. The only other allowed entry is the
+`photos/` directory. Import accepts an absent or empty directory when the
+manifest declares no photo files. Every declared photo file must be present.
+Symbolic links, extra entries, and nested folders are rejected.
 
 Settings can also export without image bytes. The person can choose a standalone
-JSON file or a `.cookle` package whose `manifest.json` contains the same JSON
-and whose `photos/` directory is empty. Both use the same local timestamp in the
-suggested filename. The pre-import recovery export always includes photo data.
+JSON file or a `.cookle` package containing just that JSON as `manifest.json`.
+Both use the same local timestamp in the suggested filename.
+
+The image-inclusive V1 export, also used for pre-import recovery, still writes
+`photos/` when the library has no photos. Released V1 readers require that
+directory. This writer exception can be removed when Cookle ends support for
+opening new exports in those older apps. Reading existing files is a separate
+decision under the [reader retirement policy](../Decisions/0012-version-data-exports-with-the-swiftdata-schema.md#retiring-a-historical-reader).
 
 ## 2) Manifest
 
