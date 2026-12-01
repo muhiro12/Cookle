@@ -272,8 +272,15 @@ private extension DataImportView {
         } header: {
             Text("How to Import")
         } footer: {
-            if pendingImport.canReplace == false {
+            if pendingImport.archive.scope != .all {
                 Text("This file contains only part of a library, so it can be merged but can't replace your data.")
+            } else if pendingImport.canReplace == false {
+                Text(
+                    """
+                    Some current records have missing links. You can merge this file, \
+                    but replacing your data is unavailable.
+                    """
+                )
             }
         }
     }

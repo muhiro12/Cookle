@@ -123,10 +123,16 @@ public enum DataMaintenanceOperations {
         guard context.hasChanges == false else {
             throw CookleDataImportError.pendingChanges
         }
-        guard try replacementReview(for: archive, context: context) == review else {
+        let current: CookleDataReplacementReview
+        do {
+            current = try replacementReview(for: archive, context: context)
+        } catch CookleDataImportError.incompleteCurrentLibrary {
             throw CookleDataImportError.replacementReviewChanged
         }
-        return try replaceAllData(with: archive, context: context)
+        guard current == review else {
+            throw CookleDataImportError.replacementReviewChanged
+        }
+        return try CookleDataArchiveService.replaceAll(with: archive, context: context)
     }
 
     /// Replaces all current data with a validated complete-library archive.
@@ -138,7 +144,14 @@ public enum DataMaintenanceOperations {
         with archive: CookleDataArchive,
         context: ModelContext
     ) throws -> CookleDataReplacementSummary {
-        try CookleDataArchiveService.replaceAll(
+        guard context.hasChanges == false else {
+            throw CookleDataImportError.pendingChanges
+        }
+        guard archive.scope == .all else {
+            throw CookleDataImportError.replacementRequiresCompleteArchive
+        }
+        _ = try CookleDataArchiveService.makeArchive(context: context, includingPhotoData: false)
+        return try CookleDataArchiveService.replaceAll(
             with: archive,
             context: context
         )

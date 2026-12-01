@@ -101,6 +101,11 @@ the manifest's `filename`, `byteCount`, and `sha256`, not by the extension.
 
 ## 4) Scope and completeness
 
+A whole-library export fails if a stored meal, ingredient row or photo placement
+cannot be represented with its owner and referenced record. This applies to
+both photo choices and the pre-import recovery export. Replacement is unavailable
+while the current library cannot be captured completely. Merge remains available.
+
 Every file is referentially complete: each ID a record references is present in
 the same file. With scope `all`, the file also holds tags and photos that no
 recipe references. Any other scope is a partial file. Readers accept scopes they

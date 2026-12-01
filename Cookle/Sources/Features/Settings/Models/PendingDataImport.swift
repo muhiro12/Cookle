@@ -16,7 +16,7 @@ struct PendingDataImport {
 
     /// Indicates whether the file holds a complete library that can replace current data.
     var canReplace: Bool {
-        archive.scope == .all
+        archive.scope == .all && replacementReview != nil
     }
 
     /// Indicates whether current data holds anything the import could collide with.

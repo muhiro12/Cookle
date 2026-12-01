@@ -124,10 +124,14 @@ final class SettingsActionService {
         guard archive.scope == .all else {
             return nil
         }
-        return try DataMaintenanceOperations.replacementReview(
-            for: archive,
-            context: modelContainer.mainContext
-        )
+        do {
+            return try DataMaintenanceOperations.replacementReview(
+                for: archive,
+                context: modelContainer.mainContext
+            )
+        } catch CookleDataImportError.incompleteCurrentLibrary {
+            return nil
+        }
     }
 
     /// Replaces all current data with a complete-library file.

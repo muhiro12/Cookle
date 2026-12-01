@@ -919,6 +919,40 @@
         }
       }
     },
+    "Some current records have missing links. You can merge this file, but replacing your data is unavailable." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some current records have missing links. You can merge this file, but replacing your data is unavailable."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltan relaciones en algunos registros actuales. Puedes combinar este archivo, pero no puedes reemplazar tus datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certaines données actuelles ont des liens manquants. Vous pouvez fusionner ce fichier, mais le remplacement de vos données est indisponible."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在のデータには関連付けが欠けている項目があります。このファイルを統合できますが、全データの置き換えはできません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前部分记录缺少关联。你可以合并此文件，但无法替换现有数据。"
+          }
+        }
+      }
+    },
     "Source Recipe Text" : {
       "localizations" : {
         "en" : {

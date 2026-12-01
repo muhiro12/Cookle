@@ -55,8 +55,8 @@ struct StoreOwnershipTests {
         let currentURL = directory.appendingPathComponent("current.store")
         try seedDetachedRows(at: legacyURL)
         try seedDetachedRows(at: currentURL)
-        let legacyBytes = try storedContent(at: legacyURL)
-        let currentBytes = try storedContent(at: currentURL)
+        let legacyRows = try detachedGraph(at: legacyURL)
+        let currentRows = try detachedGraph(at: currentURL)
         #expect(throws: (any Error).self) {
             try ModelContainerFactory.makeAppContainer(
                 legacyURL: legacyURL,
@@ -64,8 +64,8 @@ struct StoreOwnershipTests {
                 cloudKitDatabase: .none
             )
         }
-        #expect(try storedContent(at: legacyURL) == legacyBytes)
-        #expect(try storedContent(at: currentURL) == currentBytes)
+        #expect(try detachedGraph(at: legacyURL) == legacyRows)
+        #expect(try detachedGraph(at: currentURL) == currentRows)
     }
 
     @Test
@@ -78,20 +78,39 @@ struct StoreOwnershipTests {
         let legacyURL = legacyDirectory.appendingPathComponent("default.store")
         let currentURL = currentDirectory.appendingPathComponent("default.store")
         try seedDetachedRows(at: legacyURL)
-        let original = try storedContent(at: legacyURL)
+        let original = try detachedGraph(at: legacyURL)
         _ = try ModelContainerFactory.makeModelContainer(url: currentURL)
         _ = try ModelContainerFactory.makeAppContainer(
             legacyURL: legacyURL,
             currentURL: currentURL,
             cloudKitDatabase: .none
         )
-        #expect(try storedContent(at: currentURL) == original)
+        #expect(try detachedGraph(at: currentURL) == original)
         #expect(!FileManager.default.fileExists(atPath: legacyURL.path))
     }
 
-    private func storedContent(at url: URL) throws -> Data {
+    private func detachedGraph(at url: URL) throws -> [String] {
         let container = try ModelContainerFactory.makeReadOnlyContainer(url: url)
-        return try TestArchiveContent.data(storedIn: ModelContext(container))
+        let context = ModelContext(container)
+        let ingredients = try context.fetch(FetchDescriptor<IngredientObject>())
+        let photos = try context.fetch(FetchDescriptor<PhotoObject>())
+        let meals = try context.fetch(FetchDescriptor<DiaryObject>())
+        #expect(ingredients.count == 1 && photos.count == 1 && meals.count == 1)
+        let ingredientRow = try #require(ingredients.first)
+        let photoRow = try #require(photos.first)
+        let mealRow = try #require(meals.first)
+        let ingredient = try #require(ingredientRow.ingredient)
+        let photo = try #require(photoRow.photo)
+        let recipe = try #require(mealRow.recipe)
+        #expect(ingredientRow.recipe == nil && photoRow.recipe == nil && mealRow.diary == nil)
+        #expect(ingredient.value == "Salt" && ingredientRow.amount == "Preserve amount")
+        #expect(photo.data == Data([1]) && photo.sourceID == PhotoSource.photosPicker.rawValue)
+        #expect(recipe.name == "Recipe" && recipe.servingSize == 2 && recipe.cookingTime == 3)
+        #expect(mealRow.type == .dinner && mealRow.order == 1 && photoRow.order == 1 && ingredientRow.order == 1)
+        return try [
+            ingredientRow.persistentModelID, photoRow.persistentModelID, mealRow.persistentModelID,
+            ingredient.persistentModelID, photo.persistentModelID, recipe.persistentModelID
+        ].map(PersistentModelStableIdentifierCodec.encode)
     }
 
     private func openApp(at url: URL) throws {

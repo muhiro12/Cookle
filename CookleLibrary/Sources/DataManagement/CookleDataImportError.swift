@@ -14,6 +14,8 @@ public enum CookleDataImportError: Error, Equatable, Sendable {
     case pendingChanges
     /// The complete current library or the file changed after replacement review.
     case replacementReviewChanged
+    /// Some stored rows or relationships cannot be represented in a complete export.
+    case incompleteCurrentLibrary
     /// Replacement needs a file that contains the complete library.
     case replacementRequiresCompleteArchive
 }
