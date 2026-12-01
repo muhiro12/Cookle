@@ -31,6 +31,7 @@ struct DataImportDiaryConflictView: View {
                     """
                 )
             }
+            recipeLinkExplanation
             diarySection(
                 title: String(localized: "Current Diary"),
                 snapshot: conflict.current
@@ -46,6 +47,14 @@ struct DataImportDiaryConflictView: View {
 }
 
 private extension DataImportDiaryConflictView {
+    @ViewBuilder var recipeLinkExplanation: some View {
+        if conflict.current.meals.map(\.recipeName) == conflict.backup.meals.map(\.recipeName),
+           conflict.current.meals.map(\.type) == conflict.backup.meals.map(\.type),
+           conflict.current.note == conflict.backup.note {
+            Text("The recipe names match, but the meals refer to different recipes under these import choices.")
+        }
+    }
+
     func diarySection(
         title: String,
         snapshot: CookleDataImportReview.DiarySnapshot

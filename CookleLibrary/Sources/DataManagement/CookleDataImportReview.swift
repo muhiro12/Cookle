@@ -106,6 +106,7 @@ public struct CookleDataImportReview: Equatable, Sendable {
         /// Name of the recipe the row shows.
         public let recipeName: String
         let recipeID: PersistentIdentifier?
+        var fileRecipeID: String?
     }
 
     /// Comparable content of one diary day.
@@ -142,15 +143,20 @@ public struct CookleDataImportReview: Equatable, Sendable {
     /// Imported diaries on days without a current diary, which will be added.
     public let newDiaryCount: Int
     /// Imported diaries identical to the current diary of their day, left unchanged.
-    public let unchangedDiaryCount: Int
+    public var unchangedDiaryCount: Int {
+        matchingDays.count - diaryConflicts.count
+    }
     /// Recipe collisions that each need a choice.
     public let recipeConflicts: [RecipeConflict]
     /// Diary day collisions that each need a choice.
-    public let diaryConflicts: [DiaryConflict]
+    public var diaryConflicts: [DiaryConflict] {
+        diaryConflicts(for: [:])
+    }
+
+    let matchingDays: [DiaryConflict]
 
     let archiveIdentity: Data
     let unchangedRecipeTargets: [String: PersistentIdentifier]
-    let unchangedDiaryTargets: [String: PersistentIdentifier]
 
     /// Indicates whether anything needs a choice before importing.
     public var hasConflicts: Bool {

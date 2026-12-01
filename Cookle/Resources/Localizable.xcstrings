@@ -15991,6 +15991,40 @@
         }
       }
     },
+    "The recipe names match, but the meals refer to different recipes under these import choices." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The recipe names match, but the meals refer to different recipes under these import choices."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los nombres coinciden, pero con estas opciones de importación las comidas hacen referencia a recetas diferentes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les noms correspondent, mais avec ces choix d’importation, les repas renvoient à des recettes différentes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レシピ名は同じですが、現在の取り込み方法では食事に割り当てられるレシピが異なります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食谱名称相同，但按当前的导入选项，餐食关联的食谱不同。"
+          }
+        }
+      }
+    },
     "This file contains only part of a library, so it can be merged but can't replace your data." : {
       "localizations" : {
         "en" : {

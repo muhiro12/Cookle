@@ -26,8 +26,12 @@ struct PendingDataImport {
 
     var hasIncompatibleChoices: Bool {
         selections.recipeChoices.count == review.recipeConflicts.count
-            && selections.diaryChoices.count == review.diaryConflicts.count
+            && selections.diaryChoices.count == diaryConflicts.count
             && isReadyToImport == false
+    }
+
+    var diaryConflicts: [CookleDataImportReview.DiaryConflict] {
+        review.diaryConflicts(for: selections.recipeChoices)
     }
 
     /// Indicates whether every conflict has a valid per-item choice.

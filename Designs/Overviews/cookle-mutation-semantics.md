@@ -322,8 +322,11 @@ rows, flattened relationships and ordering even when the source had zero
 photos. A new or separately kept recipe has no image to attach.
 
 Diary matching uses the review's calendar day. A day is unchanged when its note
-and, in order, each meal's type and recipe name match, so editing a recipe does
-not make the days that show it differ. Differing same-day diaries are kept,
+and the ordered meals match, including the destination recipe each imported
+meal will reference. Updating a recipe in place retains its identity. Keeping
+both recipes or selecting a different namesake can require a diary choice.
+The initial summary uses automatic merge choices; item-by-item review updates
+the affected days as recipe choices change. Differing same-day diaries are kept,
 replaced (Merge always replaces), or combined. Combining preserves the larger
 occurrence count for each recipe and meal type, keeps existing row order,
 appends missing rows from the file, and retains different notes with a

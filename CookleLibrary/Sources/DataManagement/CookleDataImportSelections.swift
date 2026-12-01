@@ -2,7 +2,8 @@ import SwiftData
 
 /// The choices made for every conflict in an import review.
 public struct CookleDataImportSelections: Equatable, Sendable {
-    /// Choices keyed by recipe conflict identifier.
+    /// Choices keyed by recipe conflict identifier. Interactive edits use
+    /// selectRecipe(_:for:in:) to invalidate dependent diary decisions.
     public var recipeChoices: [String: CookleDataRecipeImportChoice]
     /// Choices keyed by diary conflict identifier.
     public var diaryChoices: [String: CookleDataDiaryImportChoice]
@@ -25,31 +26,55 @@ public struct CookleDataImportSelections: Equatable, Sendable {
     public static func updatingMatchingData(
         for review: CookleDataImportReview
     ) -> Self {
+        var selections = Self(recipeChoices: matchingRecipeChoices(for: review))
+        for conflict in review.diaryConflicts(for: selections.recipeChoices) {
+            selections.diaryChoices[conflict.id] = .useBackup
+        }
+        return selections
+    }
+
+    static func matchingRecipeChoices(for review: CookleDataImportReview) -> [String: CookleDataRecipeImportChoice] {
         var keptTargets = Set(review.unchangedRecipeTargets.values)
         var replacedTargets = Set<PersistentIdentifier>()
-        var selections = Self()
+        var choices = [String: CookleDataRecipeImportChoice]()
         for conflict in review.recipeConflicts {
             if let identical = conflict.candidates.first(where: { candidate in
                 candidate.isIdenticalToBackup
                     && (conflict.backup.omittedPhotoCount == nil || keptTargets.contains(candidate.id) == false)
                     && replacedTargets.contains(candidate.id) == false
             }) {
-                selections.recipeChoices[conflict.id] = .keepCurrent(identical.id)
+                choices[conflict.id] = .keepCurrent(identical.id)
                 keptTargets.insert(identical.id)
             } else if let candidate = conflict.candidates.first(where: { candidate in
                 keptTargets.contains(candidate.id) == false
                     && replacedTargets.contains(candidate.id) == false
             }) {
-                selections.recipeChoices[conflict.id] = .useBackup(candidate.id)
+                choices[conflict.id] = .useBackup(candidate.id)
                 replacedTargets.insert(candidate.id)
             } else {
-                selections.recipeChoices[conflict.id] = .keepBoth
+                choices[conflict.id] = .keepBoth
             }
         }
-        for conflict in review.diaryConflicts {
-            selections.diaryChoices[conflict.id] = .useBackup
+        return choices
+    }
+
+    /// Clears decisions about meals affected by a different recipe selection.
+    public mutating func selectRecipe(
+        _ choice: CookleDataRecipeImportChoice?,
+        for id: String,
+        in review: CookleDataImportReview
+    ) {
+        guard recipeChoices[id] != choice else {
+            return
         }
-        return selections
+        let previousTarget = review.recipeTargets(for: recipeChoices)[id]
+        recipeChoices[id] = choice
+        guard review.recipeTargets(for: recipeChoices)[id] != previousTarget else {
+            return
+        }
+        for day in review.matchingDays where day.backup.meals.contains(where: { $0.fileRecipeID == id }) {
+            diaryChoices.removeValue(forKey: day.id)
+        }
     }
 
     /// Indicates whether every conflict in `review` has a valid choice.
@@ -72,7 +97,7 @@ public struct CookleDataImportSelections: Equatable, Sendable {
             }
         )
         let previousDiaryConflicts = Dictionary(
-            uniqueKeysWithValues: previousReview.diaryConflicts.map { conflict in
+            uniqueKeysWithValues: previousReview.diaryConflicts(for: recipeChoices).map { conflict in
                 (conflict.id, conflict)
             }
         )
@@ -81,8 +106,19 @@ public struct CookleDataImportSelections: Equatable, Sendable {
         where previousRecipeConflicts[conflict.id] == conflict {
             retained.recipeChoices[conflict.id] = recipeChoices[conflict.id]
         }
-        for conflict in currentReview.diaryConflicts
+        let previousTargets = previousReview.recipeTargets(for: recipeChoices)
+        let currentTargets = currentReview.recipeTargets(for: retained.recipeChoices)
+        for conflict in currentReview.diaryConflicts(for: retained.recipeChoices)
         where previousDiaryConflicts[conflict.id] == conflict {
+            guard conflict.backup.meals.allSatisfy({ meal in
+                guard let id = meal.fileRecipeID else {
+                    return false
+                }
+                return retained.recipeChoices[id] == recipeChoices[id]
+                    && previousTargets[id] == currentTargets[id]
+            }) else {
+                continue
+            }
             retained.diaryChoices[conflict.id] = diaryChoices[conflict.id]
         }
         return retained

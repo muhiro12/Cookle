@@ -66,7 +66,7 @@ final class CookleDataImportApplier {
             updatedDiaryCount: diaryCounts.updated,
             combinedDiaryCount: diaryCounts.combined,
             keptDiaryCount: diaryCounts.kept,
-            unchangedDiaryCount: review.unchangedDiaryCount,
+            unchangedDiaryCount: diaryCounts.unchanged,
             addedPhotoCount: addedPhotoCount
         )
     }
@@ -80,6 +80,7 @@ private extension CookleDataImportApplier {
     }
 
     struct DiaryCounts {
+        var unchanged = Int.zero
         var added = Int.zero
         var updated = Int.zero
         var combined = Int.zero
@@ -112,13 +113,9 @@ private extension CookleDataImportApplier {
 
     func applyDiaries() throws -> DiaryCounts {
         var counts = DiaryCounts()
-        let conflicts = Dictionary(
-            uniqueKeysWithValues: review.diaryConflicts.map { conflict in
-                (conflict.id, conflict)
-            }
-        )
-        for record in archive.diaries where review.unchangedDiaryTargets[record.id] == nil {
-            guard let conflict = conflicts[record.id] else {
+        let matchingDays = Dictionary(uniqueKeysWithValues: review.matchingDays.map { ($0.id, $0) })
+        for record in archive.diaries {
+            guard let conflict = matchingDays[record.id] else {
                 _ = Diary.restore(
                     context: context,
                     content: .init(
@@ -131,15 +128,19 @@ private extension CookleDataImportApplier {
                 counts.added += 1
                 continue
             }
+            guard let choice = selections.diaryChoices[record.id] else {
+                counts.unchanged += 1
+                continue
+            }
             let diary = try existingDiary(conflict.currentDiaryID)
-            switch selections.diaryChoices[record.id] {
+            switch choice {
             case .useBackup:
                 try replaceContent(of: diary, with: record)
                 counts.updated += 1
             case .combine:
                 try combine(record, into: diary)
                 counts.combined += 1
-            case .keepCurrent, nil:
+            case .keepCurrent:
                 counts.kept += 1
             }
         }

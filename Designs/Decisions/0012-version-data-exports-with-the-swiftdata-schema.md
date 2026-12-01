@@ -135,10 +135,11 @@ everything in the file is added. Otherwise the person chooses one method:
 Exporting current data first is recommended for every method. None of them
 provides undo, and with iCloud sync on, the result synchronizes like any edit.
 
-A diary day matches the current day when its meals, in order, show recipes with
-the same names and its note matches. A recipe edit therefore does not turn every
-day that shows the recipe into a conflict. Among current recipes sharing a name,
-one with identical content makes the imported recipe unchanged.
+A diary day matches when its note, ordered meal types and resolved recipe
+references match. Updating the same recipe in place keeps the day unchanged;
+selecting another same-name recipe or keeping both can change the day's links.
+Recipe matching and the rules for ambiguous photo-free matches are described in
+the [import semantics](../Overviews/cookle-mutation-semantics.md#9-data-import).
 
 ### Partial files
 
