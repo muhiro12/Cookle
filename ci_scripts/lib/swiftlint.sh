@@ -57,7 +57,8 @@ PY
   if resolve_output=$(
     HOME="$local_home" TMPDIR="$shared_directory/tmp" XDG_CACHE_HOME="$cache_directory" \
       SWIFTPM_CACHE_PATH="$cache_directory/swiftpm/cache" SWIFTPM_CONFIG_PATH="$cache_directory/swiftpm/config" \
-      xcodebuild -resolvePackageDependencies -project "$repository_root/Cookle.xcodeproj" \
+      xcodebuild -resolvePackageDependencies -onlyUsePackageVersionsFromResolvedFile \
+        -project "$repository_root/Cookle.xcodeproj" \
         -clonedSourcePackagesDirPath "$source_packages" -packageCachePath "$cache_directory/package" \
         -skipPackagePluginValidation 2>&1
   ); then
@@ -73,9 +74,9 @@ PY
   fi
 }
 
-ci_swiftlint_run() {
+ci_swiftlint_run() (
   local repository_root=$1 mode=$2
-  local swiftlint_binary file
+  local swiftlint_binary file file_list
   local -a swift_files=() options
 
   case "$mode" in
@@ -84,9 +85,12 @@ ci_swiftlint_run() {
     *) echo "Unknown SwiftLint mode: $mode" >&2; return 2 ;;
   esac
 
+  file_list=$(mktemp) || return $?
+  trap 'rm -f "$file_list"' EXIT
+  git ls-files -z -- '*.swift' > "$file_list" || return $?
   while IFS= read -r -d '' file; do
     swift_files+=("$file")
-  done < <(git ls-files -z -- '*.swift')
+  done < "$file_list"
 
   if [[ ${#swift_files[@]} -eq 0 ]]; then
     echo "No tracked Swift files found to $mode."
@@ -96,4 +100,4 @@ ci_swiftlint_run() {
   swiftlint_binary=$(ci_swiftlint_resolve_binary "$repository_root") || return $?
   echo "Running SwiftLint ($mode) on tracked Swift files..."
   "$swiftlint_binary" lint --quiet --no-cache "${options[@]}" "${swift_files[@]}"
-}
+)
