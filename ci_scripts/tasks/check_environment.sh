@@ -4,107 +4,37 @@ set -euo pipefail
 script_directory=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 source "$script_directory/../lib/task_utils.sh"
 
-usage() {
-  cat <<'EOF' >&2
-Usage: bash ci_scripts/tasks/check_environment.sh --profile <swiftlint|rules>
-EOF
-}
-
-argument_count=$#
-if [[ $argument_count -ne 2 || "${1:-}" != "--profile" ]]; then
-  usage
+if [[ $# -ne 2 || $1 != "--profile" || ( $2 != "swiftlint" && $2 != "rules" ) ]]; then
+  echo "Usage: bash ci_scripts/tasks/check_environment.sh --profile <swiftlint|rules>" >&2
   exit 2
 fi
 
 profile=$2
-case "$profile" in
-  swiftlint | rules)
-    ;;
-  *)
-    usage
-    exit 2
-    ;;
-esac
-
 ci_task_enter_repository "${BASH_SOURCE[0]}"
-
 failures=()
-next_steps=()
 
-record_failure() {
-  failures+=("$1")
-}
-
-record_next_step() {
-  local message=$1
-  local existing_message
-
-  if [[ ${#next_steps[@]} -gt 0 ]]; then
-    for existing_message in "${next_steps[@]}"; do
-      if [[ "$existing_message" == "$message" ]]; then
-        return 0
-      fi
-    done
-  fi
-
-  next_steps+=("$message")
-}
-
-ensure_command() {
-  local command_name=$1
-  local install_hint=$2
-
-  if command -v "$command_name" >/dev/null 2>&1; then
-    return 0
-  fi
-
-  record_failure "Missing command: $command_name"
-  record_next_step "$install_hint"
-}
-
-check_swiftlint_environment() {
-  ensure_command "xcodebuild" "Install Xcode and ensure xcodebuild is available from the command line."
-  ensure_command "plutil" "Run repository checks on macOS with Apple's property-list tools."
-  ensure_command "python3" "Install the Xcode command-line tools with Python 3 support."
-
-  if command -v python3 >/dev/null 2>&1; then
-    if ! python3 "$CI_TASK_REPOSITORY_ROOT/ci_scripts/lib/check_project_configuration.py" Cookle.xcodeproj --check swiftlint; then
-      record_failure "Cannot verify the project's SwiftLintPlugins package dependency."
-      record_next_step "Restore a valid Cookle.xcodeproj configuration with the remote SwiftLintPlugins dependency."
-    fi
+check_command() {
+  if ! command -v "$1" >/dev/null 2>&1; then
+    failures+=("Missing command: $1. $2")
   fi
 }
 
-check_rules_environment() {
-  check_swiftlint_environment
-  ensure_command "rg" "Install ripgrep so repository rule checks can scan source files."
-  ensure_command "python3" "Install the Xcode command-line tools with Python 3 support."
-}
+check_command xcodebuild "Install Xcode and ensure xcodebuild is on PATH."
+check_command plutil "Run repository checks on macOS with Apple's property-list tools."
+check_command python3 "Install the Xcode command-line tools with Python 3 support."
+if [[ $profile == rules ]]; then
+  check_command rg "Install ripgrep so repository rule checks can scan source files."
+fi
 
-case "$profile" in
-  swiftlint)
-    check_swiftlint_environment
-    ;;
-  rules)
-    check_rules_environment
-    ;;
-esac
+if command -v python3 >/dev/null && command -v plutil >/dev/null; then
+  if ! python3 ci_scripts/lib/check_project_configuration.py Cookle.xcodeproj --check swiftlint; then
+    failures+=("Restore the remote SwiftLintPlugins dependency in Cookle.xcodeproj.")
+  fi
+fi
 
 if [[ ${#failures[@]} -ne 0 ]]; then
   echo "Environment check failed for profile '$profile'." >&2
-  echo "Missing prerequisites:" >&2
-
-  for failure in "${failures[@]}"; do
-    printf -- '- %s\n' "$failure" >&2
-  done
-
-  if [[ ${#next_steps[@]} -ne 0 ]]; then
-    echo "Next actions:" >&2
-    for next_step in "${next_steps[@]}"; do
-      printf -- '- %s\n' "$next_step" >&2
-    done
-  fi
-
+  printf -- '- %s\n' "${failures[@]}" >&2
   exit 1
 fi
 
