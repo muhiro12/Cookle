@@ -1,9 +1,7 @@
 import Foundation
 
 enum CookleDataArchivePackageValidator {
-    typealias ArchiveError = CookleDataArchiveService.ArchiveError
     typealias PackageError = CookleDataArchivePackageError
-    typealias ResourceCategory = CookleDataArchiveResourceCategory
 
     private enum Digest {
         static let hexadecimalCharacterCount = 64
@@ -17,7 +15,7 @@ enum CookleDataArchivePackageValidator {
         _ data: Data,
         limits: CookleDataArchiveResourceLimits
     ) throws {
-        try validateByteCount(
+        try CookleDataArchiveResourceValidator.validateByteCount(
             data.count,
             maximumByteCount: limits.maximumManifestByteCount,
             category: .manifestData
@@ -26,7 +24,11 @@ enum CookleDataArchivePackageValidator {
 
     static func validateRecordsData(_ data: Data, limits: CookleDataArchiveResourceLimits) throws {
         try validateManifestData(data, limits: limits)
-        try validateByteCount(data.count, maximumByteCount: limits.maximumPackageByteCount, category: .packageData)
+        try CookleDataArchiveResourceValidator.validateByteCount(
+            data.count,
+            maximumByteCount: limits.maximumPackageByteCount,
+            category: .packageData
+        )
     }
 
     static func validatedPhotoData(
@@ -95,12 +97,12 @@ private extension CookleDataArchivePackageValidator {
         manifest: CookleDataArchivePackageManifest,
         limits: CookleDataArchiveResourceLimits
     ) throws {
-        try validateCount(
+        try CookleDataArchiveResourceValidator.validateCount(
             manifest.photos.count,
             maximumCount: limits.maximumTopLevelRecordCountPerCategory,
             category: .photoRecords
         )
-        try validateCount(
+        try CookleDataArchiveResourceValidator.validateCount(
             package.photoFiles.count,
             maximumCount: limits.maximumTopLevelRecordCountPerCategory,
             category: .photoFiles
@@ -110,25 +112,25 @@ private extension CookleDataArchivePackageValidator {
         var packageByteCount = package.manifestData.count
         for photoFile in package.photoFiles {
             try Task.checkCancellation()
-            try validateByteCount(
+            try CookleDataArchiveResourceValidator.validateByteCount(
                 photoFile.data.count,
                 maximumByteCount: limits.maximumPhotoByteCount,
                 category: .photoData
             )
-            try addByteCount(
+            try CookleDataArchiveResourceValidator.addByteCount(
                 photoFile.data.count,
                 to: &aggregatePhotoByteCount,
                 maximumByteCount: limits.maximumAggregatePhotoByteCount,
                 category: .aggregatePhotoData
             )
-            try addByteCount(
+            try CookleDataArchiveResourceValidator.addByteCount(
                 photoFile.data.count,
                 to: &packageByteCount,
                 maximumByteCount: limits.maximumPackageByteCount,
                 category: .packageData
             )
         }
-        try validateByteCount(
+        try CookleDataArchiveResourceValidator.validateByteCount(
             packageByteCount,
             maximumByteCount: limits.maximumPackageByteCount,
             category: .packageData
@@ -162,12 +164,12 @@ private extension CookleDataArchivePackageValidator {
                     byteCount: photo.byteCount
                 )
             }
-            try validateByteCount(
+            try CookleDataArchiveResourceValidator.validateByteCount(
                 photo.byteCount,
                 maximumByteCount: limits.maximumPhotoByteCount,
                 category: .photoData
             )
-            try addByteCount(
+            try CookleDataArchiveResourceValidator.addByteCount(
                 photo.byteCount,
                 to: &aggregatePhotoByteCount,
                 maximumByteCount: limits.maximumAggregatePhotoByteCount,
@@ -220,58 +222,6 @@ private extension CookleDataArchivePackageValidator {
             let isLowercaseHex = byte >= Digest.minimumLowercaseHexASCII
                 && byte <= Digest.maximumLowercaseHexASCII
             return isDigit || isLowercaseHex
-        }
-    }
-
-    static func addByteCount(
-        _ byteCount: Int,
-        to aggregateByteCount: inout Int,
-        maximumByteCount: Int,
-        category: ResourceCategory
-    ) throws {
-        let (newByteCount, overflowed) = aggregateByteCount.addingReportingOverflow(
-            byteCount
-        )
-        guard overflowed == false else {
-            throw ArchiveError.resourceByteCountExceeded(
-                category: category,
-                actualByteCount: .max,
-                maximumByteCount: maximumByteCount
-            )
-        }
-        try validateByteCount(
-            newByteCount,
-            maximumByteCount: maximumByteCount,
-            category: category
-        )
-        aggregateByteCount = newByteCount
-    }
-
-    static func validateCount(
-        _ count: Int,
-        maximumCount: Int,
-        category: ResourceCategory
-    ) throws {
-        guard count <= maximumCount else {
-            throw ArchiveError.resourceCountExceeded(
-                category: category,
-                actualCount: count,
-                maximumCount: maximumCount
-            )
-        }
-    }
-
-    static func validateByteCount(
-        _ byteCount: Int,
-        maximumByteCount: Int,
-        category: ResourceCategory
-    ) throws {
-        guard byteCount <= maximumByteCount else {
-            throw ArchiveError.resourceByteCountExceeded(
-                category: category,
-                actualByteCount: byteCount,
-                maximumByteCount: maximumByteCount
-            )
         }
     }
 }

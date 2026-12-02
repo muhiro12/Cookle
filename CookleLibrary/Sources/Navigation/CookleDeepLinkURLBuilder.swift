@@ -9,13 +9,13 @@ public enum CookleDeepLinkURLBuilder {
 
     /// Returns the preferred shareable URL for the supplied route.
     public static func preferredURL(for route: CookleRoute) -> URL {
-        if let preferredURL = legacyCompatibleURL(
+        if let preferredURL = CookleRouteURLBuilder.legacyCompatibleURL(
             route: route,
             builtURL: CookleDeepLinkCodec.shared.preferredURL(for: route)
         ) {
             return preferredURL
         }
-        if let homeURL = legacyCompatibleURL(
+        if let homeURL = CookleRouteURLBuilder.legacyCompatibleURL(
             route: .home,
             builtURL: CookleDeepLinkCodec.shared.preferredURL(for: .home)
         ) {
@@ -142,19 +142,5 @@ public enum CookleDeepLinkURLBuilder {
     /// Returns the preferred search URL for the supplied query text.
     public static func preferredSearchURL(query: String?) -> URL {
         preferredURL(for: .search(query: query))
-    }
-
-    private static func legacyCompatibleURL(
-        route: CookleRoute,
-        builtURL: URL?
-    ) -> URL? {
-        guard let builtURL else {
-            return nil
-        }
-        guard route.deepLinkDescriptor.queryItems.isEmpty,
-              builtURL.absoluteString.hasSuffix("?") == false else {
-            return builtURL
-        }
-        return URL(string: builtURL.absoluteString + "?")
     }
 }

@@ -302,7 +302,9 @@ private extension CookleDataArchiveResourceValidator {
         )
         aggregateCount = newCount
     }
+}
 
+extension CookleDataArchiveResourceValidator {
     static func addByteCount(
         _ byteCount: Int,
         to aggregateByteCount: inout Int,
