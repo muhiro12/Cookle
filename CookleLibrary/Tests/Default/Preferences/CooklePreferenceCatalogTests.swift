@@ -36,8 +36,6 @@ struct CooklePreferenceCatalogTests {
             descriptors.tipExperienceVersion.storageKey,
             descriptors.lastOpenedRecipeID.storageKey,
             descriptors.lastLaunchedAppVersion.storageKey,
-            descriptors.activeCookingSessionSnapshot.storageKey,
-            descriptors.cookingSessionState.storageKey,
             descriptors.recentRecipeIDs.storageKey,
             descriptors.recentRecipeCatalog.storageKey,
             descriptors.detachedObjectCleanupCompleted.storageKey,
@@ -63,8 +61,6 @@ struct CooklePreferenceCatalogTests {
         #expect(descriptors.dailyRecipeSuggestionMinute.defaultSelection == .standard)
         #expect(descriptors.tipExperienceVersion.defaultSelection == .standard)
         #expect(descriptors.lastLaunchedAppVersion.defaultSelection == .standard)
-        #expect(descriptors.activeCookingSessionSnapshot.defaultSelection == .standard)
-        #expect(descriptors.cookingSessionState.defaultSelection == .standard)
         #expect(descriptors.recentRecipeIDs.defaultSelection == .standard)
         #expect(descriptors.recentRecipeCatalog.defaultSelection == .standard)
         #expect(descriptors.detachedObjectCleanupCompleted.defaultSelection == .standard)

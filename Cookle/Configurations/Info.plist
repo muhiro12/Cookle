@@ -25,8 +25,6 @@
 	<string>ca-app-pub-2619807738023307~8279602544</string>
 	<key>GADNativeAdValidatorEnabled</key>
 	<false/>
-	<key>NSSupportsLiveActivities</key>
-	<true/>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

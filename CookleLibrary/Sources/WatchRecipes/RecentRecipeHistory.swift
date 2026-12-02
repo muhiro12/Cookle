@@ -5,7 +5,7 @@ import Foundation
 /// Opening a recipe moves it to the front without duplicating it. The list is
 /// a regenerable cache; losing it only empties the Watch's recent recipes.
 public struct RecentRecipeHistory: Equatable, Sendable {
-    /// Extra identifiers retained so deleted or step-less recipes can be
+    /// Extra identifiers retained so deleted or empty recipes can be
     /// skipped while still filling the catalog.
     public static let maximumStoredCount = RecentRecipeCatalog.maximumRecipeCount * storageMultiplier
 

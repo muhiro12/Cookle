@@ -5,6 +5,7 @@
 //  Created by Hiromu Nakano on 2024/05/20.
 //
 
+import ActivityKit
 import MHPlatform
 import MHUI
 import SwiftUI
@@ -87,6 +88,13 @@ struct CookleApp: App {
         _bootstrapModel = State(wrappedValue: model)
         model.start(notificationAppDelegate: notificationAppDelegate)
 
+        // Previously scheduled notifications still fire once. End obsolete
+        // Live Activities without changing recipe suggestion notifications.
+        Task {
+            for activity in Activity<CookingTimerActivityAttributes>.activities {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
         updateLastLaunchedVersion()
     }
 

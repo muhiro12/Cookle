@@ -47,7 +47,7 @@ areas visible in paths instead of keeping reusable app code in a broad
 - `CookleLibrary/Sources/<Capability>` contains shared-library capabilities
   such as `Recipe`, `Diary`, `Photo`, `Tag`, `Navigation`, `Persistence`,
   `Preferences`, `Mutation`, `DataManagement`, `Notification`,
-  `CookingSession`, and `Widgets`.
+  `WatchRecipes`, and `Widgets`.
 - `Widgets/Sources/App` contains widget entry wiring, while
   `Widgets/Sources/Features` contains individual widget implementations.
 - `Watch/Sources/App` contains watch app entry wiring,
@@ -85,14 +85,14 @@ symmetry with sibling apps.
 
 ## Presentation Adoption
 
-Recipe Detail places the photo, compact facts, and cooking entry before the
+Recipe Detail places the photo, compact facts, and diary action before the
 ingredients and unframed instructions. MHUI supplies screen spacing, reading
 headers, grouped rows, adaptive ingredient values, and semantic action styles.
 Dates and secondary actions occupy the closing area. Cookle retains content,
 routes, action handlers, and native presentations. Shared recipe sections
 default to native presentation for Intent snippets.
 
-Recipe browsing, the Diary landing screen, Search results, cooking, and the
+Recipe browsing, the Diary landing screen, Search results, and the
 photo collection use MHUI screen composition. Search keeps the system
 searchable field and activation behavior. Editing, Diary detail and selection,
 tags, settings, photo metadata, and diagnostics use native List and Form chrome
@@ -100,10 +100,6 @@ where the container supplies selection, swipe actions, fields, focus, keyboard
 behavior, or another concrete system interaction benefit. Native controls can
 otherwise live within app-owned MHUI composition. Detached
 recipe editors use input chrome on their native keyboard-resizing canvas.
-Cooking presents one progress indicator and an unframed current instruction,
-followed by step navigation and the grouped timer controls. Standard text
-sizes retain native paging; accessibility sizes use natural-height text in
-the screen scroll view and return to the instruction after a step change.
 Media, system, and package-owned presentations retain their native appearance.
 Core app journeys use MHUI presentation primitives where they improve a
 product-owned surface. Specialized and less-traveled system surfaces inherit
@@ -440,53 +436,22 @@ Preview/capture fixture setup is a separate development-only persistence path.
    - keep payload decoding and delivery in notification adapters
    - keep route vocabulary and parsing shared in `CookleLibrary`
 
-## Cooking interaction and transient state
+## Reading recipes
 
-Cooking on iPhone and iPad is reading-first: show the surrounding numbered
-steps together, with materials alongside them when space permits. Selecting a
-step supplies timer and Watch context; it is not a completion checkbox or a
-requirement to reveal the next step. A focused presentation can still be useful
-on constrained surfaces such as Apple Watch. Evaluate each surface separately.
+Recipe detail keeps the display awake while open on iPhone and iPad. The
+reader scrolls through ingredients, numbered steps, and notes. Diary additions
+use the meal picker on recipe detail.
 
-Keep screen-only state in memory: the material list copied when a cooking view
-opens, pending Diary prefill, presentation flags, and unsaved quick-registration
-input. Do not add a persisted cooked status or per-step completion flags for
-these interactions. The material copy may differ from an older resumed step
-snapshot; closing and reopening the view refreshes materials from the recipe.
-It is not a new cross-device material snapshot contract.
-
-Cooking session state remains separate from SwiftData and persists in
-UserDefaults on both devices before delivery through WatchConnectivity.
-Session identities combine an installation identifier and a start sequence;
-logical revisions order edits without relying on device clocks. Retirement
-records prevent delayed active updates from reviving an ended session. Ending
-a session also clears its timer.
-
-Independently started sessions require an explicit keep-or-switch choice.
-Choice records resolve concurrent decisions deterministically without treating
-both sessions as ended. An explicit end still takes precedence over a choice.
-The shared reducer owns these rules; phone and Watch adapters own persistence,
-delivery, and presentation. A locally saved legacy snapshot can be recovered,
-but legacy peer payloads cannot participate in the new synchronization protocol.
-Both devices must run compatible versions for session synchronization.
-
-The phone also maintains a recent-recipe history and sends up to five usable
-recipes for offline Watch starts. This bounded cache contains recipe identifiers,
-titles, and complete steps, with a 24 KB encoded catalog limit; oversized recipes
-are omitted rather than truncated. Opening a recipe, saving local changes,
-returning to the foreground, or activating WatchConnectivity refreshes the
-catalog. Delivery is eventual, and the Watch labels these recipes as saved copies.
-Starting from a copy is explicit. Updating the catalog does not replace the
-steps of an active session. One composed application context carries the catalog
-and session state so sending either cannot discard the other. Neither this cache
-nor session synchronization changes the SwiftData schema or data export format.
+iPhone sends a bounded recent recipe catalog through WatchConnectivity. Up to
+five recipes with readable content fit within 24 KB. Each includes its title,
+identifier, ordered ingredients with amounts, steps, notes, and modification date.
+Oversized recipes are skipped in full. The Watch caches the last valid catalog
+for offline use and can read the previous steps-only format. Opening a recipe
+takes a local copy for the duration of that view.
 
 Registering a recipe from Diary selection is an explicit independent save.
 Before saving, explain that the recipe survives cancellation of the later Diary.
-Registration cancellation creates nothing. The post-cooking Diary form also
-keeps its unsaved draft in memory so it cannot overwrite or clear a separately
-saved Diary draft. Ordinary Diary entry retains its existing draft persistence;
-an explicit Diary save still creates the normal database record.
+Registration cancellation creates nothing.
 
 ## Primary destinations and explicit entry routes
 
@@ -501,7 +466,6 @@ Explicit destinations take precedence over the ordinary launch default:
 | --- | --- |
 | Recipe tab, recipe-list link | Browse saved recipes without creating a Diary |
 | Recipe detail link, Recipe Widget, Open Recipe intent | Open the requested recipe |
-| Cooking view | Read steps; optionally end and review a Diary draft |
 | Diary tab, Diary link or Widget | Open the Diary list or requested entry |
 | Photo tab or photo link | Browse saved photos or open the requested photo |
 | Search or tag link | Open search or the requested category/ingredient |

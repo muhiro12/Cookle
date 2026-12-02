@@ -58,8 +58,8 @@ cooking diary. Find a familiar meal or return to a recipe you want to cook again
 
 ## More Features
 
-- Follow cooking steps with built-in timers and active-session controls on
-  Apple Watch.
+- Read recipes with the display awake on iPhone or iPad. On Apple Watch,
+  swipe between ingredients, steps, and notes in recently opened recipes.
 - Open recipes and your cooking diary from widgets and App Shortcuts.
 - Export your recipes, diary, and photos to a file, and import it again in
   Settings on this or another device.
@@ -69,7 +69,7 @@ cooking diary. Find a familiar meal or return to a recipe you want to cook again
 
 - Cookle uses standard SwiftUI controls, lists, forms, and navigation where
   possible so VoiceOver and Dynamic Type can follow system behavior.
-- Recipe, diary, photo, notification, widget, and cooking-session surfaces use
+- Recipe, diary, photo, notification, widget, and Watch surfaces use
   descriptive text labels for their primary actions.
 - Widget content that may reveal recipe or diary details is marked privacy
   sensitive for supported system contexts.

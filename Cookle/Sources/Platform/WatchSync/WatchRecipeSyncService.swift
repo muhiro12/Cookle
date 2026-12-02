@@ -5,16 +5,10 @@ import SwiftData
 import UIKit
 import WatchConnectivity
 
-/// The single iPhone writer of the Watch application context.
-///
-/// Every update sends the complete composed context: the durable cooking
-/// session state and the recent recipe catalog. Application context replaces
-/// the previous dictionary, so sending only one part would drop the other.
 @MainActor
-final class CookingSessionWatchSyncService: NSObject, WCSessionDelegate {
+final class WatchRecipeSyncService: NSObject, WCSessionDelegate {
     private static let logger = Logger(subsystem: "Cookle", category: "WatchSync")
 
-    private let cookingSessionStore: CookingSessionStore
     private let modelContext: ModelContext?
     private let userDefaults: UserDefaults
     private let recentRecipeIDsKey: String
@@ -24,22 +18,17 @@ final class CookingSessionWatchSyncService: NSObject, WCSessionDelegate {
     private var activationObserver: (any NSObjectProtocol)?
 
     init(
-        cookingSessionStore: CookingSessionStore,
         modelContext: ModelContext? = nil,
         userDefaults: UserDefaults = .standard,
         recentRecipeIDsKey: String = MHPreferenceDescriptors().recentRecipeIDs.storageKey,
         session: WCSession? = WCSession.isSupported() ? .default : nil
     ) {
-        self.cookingSessionStore = cookingSessionStore
         self.modelContext = modelContext
         self.userDefaults = userDefaults
         self.recentRecipeIDsKey = recentRecipeIDsKey
         self.session = session
         super.init()
         self.session?.delegate = self
-        cookingSessionStore.setStateChangeHandler { [weak self] _ in
-            self?.sendContext()
-        }
         if let modelContext {
             saveObserver = NotificationCenter.default.addObserver(
                 forName: ModelContext.didSave,
@@ -58,23 +47,16 @@ final class CookingSessionWatchSyncService: NSObject, WCSessionDelegate {
                 self?.refreshRecentRecipes()
             }
         }
-        cookingSessionStore.applyReceivedContext(
-            session?.receivedApplicationContext ?? [:]
-        )
         refreshRecentRecipes(sends: false)
         self.session?.activate()
     }
 
     nonisolated func session(
-        _ session: WCSession,
+        _: WCSession,
         activationDidCompleteWith _: WCSessionActivationState,
         error _: (any Error)?
     ) {
-        let context = session.receivedApplicationContext.compactMapValues { $0 as? String }
         Task { @MainActor in
-            self.cookingSessionStore.applyReceivedContext(
-                context
-            )
             self.refreshRecentRecipes(sends: false)
             // Retry the latest composed context after every activation.
             self.sendContext()
@@ -103,20 +85,7 @@ final class CookingSessionWatchSyncService: NSObject, WCSessionDelegate {
         }
     }
 
-    nonisolated func session(
-        _: WCSession,
-        didReceiveApplicationContext applicationContext: [String: Any]
-    ) {
-        let context = applicationContext.compactMapValues { $0 as? String }
-        Task { @MainActor in
-            self.cookingSessionStore.applyReceivedContext(
-                context
-            )
-        }
-    }
-
     /// Moves an opened recipe to the front of the recent list sent to Watch.
-    /// Opening a recipe never starts or changes a cooking session.
     func recordOpenedRecipe(
         _ recipe: Recipe
     ) {
@@ -125,7 +94,7 @@ final class CookingSessionWatchSyncService: NSObject, WCSessionDelegate {
         }
         var history = storedHistory()
         history.recordOpened(
-            CookingSessionOperations.recentRecipeID(for: recipe)
+            WatchRecipeOperations.recentRecipeID(for: recipe)
         )
         storeHistory(history)
         refreshRecentRecipes()
@@ -140,7 +109,7 @@ final class CookingSessionWatchSyncService: NSObject, WCSessionDelegate {
             return
         }
         do {
-            let result = try CookingSessionOperations.recentRecipeCatalog(
+            let result = try WatchRecipeOperations.recentRecipeCatalog(
                 history: storedHistory(),
                 context: modelContext
             )
@@ -157,7 +126,8 @@ final class CookingSessionWatchSyncService: NSObject, WCSessionDelegate {
     }
 
     func sendContext() {
-        guard let session,
+        guard let encodedCatalog = recentRecipeCatalog?.encodedString(),
+              let session,
               canSendContext(
                 with: session
               ) else {
@@ -166,10 +136,11 @@ final class CookingSessionWatchSyncService: NSObject, WCSessionDelegate {
 
         do {
             try session.updateApplicationContext(
-                WatchCompanionContext.composed(
-                    sessionState: cookingSessionStore.localState.shared,
-                    recentRecipeCatalog: recentRecipeCatalog
-                )
+                [
+                    RecentRecipeCatalog.contextKey: encodedCatalog,
+                    // Earlier Watches recognize this header and show their update notice.
+                    "cookingSessionState": #"{"formatVersion":2}"#
+                ]
             )
         } catch {
             guard isExpectedAvailabilityError(
@@ -183,7 +154,7 @@ final class CookingSessionWatchSyncService: NSObject, WCSessionDelegate {
     }
 }
 
-private extension CookingSessionWatchSyncService {
+private extension WatchRecipeSyncService {
     func storedHistory() -> RecentRecipeHistory {
         let recipeIDs = userDefaults.string(
             forKey: recentRecipeIDsKey

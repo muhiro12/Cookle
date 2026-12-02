@@ -9,10 +9,8 @@ final class CookleAppAssembly {
     let navigationModel: MainNavigationModel
     let routeNavigator: CookleRouteNavigator
     let services: CookleAppServices
-    let cookingSessionStore: CookingSessionStore
     // Retain the watch sync service for the lifetime of the app assembly.
-    let cookingSessionWatchSyncService: CookingSessionWatchSyncService
-    let cookingTimerDeliveryService: CookingTimerDeliveryService
+    let watchRecipeSyncService: WatchRecipeSyncService
     // Retain the Spotlight indexer for the lifetime of the app assembly.
     let recipeSpotlightIndexer: RecipeSpotlightIndexer
     let recipeActionService: RecipeActionService
@@ -27,9 +25,7 @@ final class CookleAppAssembly {
         navigationModel: MainNavigationModel,
         routeNavigator: CookleRouteNavigator,
         services: CookleAppServices,
-        cookingSessionStore: CookingSessionStore,
-        cookingSessionWatchSyncService: CookingSessionWatchSyncService,
-        cookingTimerDeliveryService: CookingTimerDeliveryService,
+        watchRecipeSyncService: WatchRecipeSyncService,
         recipeSpotlightIndexer: RecipeSpotlightIndexer,
         recipeActionService: RecipeActionService,
         photoActionService: PhotoActionService,
@@ -42,9 +38,7 @@ final class CookleAppAssembly {
         self.navigationModel = navigationModel
         self.routeNavigator = routeNavigator
         self.services = services
-        self.cookingSessionStore = cookingSessionStore
-        self.cookingSessionWatchSyncService = cookingSessionWatchSyncService
-        self.cookingTimerDeliveryService = cookingTimerDeliveryService
+        self.watchRecipeSyncService = watchRecipeSyncService
         self.recipeSpotlightIndexer = recipeSpotlightIndexer
         self.recipeActionService = recipeActionService
         self.photoActionService = photoActionService
@@ -95,8 +89,6 @@ extension View {
             .environment(assembly.diaryActionService)
             .environment(assembly.tagActionService)
             .environment(assembly.settingsActionService)
-            .environment(assembly.cookingSessionStore)
-            .environment(assembly.cookingTimerDeliveryService)
             .environment(assembly.navigationModel)
             .environment(assembly.routeNavigator)
             .environment(assembly.services.routePipeline)

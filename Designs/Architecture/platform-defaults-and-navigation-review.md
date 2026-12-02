@@ -24,7 +24,7 @@ split containers, shared selection, route handling and editor ownership.
 | Photo grid | Select a photo | Retain image buttons with photo-specific accessible names; do not add list arrows to thumbnails. |
 | Photo preview, Add/Edit, Debug | Modal presentation | Retain buttons and native sheets/full-screen covers. |
 | Ingredient/category text in Recipe detail | Open the tag-browser sheet | Retain route-based buttons; the links inside that sheet own hierarchical disclosure. |
-| Return/resume cooking row | Resolve current target, optionally open cooking modal | Retain explicit action wording and target revalidation. |
+| Last opened recipe row | Open last viewed recipe | Use its name and return action label. |
 | Import conflict/review and diary meal selection | Hierarchical destination | Existing native links remain. |
 | Export/import launch, permission, privacy options, reset tips | Action or modal/system flow | Retain buttons; no disclosure chevrons. |
 | Notification mode, time and iCloud preference | Change a value | Retain picker/date picker/toggle and existing eligibility guards. |

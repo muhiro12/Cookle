@@ -3,13 +3,7 @@ import Foundation
 import SwiftData
 import Testing
 
-// A replacement inserts every record anew rather than updating in place, so anything
-// holding a reference from before it — an open detail screen, a route, a
-// cooking session snapshot — is pointing at something that no longer exists.
-//
-// `CookingSessionSnapshot.recipeID` is a stable identifier string, so these
-// tests measure whether such a reference survives a replacement that contains the
-// very same recipe. It does not, and that is what a surface has to handle.
+// Reimporting the same content allocates new store identifiers.
 @MainActor
 struct ReplacementInvalidationTests {
     private typealias Support = CookleDataArchivePackageTestSupport

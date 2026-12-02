@@ -114,7 +114,7 @@ mode and time changes replace managed requests within the existing 14-day horizo
   intents. Source and tests are organized by capability.
 - `Widgets/` – home-screen widget extension target built on top of
   `CookleLibrary`.
-- `Watch/` – watch companion target for the active cooking session.
+- `Watch/` – watch companion for reading recently opened recipes.
 - `MHPlatform` – shared app-runtime package family. The `Cookle` app
   intentionally adopts the default `MHPlatform` umbrella surface, while
   `CookleLibrary` stays on `MHPlatformCore` for core-safe shared logic.
@@ -149,7 +149,7 @@ mode and time changes replace managed requests within the existing 14-day horizo
   the neutral standard root theme and its native appearance once, keeping
   Cookle's orange accent app-owned as the native control tint. Product
   collections and editors use MHUI content List/Form presentation,
-  recipe/cooking/diary/photo screens use stack composition, and settings and
+  recipe/diary/photo screens use stack composition, and settings and
   diagnostics keep native grouping and row geometry with MHUI's themed canvas
   and row surfaces. The Settings sidebar keeps native row backgrounds so
   selected navigation links retain the system's text/background contrast.

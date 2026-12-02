@@ -89,22 +89,6 @@ public extension MHPreferenceDescriptors {
         )
     }
 
-    /// Active cooking session snapshot stored in the standard app domain.
-    var activeCookingSessionSnapshot: MHStringPreferenceDescriptor {
-        .init(
-            storageKey: CookleUserDefaultsKeys.Standard.activeCookingSessionSnapshot.rawValue,
-            defaultSelection: CooklePreferenceDomains.standard
-        )
-    }
-
-    /// Durable cooking session sync state stored in the standard app domain.
-    var cookingSessionState: MHStringPreferenceDescriptor {
-        .init(
-            storageKey: CookleUserDefaultsKeys.Standard.cookingSessionState.rawValue,
-            defaultSelection: CooklePreferenceDomains.standard
-        )
-    }
-
     /// Recently opened recipe identifiers used to prepare the Watch catalog.
     var recentRecipeIDs: MHStringPreferenceDescriptor {
         .init(

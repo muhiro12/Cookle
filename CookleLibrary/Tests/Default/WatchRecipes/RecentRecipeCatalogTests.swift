@@ -76,9 +76,11 @@ struct RecentRecipeCatalogTests {
     @Test
     func catalog_reflects_edits_and_drops_deleted_recipes() throws {
         let context = makeTestContext()
+        let salt = try IngredientObject.create(context: context, ingredient: "Salt", amount: "1 tsp", order: 2)
+        let water = try IngredientObject.create(context: context, ingredient: "Water", amount: "1 cup", order: 1)
         let kept = Recipe.create(
             context: context,
-            content: .init(name: "Kept", steps: ["Boil"])
+            content: .init(name: "Kept", ingredients: [salt, water], steps: ["Boil"], note: "Rest")
         )
         let deleted = Recipe.create(
             context: context,
@@ -91,31 +93,54 @@ struct RecentRecipeCatalogTests {
         try context.save()
         var history = RecentRecipeHistory()
         for recipe in [kept, deleted, stepless] {
-            history.recordOpened(CookingSessionOperations.recentRecipeID(for: recipe))
+            history.recordOpened(WatchRecipeOperations.recentRecipeID(for: recipe))
         }
 
         context.delete(deleted)
         try context.save()
-        let result = try CookingSessionOperations.recentRecipeCatalog(
+        let result = try WatchRecipeOperations.recentRecipeCatalog(
             history: history,
             context: context
         )
 
         #expect(result.catalog.recipes.map(\.title) == ["Kept"])
+        #expect(result.catalog.recipes.first?.ingredients == ["Water  1 cup", "Salt  1 tsp"])
+        #expect(result.catalog.recipes.first?.note == "Rest")
         #expect(result.history.recipeIDs.count == 2)
     }
 
     @Test
-    func starting_from_a_cached_recipe_is_explicit_and_fresh() {
-        let snapshot = Self.recipe("a").startingSnapshot(startedAt: .init(timeIntervalSinceReferenceDate: 5))
-
-        #expect(snapshot.isActive)
-        #expect(snapshot.currentStepIndex == 0)
-        #expect(snapshot.activeTimer == nil)
+    func previouslyCachedStepsAndNotesOnlyRecipesAreReadable() throws {
+        let old = #"""
+            {"formatVersion":1,"generatedAt":0,
+            "recipes":[{"recipeID":"b","title":"Empty","steps":[" "],"updatedAt":0},
+            {"recipeID":"a","title":"A","steps":[" ","Mix","\n"],"updatedAt":0}]}
+        """#
+        let legacy = try #require(RecentRecipeCatalog.decoded(from: old)?.recipes.first)
+        #expect(legacy.steps == ["Mix"])
+        #expect(legacy.ingredients.isEmpty)
+        let recipe = RecentRecipe(recipeID: "b", title: "B", steps: [], updatedAt: .now, note: "Chill")
+        let catalog = RecentRecipeCatalog.bounded([recipe], generatedAt: .now)
+        #expect(RecentRecipeCatalog.decoded(from: try #require(catalog.encodedString()))?.recipes == [recipe])
     }
 
     @Test
-    func received_duplicate_identifiers_and_empty_steps_are_rejected() throws {
+    func blankRowsDoNotCreatePagesAndReadableRowsKeepTheirOrder() {
+        let recipe = RecentRecipe(
+            recipeID: "a",
+            title: "Soup",
+            steps: [" ", "Mix", "\n", "Serve"],
+            updatedAt: .now,
+            ingredients: ["Water", " ", "Salt"],
+            note: " \n"
+        )
+        #expect(recipe.ingredients == ["Water", "Salt"])
+        #expect(recipe.steps == ["Mix", "Serve"])
+        #expect(recipe.note.isEmpty)
+    }
+
+    @Test
+    func received_duplicate_identifiers_and_empty_recipes_are_rejected() throws {
         let recipe = RecentRecipe(recipeID: "one", title: "Soup", steps: ["Cook"], updatedAt: .now)
         let duplicate = RecentRecipeCatalog(recipes: [recipe, recipe], generatedAt: .now)
         #expect(RecentRecipeCatalog.decoded(from: try #require(duplicate.encodedString())) == nil)

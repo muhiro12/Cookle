@@ -40,23 +40,6 @@ public enum RecipeOperations {
         try RecipeService.latestRecipe(context: context)
     }
 
-    /// Returns the highest-priority quick-return target for the recipe list.
-    public static func topReturnTarget(
-        context: ModelContext,
-        activeCookingSessionSnapshot: String? = CooklePreferences.string(
-            for: \.activeCookingSessionSnapshot
-        ),
-        lastOpenedRecipeID: String? = CookleSharedPreferences.string(
-            for: \.lastOpenedRecipeID
-        )
-    ) throws -> RecipeTopReturnTarget? {
-        try RecipeTopReturnTargetService.target(
-            context: context,
-            activeCookingSessionSnapshot: activeCookingSessionSnapshot,
-            lastOpenedRecipeID: lastOpenedRecipeID
-        )
-    }
-
     /// Orders already-loaded recipes using the repository's canonical browse semantics.
     public static func browse(
         _ recipes: [Recipe],

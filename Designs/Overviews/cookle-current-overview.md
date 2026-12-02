@@ -274,14 +274,11 @@ Cookle uses adaptive tab navigation.
 
 ### Watch Companion
 
-- The watch companion focuses on the currently active cooking session.
-- It shows the synced recipe title, current step progress, and a paged step
-  reader.
-- It offers quick timers, timer repeat/cancel actions, and step back/forward
-  controls directly on the watch.
-- It can end the active session from the watch.
-- The session snapshot is synchronized with the iPhone app through
-  `WatchConnectivity` application context updates.
+- Watch caches up to five recently opened iPhone recipes for offline reading.
+- Swipe horizontally between ingredients, numbered steps, and notes.
+  Each populated page scrolls vertically. Opening another recipe on iPhone
+  leaves the current Watch reading position alone.
+- iPhone sends catalog updates through WatchConnectivity after local changes.
 
 ### App Shortcuts and App Intents
 
@@ -535,8 +532,8 @@ large custom abstraction layers.
 ### What belongs in `Watch`
 
 - watch-specific SwiftUI screens
-- watch-local cooking session presentation state
-- `WatchConnectivity` intake and reply flow for the active cooking session
+- watch-local recipe selection and reading position
+- `WatchConnectivity` intake of the recent recipe catalog
 
 ### Workflow Service Rule
 

@@ -26,7 +26,7 @@ operation must work across the iOS app, widgets, and App Intents.
 | Concern | Lives in | Examples |
 | --- | --- | --- |
 | Shared domain logic | `CookleLibrary` | `Recipe`, `Diary`, `Tag`, predicates, `RecipeOperations`, `RecipeFormOperations`, `DiaryOperations`, `TagOperations`, `DataMaintenanceOperations` |
-| Apple framework adapters | `Cookle`, `Widgets`, `Watch` | `NotificationService`, App Intent types, widget timeline/provider types, `WatchCookingSessionStore` |
+| Apple framework adapters | `Cookle`, `Widgets`, `Watch` | `NotificationService`, App Intent types, widget timeline/provider types, `WatchRecipeStore` |
 | App-side platform support | `Cookle/Sources/Platform` | `CookleAppAssemblyFactory`, `MHAppRuntimeBootstrap` assembly, `MHAppRoutePipeline<CookleRoute>` assembly |
 | Presentation orchestration | `Cookle`, `Widgets`, `Watch` | SwiftUI views, widget view composition, `MainNavigationRouter`, `RecipeFormModel`, `RecipeFormSaveCoordinator`, `DiaryFormModel`, `DiaryFormSaveCoordinator`, `SettingsScreenModel`, `WatchActiveCookingView` |
 <!-- markdownlint-enable MD013 -->

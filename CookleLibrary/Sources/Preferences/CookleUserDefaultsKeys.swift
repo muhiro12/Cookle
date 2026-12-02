@@ -15,8 +15,6 @@ public enum CookleUserDefaultsKeys {
         case lastLaunchedAppVersion = "s9Kp4Ld2"
         case diaryFormSnapshot = "W6yH1nRu"
         case recipeFormSnapshot = "E8kP5sZa"
-        case activeCookingSessionSnapshot = "R8pL2mQx"
-        case cookingSessionState = "C5sY2nWe"
         case recentRecipeIDs = "H3rE6cNt"
         case recentRecipeCatalog = "K7wT4cRb"
         case preferenceMigrationState = "N3dR7vXc"

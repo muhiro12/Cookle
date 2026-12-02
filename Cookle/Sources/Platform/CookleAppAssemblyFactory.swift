@@ -23,7 +23,6 @@ enum CookleAppAssemblyFactory {
             modelContainer: modelContainer,
             nativeAdUnitID: liveAdUnitID,
             logging: logging,
-            deliversTimers: true,
             indexesRecipesInSpotlight: true,
             recordsNotificationUsage: true,
             adsConsent: CookleMonetizationConfiguration.adsConsent
@@ -40,7 +39,7 @@ enum CookleAppAssemblyFactory {
             modelContainer: modelContainer,
             nativeAdUnitID: CookleMonetizationConfiguration.nativeAdUnitIDDev,
             logging: .preview(),
-            isolatesCookingSession: true
+            isolatesPlatformServices: true
         )
     }
 
@@ -53,7 +52,7 @@ enum CookleAppAssemblyFactory {
             modelContainer: CookleDevelopmentStore.open(),
             nativeAdUnitID: CookleMonetizationConfiguration.nativeAdUnitIDDev,
             logging: logging,
-            isolatesCookingSession: true
+            isolatesPlatformServices: true
         )
     }
 
@@ -65,8 +64,7 @@ enum CookleAppAssemblyFactory {
             modelContainer: modelContainer,
             nativeAdUnitID: nil,
             logging: .preview(),
-            isolatesCookingSession: true,
-            deliversTimers: CookleCaptureConfiguration.usesTimerDelivery,
+            isolatesPlatformServices: true,
             recordsNotificationUsage: CookleCaptureConfiguration.usesSuggestionDelivery
         )
     }
@@ -86,25 +84,22 @@ private extension CookleAppAssemblyFactory {
         modelContainer: ModelContainer,
         nativeAdUnitID: String?,
         logging: CookleAppLogging,
-        isolatesCookingSession: Bool = false,
-        deliversTimers: Bool = false,
+        isolatesPlatformServices: Bool = false,
         indexesRecipesInSpotlight: Bool = false,
         recordsNotificationUsage: Bool = false,
         adsConsent: MHAdsConsentConfiguration? = nil
     ) -> CookleAppAssembly {
         let navigationModel = MainNavigationModel()
-        let cookingSessionStore = makeCookingSessionStore(isIsolated: isolatesCookingSession)
-        let cookingSessionWatchSyncService = makeCookingSessionWatchSyncService(
-            cookingSessionStore: cookingSessionStore,
+        let watchRecipeSyncService = makeWatchRecipeSyncService(
             modelContext: modelContainer.mainContext,
-            isIsolated: isolatesCookingSession
+            isIsolated: isolatesPlatformServices
         )
         let services = makeServiceGraph(
             modelContainer: modelContainer,
             navigationModel: navigationModel,
             logging: logging,
             recordsNotificationUsage: recordsNotificationUsage,
-            isolatesRemoteUpdates: isolatesCookingSession
+            isolatesRemoteUpdates: isolatesPlatformServices
         )
         let bootstrap = makeRuntimeBootstrap(
             configuration: makeRuntimeConfiguration(nativeAdUnitID: nativeAdUnitID, adsConsent: adsConsent),
@@ -124,15 +119,13 @@ private extension CookleAppAssemblyFactory {
                 )
             ),
             services: services,
-            cookingSessionStore: cookingSessionStore,
-            cookingSessionWatchSyncService: cookingSessionWatchSyncService,
-            cookingTimerDeliveryService: .init(cookingSessionStore: cookingSessionStore, isEnabled: deliversTimers),
+            watchRecipeSyncService: watchRecipeSyncService,
             recipeSpotlightIndexer: .init(modelContainer: modelContainer, isEnabled: indexesRecipesInSpotlight),
             recipeActionService: makeRecipeActionService(
                 notificationService: notificationService,
                 updates: updates,
                 logging: logging,
-                recordRecentRecipe: cookingSessionWatchSyncService.recordOpenedRecipe
+                recordRecentRecipe: watchRecipeSyncService.recordOpenedRecipe
             ),
             photoActionService: PhotoActionService(notificationService: notificationService, updates: updates),
             diaryActionService: DiaryActionService(notificationService: notificationService, updates: updates),
@@ -178,40 +171,23 @@ private extension CookleAppAssemblyFactory {
         )
     }
 
-    static func makeCookingSessionStore(isIsolated: Bool) -> CookingSessionStore {
-        #if DEBUG
-        if isIsolated {
-            let suiteName = CookleCaptureConfiguration.usesWatchSync
-                ? "Cookle.capture.watch" : "Cookle.capture.timer"
-            if CookleCaptureConfiguration.usesWatchSync || CookleCaptureConfiguration.usesTimerDelivery,
-               let defaults = UserDefaults(suiteName: suiteName) {
-                return .init(userDefaults: defaults)
-            }
-        }
-        #endif
-        return .init(persistsSnapshot: !isIsolated)
-    }
-
-    static func makeCookingSessionWatchSyncService(
-        cookingSessionStore: CookingSessionStore,
+    static func makeWatchRecipeSyncService(
         modelContext: ModelContext,
         isIsolated: Bool
-    ) -> CookingSessionWatchSyncService {
+    ) -> WatchRecipeSyncService {
         if isIsolated {
             #if DEBUG
             if CookleCaptureConfiguration.usesWatchSync,
                let defaults = UserDefaults(suiteName: "Cookle.capture.watch") {
                 return .init(
-                    cookingSessionStore: cookingSessionStore,
                     modelContext: modelContext,
                     userDefaults: defaults
                 )
             }
             #endif
-            return .init(cookingSessionStore: cookingSessionStore, session: nil)
+            return .init(session: nil)
         }
         return .init(
-            cookingSessionStore: cookingSessionStore,
             modelContext: modelContext
         )
     }

@@ -6,12 +6,13 @@ import Foundation
 /// usable recent recipes, while a missing or unreadable payload means the
 /// Watch keeps its last accepted catalog.
 public struct RecentRecipeCatalog: Codable, Equatable, Sendable {
+    public static let contextKey = "recentRecipeCatalog"
+
     /// The format this build writes and understands.
-    public static let supportedFormatVersion = 1
+    public static let supportedFormatVersion = 2
     /// The maximum number of recipes in a catalog.
     public static let maximumRecipeCount = 5
-    /// The maximum encoded size, well below the application context budget so
-    /// the cooking session state always fits beside it.
+    /// The maximum encoded size, within the application context budget.
     public static let maximumEncodedByteCount = 24_000
 
     /// The format this catalog was written with.
@@ -32,7 +33,7 @@ public struct RecentRecipeCatalog: Codable, Equatable, Sendable {
 
     /// Builds a catalog from recipes ordered most recent first.
     ///
-    /// Duplicates and recipes without steps are skipped, the count is bounded,
+    /// Duplicates and recipes without readable content are skipped, the count is bounded,
     /// and a recipe that would push the encoded size over budget is omitted
     /// rather than truncated.
     public static func bounded(
@@ -43,7 +44,7 @@ public struct RecentRecipeCatalog: Codable, Equatable, Sendable {
         var acceptedRecipes = [RecentRecipe]()
         for candidate in candidates {
             guard acceptedRecipes.count < maximumRecipeCount,
-                  candidate.steps.isEmpty == false,
+                  candidate.hasReadableContent,
                   seenRecipeIDs.insert(candidate.recipeID).inserted else {
                 continue
             }
@@ -74,13 +75,17 @@ public struct RecentRecipeCatalog: Codable, Equatable, Sendable {
                 Self.self,
                 from: data
               ),
-              catalog.formatVersion == supportedFormatVersion,
+              [1, supportedFormatVersion].contains(catalog.formatVersion),
               catalog.recipes.count <= maximumRecipeCount,
               Set(catalog.recipes.map(\.recipeID)).count == catalog.recipes.count,
-              catalog.recipes.allSatisfy({ !$0.recipeID.isEmpty && !$0.steps.isEmpty }) else {
+              catalog.recipes.allSatisfy({ !$0.recipeID.isEmpty }) else {
             return nil
         }
-        return catalog
+        if catalog.formatVersion == 1 {
+            // A steps-only cache could include recipes containing only blank lines.
+            return .init(recipes: catalog.recipes.filter(\.hasReadableContent), generatedAt: catalog.generatedAt)
+        }
+        return catalog.recipes.allSatisfy(\.hasReadableContent) ? catalog : nil
     }
 
     /// Encodes the catalog for transport or caching.

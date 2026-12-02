@@ -69,22 +69,11 @@ extension NotificationService {
         #endif
     }
 
-    nonisolated var handlesNotificationResponses: Bool {
-        #if DEBUG
-        deliversSuggestions || CookleCaptureEnvironment.usesTimerDelivery
-        #else
-        true
-        #endif
-    }
-
     nonisolated private static func handlesNotificationRequest(_ request: UNNotificationRequest) -> Bool {
         #if DEBUG
         if CookleCaptureEnvironment.isEnabled {
             let identifier = request.identifier
             let contentKind = request.content.userInfo[NotificationConstants.contentKindUserInfoKey] as? String
-            if CookleNotificationIdentifiers.isCookingTimer(identifier: identifier, contentKind: contentKind) {
-                return CookleCaptureEnvironment.usesTimerDelivery
-            }
             return CookleCaptureEnvironment.usesSuggestionDelivery
                 && CookleNotificationIdentifiers.isManagedSuggestion(identifier: identifier, contentKind: contentKind)
         }
