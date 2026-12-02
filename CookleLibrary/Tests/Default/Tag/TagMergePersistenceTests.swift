@@ -3,13 +3,6 @@ import Foundation
 import SwiftData
 import Testing
 
-/// Pins what a tag merge leaves behind once the store is involved.
-///
-/// `TagMergeServiceTests` proves the in-memory reassignment. These tests use a
-/// real on-disk store instead, because the questions that matter to a user —
-/// does the merge survive a relaunch, what happens when another editor touches
-/// the duplicate first, and what is left after a save that never lands — are
-/// only answerable across contexts and reopens.
 @MainActor
 struct TagMergePersistenceTests {
     @Test
@@ -28,11 +21,12 @@ struct TagMergePersistenceTests {
             )
             try writer.save()
 
-            _ = try TagOperations.mergeDuplicatesWithOutcome(
+            let outcome = try TagOperations.mergeDuplicatesWithOutcome(
                 context: writer,
                 keeping: parent
             )
             try writer.save()
+            #expect(outcome.effects == [.notificationPlanChanged])
 
             // Everything below is read from a context that never saw the merge.
             let reopened = try makeContext(at: url)
@@ -96,12 +90,13 @@ struct TagMergePersistenceTests {
             childOnlyRecipe.updateCategories([child])
             try writer.save()
 
-            _ = try TagOperations.mergeDuplicatesWithOutcome(
+            let outcome = try TagOperations.mergeDuplicatesWithOutcome(
                 context: writer,
                 keeping: parent
             )
             try writer.save()
 
+            #expect(outcome.effects == [.notificationPlanChanged])
             let reopened = try makeContext(at: url)
             let categories = try reopened.fetch(.categories(.all))
             let recipes = try reopened.fetch(.recipes(.all))

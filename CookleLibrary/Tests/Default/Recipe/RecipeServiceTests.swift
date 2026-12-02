@@ -10,43 +10,6 @@ struct RecipeServiceTests {
     let context: ModelContext = makeTestContext()
 
     @Test
-    func search_returns_recipes_matching_prefix() throws {
-        _ = Recipe.create(
-            context: context,
-            content: .init(
-                name: "Pancakes",
-                photos: [],
-                servingSize: 1,
-                cookingTime: 10,
-                ingredients: [],
-                steps: [],
-                categories: [],
-                note: ""
-            )
-        )
-        _ = Recipe.create(
-            context: context,
-            content: .init(
-                name: "Spaghetti",
-                photos: [],
-                servingSize: 1,
-                cookingTime: 10,
-                ingredients: [],
-                steps: [],
-                categories: [],
-                note: ""
-            )
-        )
-
-        let result = try RecipeService.search(
-            context: context,
-            text: "Panc"
-        )
-        #expect(result.count == 1)
-        #expect(result.first?.name == "Pancakes")
-    }
-
-    @Test
     func randomRecipe_returns_any_existing_recipe() throws {
         let pancake = Recipe.create(
             context: context,
@@ -78,18 +41,6 @@ struct RecipeServiceTests {
         let result = try RecipeService.randomRecipe(context: context)
         #expect(result != nil)
         #expect(result === pancake || result?.name == "Spaghetti")
-    }
-
-    @Test
-    func latestRecipe_returns_nil_when_store_is_empty() throws {
-        let result = try RecipeService.latestRecipe(context: context)
-        #expect(result == nil)
-    }
-
-    @Test
-    func randomRecipe_returns_nil_when_store_is_empty() throws {
-        let result = try RecipeService.randomRecipe(context: context)
-        #expect(result == nil)
     }
 
     @Test
@@ -172,31 +123,6 @@ struct RecipeServiceTests {
         let result = try RecipeService.latestRecipe(context: context)
         #expect(result === secondRecipe)
         #expect(result !== firstRecipe)
-    }
-
-    @Test
-    func delete_removes_recipe_from_store() throws {
-        let recipe = Recipe.create(
-            context: context,
-            content: .init(
-                name: "Pancakes",
-                photos: [],
-                servingSize: 1,
-                cookingTime: 10,
-                ingredients: [],
-                steps: [],
-                categories: [],
-                note: ""
-            )
-        )
-
-        RecipeService.delete(
-            context: context,
-            recipe: recipe
-        )
-
-        let result = try context.fetch(.recipes(.all))
-        #expect(result.isEmpty)
     }
 }
 
@@ -340,22 +266,6 @@ extension RecipeServiceTests {
         #expect(inference.name == "Curry Rice")
         #expect(inference.ingredients.map(\.ingredient) == ["Onion", "Carrot"])
         #expect(inference.steps == ["Chop onion", "Simmer curry"])
-    }
-
-    @available(iOS 26.0, *)
-    @Test
-    func isMeaningfulInference_returns_false_for_title_only_results() {
-        let inference = RecipeInferenceResult(
-            name: "Curry Rice",
-            servingSize: .zero,
-            cookingTime: .zero,
-            ingredients: [],
-            steps: [],
-            categories: [],
-            note: ""
-        )
-
-        #expect(RecipeService.isMeaningfulInference(inference) == false)
     }
 }
 

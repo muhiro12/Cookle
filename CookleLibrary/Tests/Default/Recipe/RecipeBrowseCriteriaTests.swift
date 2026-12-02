@@ -173,6 +173,33 @@ struct RecipeBrowseCriteriaTests {
         #expect(ingredientMatches.map(\.name) == ["Apple Pie", "Soup"])
         #expect(categoryMatches.map(\.name) == ["Toast"])
     }
+
+    @Test
+    func shortQueriesMatchWholeTagsAndLongerQueriesMatchPartsOfTags() throws {
+        let context = makeTestContext()
+        _ = try makeRecipe(
+            context: context,
+            name: "Soup",
+            ingredients: ["豆腐"],
+            categories: [try Category.create(context: context, value: "朝食")]
+        )
+        _ = try makeRecipe(
+            context: context,
+            name: "Stew",
+            ingredients: ["豆腐干絲"],
+            categories: [try Category.create(context: context, value: "朝食用メニュー")]
+        )
+
+        func matches(_ text: String) throws -> [String] {
+            try RecipeOperations.search(context: context, text: text).map(\.name)
+        }
+
+        #expect(try matches("豆腐") == ["Soup"])
+        #expect(try matches("朝食") == ["Soup"])
+        #expect(try matches("豆腐干") == ["Stew"])
+        #expect(try matches("朝食用") == ["Stew"])
+        #expect(try matches("oup") == ["Soup"])
+    }
 }
 
 private extension RecipeBrowseCriteriaTests {

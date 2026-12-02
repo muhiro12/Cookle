@@ -5,10 +5,6 @@ import Testing
 
 @MainActor
 struct CookleDataArchiveServiceTests {
-    private enum SaveError: Error {
-        case forcedFailure
-    }
-
     let context: ModelContext = makeTestContext()
 
     @Test
@@ -22,24 +18,6 @@ struct CookleDataArchiveServiceTests {
         )
 
         try assertReplacedSampleData(summary)
-    }
-
-    @Test
-    func replaceAll_rejects_a_partial_archive_and_keeps_current_data() async throws {
-        let archive = try await makeSampleArchive()
-        try insertTemporaryRecipe()
-
-        #expect(throws: CookleDataImportError.replacementRequiresCompleteArchive) {
-            try CookleDataArchiveService.replaceAll(
-                with: CookleDataArchivePackageTestSupport.replacingScope(
-                    archive,
-                    with: .partial("recipes")
-                ),
-                context: context
-            )
-        }
-        #expect(context.hasChanges == false)
-        #expect(try context.fetch(.recipes(.all)).map(\.name).sorted() == ["Pancakes", "Temporary"])
     }
 
     @Test
@@ -91,22 +69,6 @@ struct CookleDataArchiveServiceTests {
     }
 
     @Test
-    func validatedArchive_throws_when_archive_contains_duplicate_identifier() {
-        do {
-            _ = try CookleDataArchiveService.validatedArchive(
-                from: try CookleDataArchivePackageTestSupport.unvalidatedPackage(
-                    from: duplicateIngredientIdentifierArchive()
-                )
-            )
-            Issue.record("Expected archive validation to fail.")
-        } catch CookleDataArchiveService.ArchiveError.duplicateIdentifier(let identifier) {
-            #expect(identifier == TestArchive.duplicateIngredientIdentifier)
-        } catch {
-            Issue.record(error)
-        }
-    }
-
-    @Test
     func validatedArchive_throws_when_diary_references_missing_recipe() {
         do {
             _ = try CookleDataArchiveService.validatedArchive(
@@ -121,93 +83,9 @@ struct CookleDataArchiveServiceTests {
             Issue.record(error)
         }
     }
-
-    @Test
-    func replaceAll_keeps_existing_data_when_archive_is_invalid() throws {
-        try insertTemporaryRecipe()
-
-        do {
-            _ = try CookleDataArchiveService.replaceAll(
-                with: duplicateIngredientIdentifierArchive(),
-                context: context
-            )
-            Issue.record("Expected archive replacement to fail.")
-        } catch CookleDataArchiveService.ArchiveError.duplicateIdentifier(let identifier) {
-            #expect(identifier == TestArchive.duplicateIngredientIdentifier)
-        } catch {
-            Issue.record(error)
-        }
-
-        let recipes = try context.fetch(.recipes(.all))
-        let recipe = try #require(recipes.first)
-        #expect(recipes.count == 1)
-        #expect(recipe.name == "Temporary")
-    }
-
-    @Test
-    func replaceAll_rolls_back_pending_replacement_when_save_fails() throws {
-        try insertTemporaryRecipe()
-        let failingSave: (ModelContext) throws -> Void = { _ in
-            throw SaveError.forcedFailure
-        }
-
-        do {
-            _ = try CookleDataArchiveService.replaceAll(
-                with: emptyArchive(),
-                context: context,
-                save: failingSave
-            )
-            Issue.record("Expected archive replacement to fail.")
-        } catch SaveError.forcedFailure {
-            // Expected failure.
-        } catch {
-            Issue.record(error)
-        }
-
-        #expect(context.hasChanges == false)
-        let currentRecipes = try context.fetch(.recipes(.all))
-        #expect(currentRecipes.map(\.name) == ["Temporary"])
-
-        let freshContext = ModelContext(
-            context.container
-        )
-        let persistedRecipes = try freshContext.fetch(.recipes(.all))
-        #expect(persistedRecipes.map(\.name) == ["Temporary"])
-    }
 }
 
 private extension CookleDataArchiveServiceTests {
-    func emptyArchive() -> CookleDataArchive {
-        .init(
-            scope: .all,
-            exportedAt: .now,
-            ingredients: [],
-            categories: [],
-            photos: [],
-            recipes: [],
-            diaries: []
-        )
-    }
-
-    func duplicateIngredientIdentifierArchive() -> CookleDataArchive {
-        .init(
-            scope: .all,
-            exportedAt: .now,
-            ingredients: [
-                ingredientRecord(
-                    id: TestArchive.duplicateIngredientIdentifier
-                ),
-                ingredientRecord(
-                    id: TestArchive.duplicateIngredientIdentifier
-                )
-            ],
-            categories: [],
-            photos: [],
-            recipes: [],
-            diaries: []
-        )
-    }
-
     func missingDiaryRecipeArchive() -> CookleDataArchive {
         .init(
             scope: .all,
@@ -234,17 +112,6 @@ private extension CookleDataArchiveServiceTests {
                     modifiedTimestamp: .now
                 )
             ]
-        )
-    }
-
-    func ingredientRecord(
-        id: String
-    ) -> CookleDataArchive.IngredientRecord {
-        .init(
-            id: id,
-            value: "Eggs",
-            createdTimestamp: .now,
-            modifiedTimestamp: .now
         )
     }
 

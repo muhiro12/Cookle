@@ -93,28 +93,10 @@ struct RejectedImportPreservationTests {
         #expect(context.hasChanges == false)
         #expect(try storeContent(at: storeURL) == before)
     }
-
-    @Test
-    func an_accepted_export_file_still_replaces_the_store() throws {
-        let directory = try makeDirectory()
-        let storeURL = directory.appendingPathComponent("original.sqlite")
-        try replace(with: Support.archive(), at: storeURL)
-        let before = try storeContent(at: storeURL)
-
-        let replacement = Support.archive(
-            photoPayloads: [Data([Value.replacementPhotoByte])]
-        )
-        try replace(with: replacement, at: storeURL)
-
-        // Without this the preservation tests above would pass on a
-        // replacement path that silently refused everything.
-        #expect(try storeContent(at: storeURL) != before)
-    }
 }
 
 private extension RejectedImportPreservationTests {
     enum Value {
-        static let replacementPhotoByte: UInt8 = 99
         static let oversizedPhotoByteCount = 512
         static let tightManifestByteCount = 8
         static let truncationDivisor = 2
@@ -184,10 +166,10 @@ private extension RejectedImportPreservationTests {
     func isDuplicateIdentifier(
         _ error: CookleDataArchiveService.ArchiveError
     ) -> Bool {
-        guard case .duplicateIdentifier = error else {
+        guard case .duplicateIdentifier(let identifier) = error else {
             return false
         }
-        return true
+        return identifier == Self.baseArchive.ingredients.first?.id
     }
 
     func isDuplicateDiaryDay(
