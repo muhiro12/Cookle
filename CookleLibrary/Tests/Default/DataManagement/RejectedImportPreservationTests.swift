@@ -325,16 +325,6 @@ private extension RejectedImportPreservationTests {
         try persistentTestDirectory(fileManager: .default)
     }
 
-    func makeContext(at url: URL) throws -> ModelContext {
-        let container = try ModelContainerFactory.makeModelContainer(
-            url: url,
-            cloudKitDatabase: .none
-        )
-        let context = ModelContext(container)
-        context.autosaveEnabled = false
-        return context
-    }
-
     func replace(with archive: CookleDataArchive, at url: URL) throws {
         let context = try makeContext(at: url)
         _ = try DataMaintenanceOperations.replaceAllData(with: archive, context: context)

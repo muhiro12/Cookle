@@ -180,14 +180,14 @@ struct RecipeBrowseCriteriaTests {
         _ = try makeRecipe(
             context: context,
             name: "Soup",
-            ingredients: ["豆腐"],
-            categories: [try Category.create(context: context, value: "朝食")]
+            categories: [try Category.create(context: context, value: "朝食")],
+            ingredients: ["豆腐"]
         )
         _ = try makeRecipe(
             context: context,
             name: "Stew",
-            ingredients: ["豆腐干絲"],
-            categories: [try Category.create(context: context, value: "朝食用メニュー")]
+            categories: [try Category.create(context: context, value: "朝食用メニュー")],
+            ingredients: ["豆腐干絲"]
         )
 
         func matches(_ text: String) throws -> [String] {

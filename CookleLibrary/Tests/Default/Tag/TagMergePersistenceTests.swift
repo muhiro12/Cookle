@@ -242,21 +242,6 @@ private extension TagMergePersistenceTests {
         try other.save()
     }
 
-    func withDiskStore(_ body: (URL) throws -> Void) throws {
-        let directory = try persistentTestDirectory(fileManager: .default)
-        try body(directory.appendingPathComponent("store.sqlite"))
-    }
-
-    func makeContext(at url: URL) throws -> ModelContext {
-        let container = try ModelContainerFactory.makeModelContainer(
-            url: url,
-            cloudKitDatabase: .none
-        )
-        let context = ModelContext(container)
-        context.autosaveEnabled = false
-        return context
-    }
-
     func makeIngredient(context: ModelContext, value: String) -> Ingredient {
         Ingredient.restore(
             context: context,
