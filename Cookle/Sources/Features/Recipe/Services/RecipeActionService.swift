@@ -14,9 +14,7 @@ final class RecipeActionService {
     init(
         notificationService: NotificationService,
         updates: RemoteUpdateOperations,
-        recordRecentRecipe: @escaping @MainActor (Recipe) -> Void = { _ in
-            // no-op
-        },
+        recordRecentRecipe: @escaping @MainActor (Recipe) -> Void,
         reviewFlow: MHReviewFlow,
         saveLogger: MHLogger
     ) {
@@ -113,66 +111,6 @@ final class RecipeActionService {
     }
 
     @discardableResult
-    func replaceGeneratedPhoto(
-        context: ModelContext,
-        recipe: Recipe,
-        data: Data
-    ) async throws -> MutationOutcome<Recipe> {
-        let compressedData = try await CooklePhotoImageCompressor.compressedData(
-            from: data
-        )
-        let updatedDraft = recipeDraft(
-            for: recipe,
-            photos: [
-                .init(
-                    data: compressedData,
-                    source: .imagePlayground
-                )
-            ]
-        )
-
-        return try await update(
-            context: context,
-            recipe: recipe,
-            draft: updatedDraft,
-            requestReview: false
-        )
-    }
-
-    @discardableResult
-    func appendPhoto(
-        context: ModelContext,
-        recipe: Recipe,
-        data: Data,
-        source: PhotoSource
-    ) async throws -> MutationOutcome<Recipe> {
-        let compressedData = try await CooklePhotoImageCompressor.compressedData(
-            from: data
-        )
-        let updatedDraft = recipeDraft(
-            for: recipe,
-            photos: recipe.orderedPhotos.map { photo in
-                .init(
-                    data: photo.data,
-                    source: photo.source
-                )
-            } + [
-                .init(
-                    data: compressedData,
-                    source: source
-                )
-            ]
-        )
-
-        return try await update(
-            context: context,
-            recipe: recipe,
-            draft: updatedDraft,
-            requestReview: false
-        )
-    }
-
-    @discardableResult
     func recordOpenedRecipe(
         _ recipe: Recipe
     ) async throws -> MutationOutcome<Void> {
@@ -190,30 +128,6 @@ final class RecipeActionService {
 }
 
 private extension RecipeActionService {
-    func recipeDraft(
-        for recipe: Recipe,
-        photos: [PhotoData]
-    ) -> RecipeFormDraft {
-        .init(
-            name: recipe.name,
-            photos: photos,
-            servingSize: recipe.servingSize,
-            cookingTime: recipe.cookingTime,
-            ingredients: (recipe.ingredientObjects ?? []).sorted().compactMap { object in
-                guard let ingredient = object.ingredient else {
-                    return nil
-                }
-                return .init(
-                    ingredient: ingredient.value,
-                    amount: object.amount
-                )
-            },
-            steps: recipe.steps,
-            categories: (recipe.categories ?? []).map(\.value),
-            note: recipe.note
-        )
-    }
-
     func run<Value>(
         name: String,
         context: ModelContext?,

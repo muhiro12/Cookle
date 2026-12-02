@@ -40,13 +40,6 @@ final class CookleTipController {
         isConfigured = true
     }
 
-    func donateDidOpenDiaryForm() {
-        guard Self.usesLiveDatastore else {
-            return
-        }
-        CookleTipEvents.didOpenDiaryForm.sendDonation()
-    }
-
     func donateDidOpenSubscription() {
         guard Self.usesLiveDatastore else {
             return
