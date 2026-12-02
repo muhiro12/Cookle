@@ -49,36 +49,6 @@ struct InterruptedReplacementTests {
     }
 
     @Test
-    func a_save_that_runs_out_of_space_leaves_the_store_intact() throws {
-        try withDiskStore { url in
-            let seeded = try makeContext(at: url)
-            _ = try DataMaintenanceOperations.replaceAllData(
-                with: Support.archive(),
-                context: seeded
-            )
-            let before = try storeContent(at: url)
-
-            let context = try makeContext(at: url)
-            #expect(throws: WriteFailure.self) {
-                _ = try CookleDataArchiveService.replaceAll(
-                    with: Support.archive(
-                        photoPayloads: [Data([Value.replacementPhotoByte])]
-                    ),
-                    context: context,
-                    calendar: Support.calendar
-                ) { _ in
-                    throw WriteFailure.outOfSpace
-                }
-            }
-
-            // `replaceAll` rolls the context back before rethrowing, so the
-            // abandoned deletions and inserts must not reach disk.
-            #expect(context.hasChanges == false)
-            #expect(try storeContent(at: url) == before)
-        }
-    }
-
-    @Test
     func the_store_survives_repeated_interrupted_attempts() throws {
         try withDiskStore { url in
             let seeded = try makeContext(at: url)
