@@ -1,4 +1,4 @@
-"""Synthetic research matching tests; these fixtures are not product QA."""
+"""Exercise the research recorder with synthetic native results."""
 from pathlib import Path
 import copy
 import importlib.util
@@ -7,6 +7,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 HELPER = Path(__file__).resolve().parents[1] / 'lib/schema_research.py'
 MODULE_SPEC = importlib.util.spec_from_file_location('schema_research', HELPER)
@@ -14,7 +15,7 @@ research = importlib.util.module_from_spec(MODULE_SPEC)
 MODULE_SPEC.loader.exec_module(research)
 
 
-class ResearchMatchingTests(unittest.TestCase):
+class ResearchRecordingTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.repo = Path(self.temporary.name).resolve()
@@ -27,14 +28,13 @@ class ResearchMatchingTests(unittest.TestCase):
                       'CookleSchemaResearchTests/FutureSchemaResearchTests/observe_future_data_loss()':
                       'Passing observes future-only data loss; it does not prove safety.'}
         spec = {'scheme': 'CookleLibrary', 'target': 'CookleSchemaResearchTests', 'test_plan': 'CookleSchemaResearch',
-                'cases': self.cases,
+                'cases': self.cases, 'normal_test_plan': 'CookleLibrary', 'normal_target': 'CookleLibraryTests',
                 'normal_plan_path': 'CookleLibrary/Tests/CookleLibrary.xctestplan',
                 'plan_path': 'CookleLibrary/Tests/CookleSchemaResearch.xctestplan',
                 'inputs': ['CookleLibrary/Sources/Persistence/', self.source_path,
-                           'ci_scripts/push_verification.json']}
-        self.contract = {'checks': {'tests': {'test_plan': 'CookleLibrary', 'targets': ['CookleLibraryTests']}},
-                         'schema_research': spec}
-        self.write('ci_scripts/push_verification.json', json.dumps(self.contract))
+                           'ci_scripts/schema_research.json']}
+        self.spec = spec
+        self.write('ci_scripts/schema_research.json', json.dumps(spec))
         self.write(self.source_path, '// Synthetic source; not an executed Swift test.\n')
         self.write('CookleLibrary/Sources/Persistence/Model.swift', '// Synthetic stored contract.\n')
         self.write('README.md', 'Synthetic fixture.\n')
@@ -45,9 +45,8 @@ class ResearchMatchingTests(unittest.TestCase):
             self.write(path, json.dumps(plan))
         self.commit('Synthetic initial scope')
         self.head = self.git('rev-parse', 'HEAD')
-        self.store = self.repo / '.git/push-verification'
-        self.directory = self.store / 'research'
-        self.directory.mkdir(parents=True)
+        self.capture = self.repo / 'capture'
+        self.capture.mkdir()
         source = {'head': self.head, 'tree': self.git('rev-parse', 'HEAD^{tree}'), 'clean': True}
         self.environment = {'xcodebuild': 'Synthetic Xcode', 'swift': 'Synthetic Swift'}
         self.url = 'test://synthetic/' + next(iter(self.cases))
@@ -57,7 +56,7 @@ class ResearchMatchingTests(unittest.TestCase):
                             'stable_clean_snapshot': True}, 'environment': self.environment,
                           'verification': {'ran': True, 'exit_code': 0, 'status': 'passed',
                             'argv': ['xcrun', 'xcodebuild', '-scheme', 'CookleLibrary', '-testPlan',
-                                     'CookleSchemaResearch', 'test']},
+                                     'CookleSchemaResearch', '-resultBundlePath', 'research.xcresult', 'test']},
                           'diagnostics': {'complete_captured_output': True, 'error_count': 0, 'errors': [],
                                           'warning_count': 1, 'warnings': [warning]},
                           'evidence_errors': [], 'tests': {'executed': 2},
@@ -79,10 +78,6 @@ class ResearchMatchingTests(unittest.TestCase):
                         'source_sha256': research.digest((self.repo / self.source_path).read_bytes()),
                         'reason': 'Synthetic demonstration of explicit research review, not QA warning suppression.',
                         'progress_span': {'start_line': 1, 'pass_line': 3}}]}
-        self.normal = {'environment': self.environment, 'native': {'tests': copy.deepcopy(self.summary)},
-                       'native_tree': {'testNodes': [{'nodeType': 'Test Case',
-                           'nodeIdentifier': 'ReleasedSchemaTests/keep_released_data()', 'result': 'Passed'}]}}
-        self.save()
 
     def tearDown(self):
         self.temporary.cleanup()
@@ -100,84 +95,55 @@ class ResearchMatchingTests(unittest.TestCase):
         self.git('add', '.')
         self.git('commit', '-qm', message)
 
-    def save(self):
-        exports = {'execution.json': self.execution, 'native-build.json': self.build,
-                   'native-tests.json': self.summary, 'native-test-tree.json': self.tree,
-                   'diagnostic-review.json': self.review}
-        (self.directory / 'output.log').write_text(self.raw)
-        for name, value in exports.items():
-            (self.directory / name).write_text(json.dumps(value))
-        self.observed = {'schema_version': 1, 'producer': 'cookle-schema-research', 'status': 'observed',
-                         'safety_proof': False, 'source_head': self.head,
-                         'inputs_sha256': research.input_digest(self.repo, self.head, self.contract['schema_research']),
-                         'environment': self.environment, 'sdk_build': 'Synthetic SDK',
-                         'runtime': [list(row) for row in research.runtime_identity(self.summary)],
-                         'assertion_meaning': self.cases, 'diagnostics': self.execution['diagnostics'],
-                         'artifacts': [{'path': name, 'sha256': research.digest((self.directory / name).read_bytes())}
-                                       for name in [*exports, 'output.log']]}
-        self.save_observed()
+    def record(self, directory='observation'):
+        (self.capture / 'result.json').write_text(json.dumps(self.execution))
+        (self.capture / 'output.log').write_text(self.raw)
+        review = self.repo / 'review.json'
+        review.write_text(json.dumps(self.review))
+        native_results = {('build-results',): self.build, ('test-results', 'summary'): self.summary,
+                          ('test-results', 'tests'): self.tree}
+        check_output = subprocess.check_output
 
-    def save_observed(self):
-        (self.directory / 'result.json').write_text(json.dumps(self.observed))
+        def fixture_command(argv, **kwargs):
+            if argv[:3] == ['xcrun', 'xcresulttool', 'get']:
+                return json.dumps(native_results[tuple(argv[3:argv.index('--path')])]).encode()
+            if argv[:2] == ['xcrun', 'xcodebuild']:
+                return self.environment['xcodebuild']
+            if argv[:2] == ['xcrun', '--sdk']:
+                return 'Synthetic SDK'
+            return check_output(argv, **kwargs)
 
-    def check(self, head=None, sdk='Synthetic SDK'):
-        return research.check_observation(self.repo, head or self.head, self.store,
-                                          'research/result.json', self.normal, sdk)
+        with patch.object(subprocess, 'check_output', side_effect=fixture_command):
+            return research.record(self.repo, self.capture, review, self.repo / directory)
 
-    def test_matching_observation_retains_warning_and_meaning(self):
-        result = self.check()
-        self.assertEqual(result['warnings'], 1)
-        self.assertFalse(result['safety_proof'])
-        self.assertEqual(self.execution['diagnostics']['warning_count'], 1)
-
-    def test_no_observation_and_empty_update(self):
-        self.assertEqual(research.match(self.repo, 'fixture://private', ''), [])
-        destination = self.store / 'destinations' / research.digest(b'fixture://private')
-        destination.mkdir(parents=True)
-        (destination / 'receipt.json').write_text('{}')
-        with self.assertRaisesRegex(research.Incomplete, 'no matching observation'):
-            research.match(self.repo, 'fixture://private', f'{self.head} {self.head} refs/heads/main {self.head}\n')
-
-    def test_storage_and_fixture_changes_require_new_research(self):
-        for path in ('CookleLibrary/Sources/Persistence/Model.swift', self.source_path,
-                     'CookleLibrary/Sources/Persistence/model ü.swift'):
-            with self.subTest(path=path):
-                self.write(path, '// Changed synthetic persistence input.\n')
-                self.commit('Change research input')
-                with self.assertRaisesRegex(research.Incomplete, 'inputs changed'):
-                    self.check(self.git('rev-parse', 'HEAD'))
-                self.git('reset', '--hard', self.head)
-
-    def test_unrelated_app_and_prose_changes_reuse_observation(self):
-        self.write('README.md', 'Changed prose.\n')
-        self.write('Cookle/UI/View.swift', '// Synthetic view-only change.\n')
-        self.commit('Unrelated app and prose')
-        result = self.check(self.git('rev-parse', 'HEAD'))
+    def test_record_preserves_diagnostics_and_assertion_meaning(self):
+        self.record()
+        result = json.loads((self.repo / 'observation/result.json').read_text())
+        self.assertEqual(result['status'], 'observed')
+        self.assertIs(result['safety_proof'], False)
+        self.assertEqual(result['assertion_meaning'], self.cases)
+        self.assertEqual(result['diagnostics'], self.execution['diagnostics'])
         self.assertEqual(result['source_head'], self.head)
-        self.assertNotEqual(result['target_head'], self.head)
+        self.assertEqual((self.repo / 'observation/output.log').read_text(), self.raw)
 
-    def test_sdk_xcode_swift_and_runtime_changes_require_research(self):
-        with self.assertRaisesRegex(research.Incomplete, 'SDK changed'):
-            self.check(sdk='Changed SDK')
-        for key in ('xcodebuild', 'swift'):
-            with self.subTest(key=key):
-                original = self.normal['environment']
-                self.normal['environment'] = {**original, key: 'Changed toolchain'}
-                with self.assertRaisesRegex(research.Incomplete, 'SDK changed'):
-                    self.check()
-                self.normal['environment'] = original
-        self.normal['native']['tests']['devicesAndConfigurations'][0]['device']['osBuildNumber'] = 'Changed Runtime'
-        with self.assertRaisesRegex(research.Incomplete, 'runtime changed'):
-            self.check()
+    def test_earlier_captures_use_their_committed_settings(self):
+        path = self.repo / 'ci_scripts/schema_research.json'
+        path.unlink()
+        spec = dict(self.spec)
+        normal = {'test_plan': spec.pop('normal_test_plan'), 'targets': [spec.pop('normal_target')]}
+        self.write('ci_scripts/push_verification.json', json.dumps({'checks': {'tests': normal},
+                                                                    'schema_research': spec}))
+        self.commit('Use historical research settings')
+        self.assertEqual(research.research_spec_at(self.repo, self.git('rev-parse', 'HEAD')), self.spec)
 
     def test_plan_cannot_exclude_extra_tests_or_overlap(self):
-        path = self.contract['schema_research']['normal_plan_path']
+        path = self.spec['normal_plan_path']
         plan = json.loads((self.repo / path).read_text())
         plan['testTargets'][0]['skippedTests'] = ['ReleasedSchemaTests']
         self.write(path, json.dumps(plan))
         self.commit('Invalid additional exclusion')
         with self.assertRaisesRegex(research.Incomplete, 'omit, overlap'):
-            self.check(self.git('rev-parse', 'HEAD'))
+            research.validate_partition(self.repo, self.git('rev-parse', 'HEAD'), self.spec)
 
     def test_missing_or_changed_assertion_cannot_pass(self):
         for change in ('missing', 'failed', 'skipped', 'subset'):
@@ -191,11 +157,9 @@ class ResearchMatchingTests(unittest.TestCase):
                     self.summary['skippedTests'] = 1
                 else:
                     self.execution['verification']['argv'].append('-only-testing:CookleLibraryTests')
-                self.save()
                 with self.assertRaises(research.Incomplete):
-                    self.check()
+                    self.record(change)
                 self.tree, self.summary, self.execution = original
-                self.save()
 
     def test_missing_diagnostic_review_and_wrong_source_reject(self):
         for change in ('missing', 'wrong_source', 'wrong_line', 'missing_context'):
@@ -209,37 +173,14 @@ class ResearchMatchingTests(unittest.TestCase):
                     self.review['diagnostics'][0]['line'] = 1
                 else:
                     self.review['diagnostics'][0]['progress_span'] = {}
-                self.save()
                 with self.assertRaises(research.Incomplete):
-                    self.check()
+                    self.record(change)
                 self.review = original
-                self.save()
 
-    def test_raw_mutation_and_warning_zero_relabel_reject(self):
-        (self.directory / 'output.log').write_text('Hidden warning.\n')
-        with self.assertRaisesRegex(research.Incomplete, 'artifacts changed'):
-            self.check()
-        self.save()
-        self.observed['diagnostics'] = {**self.observed['diagnostics'], 'warning_count': 0, 'warnings': []}
-        self.save_observed()
-        with self.assertRaisesRegex(research.Incomplete, 'counts or assertion meaning'):
-            self.check()
-
-    def test_research_in_normal_scope_rejects(self):
-        self.normal['native_tree'] = self.tree
-        with self.assertRaisesRegex(research.Incomplete, 'included in normal QA'):
-            self.check()
-
-    def test_warning_cannot_be_claimed_as_safety_or_qa(self):
-        for key, value in (('safety_proof', True), ('status', 'passed'), ('producer', 'ci-verify-xcode-result-review')):
-            with self.subTest(key=key):
-                original = self.observed[key]
-                self.observed[key] = value
-                self.save_observed()
-                with self.assertRaisesRegex(research.Incomplete, 'separate research observation'):
-                    self.check()
-                self.observed[key] = original
-                self.save_observed()
+    def test_modified_capture_is_rejected(self):
+        self.raw = 'Changed output'
+        with self.assertRaisesRegex(research.Incomplete, 'raw output changed'):
+            self.record()
 
 
 if __name__ == '__main__':

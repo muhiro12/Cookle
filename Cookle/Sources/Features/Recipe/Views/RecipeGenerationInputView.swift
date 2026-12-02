@@ -4,6 +4,7 @@ import SwiftUI
 @available(iOS 26.0, *)
 struct RecipeGenerationInputView: View {
     let style: RecipeGenerationInputStyle
+    @Binding var method: RecipeProcessingMethod
     @Binding var text: String
     let isLoading: Bool
     let requestsFocus: Bool
@@ -72,7 +73,7 @@ private extension RecipeGenerationInputView {
                 """
                 AI-generated drafts may contain errors or omissions. Before cooking, review the \
                 ingredients, quantities, steps, heating, and storage instructions. Generation may \
-                fail even when PCC is shown as available.
+                fail even when the model is available.
                 """
             )
             .font(.callout)
@@ -93,7 +94,9 @@ private extension RecipeGenerationInputView {
     }
 
     var processingControls: some View {
-        RecipeGenerationControlsView(
+        RecipeProcessingMethodView(
+            method: $method,
+            source: .generation,
             isLoading: isLoading
         )
     }

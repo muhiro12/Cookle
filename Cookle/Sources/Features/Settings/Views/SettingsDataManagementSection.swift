@@ -6,14 +6,12 @@ struct SettingsDataManagementSection: View {
     let modelContainer: ModelContainer
     let settingsActionService: SettingsActionService
     let isICloudEnabled: Bool
-    @State private var exportRequestID: UUID?
+    @State private var requestedFormat: CookleDataArchiveDocument.Format?
 
     var body: some View {
         Section {
-            Button("Export Data", systemImage: "tray.and.arrow.up") {
-                exportRequestID = UUID()
-            }
-            .disabled(isManageActionUnavailable)
+            exportMenu
+                .disabled(isManageActionUnavailable)
             Button("Import Data", systemImage: "tray.and.arrow.down") {
                 model.isDataImporterPresented = true
             }
@@ -32,48 +30,77 @@ struct SettingsDataManagementSection: View {
         } header: {
             Text("Manage")
         } footer: {
-            if isICloudEnabled {
+            VStack(alignment: .leading) {
                 Text(
                     """
-                    Export your data to keep a copy you can import on any device. Export before \
-                    importing or deleting, because neither can be undone. Imports and Delete All sync \
-                    to other devices using the same iCloud account.
+                    Export your records for use in other apps. \
+                    Even without photos, the file includes the text of your recipes and diary entries.
                     """
                 )
-            } else {
                 Text(
                     """
-                    Export your data to keep a copy you can import on any device. Export before \
-                    importing or deleting, because neither can be undone. Delete All permanently \
-                    removes recipes, diaries, tags, and photos from this device.
+                    When moving to another device, import the file soon after export. \
+                    Future versions of Cookle may not support older file formats.
                     """
                 )
+                if isICloudEnabled {
+                    Text(
+                        """
+                        Export with photos before importing or deleting, because neither can be undone. \
+                        Imports and Delete All sync to other devices using the same iCloud account.
+                        """
+                    )
+                } else {
+                    Text(
+                        """
+                        Export with photos before importing or deleting, because neither can be undone. \
+                        Delete All permanently removes recipes, diaries, tags, and photos from this device.
+                        """
+                    )
+                }
             }
         }
-        .task(id: exportRequestID) {
+        .task(id: requestedFormat) {
             await prepareRequestedExport()
         }
         .onDisappear {
-            exportRequestID = nil
+            requestedFormat = nil
         }
     }
 }
 
 private extension SettingsDataManagementSection {
+    var exportMenu: some View {
+        Menu {
+            Button("Cookle File with Photos") {
+                requestedFormat = .package
+            }
+            Button("Cookle File without Photos") {
+                requestedFormat = .packageWithoutPhotos
+            }
+            Button("JSON without Photos") {
+                requestedFormat = .recordsJSON
+            }
+        } label: {
+            Label("Export Data", systemImage: "tray.and.arrow.up")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
+        }
+    }
+
     var isManageActionUnavailable: Bool {
-        model.isManageActionInProgress || exportRequestID != nil
+        model.isManageActionInProgress || requestedFormat != nil
     }
 
     func prepareRequestedExport() async {
-        guard let requestID = exportRequestID else {
+        guard let requestedFormat else {
             return
         }
         await model.prepareDataExport(
             modelContainer: modelContainer,
-            settingsActionService: settingsActionService
+            settingsActionService: settingsActionService,
+            format: requestedFormat
         )
-        if exportRequestID == requestID {
-            exportRequestID = nil
-        }
+        self.requestedFormat = nil
     }
 }

@@ -21,9 +21,9 @@ struct DataFileTransferModifier: ViewModifier {
                 isPresented: $model.isDataExporterPresented,
                 document: model.exportDocument,
                 contentTypes: [
-                    .cookleData
+                    model.exportDocument?.format.contentType ?? .cookleData
                 ],
-                defaultFilename: model.exportFilename
+                defaultFilename: model.exportDocument?.suggestedFilename
             ) { result in
                 model.exportDocument = nil
                 if case .failure(let error) = result {

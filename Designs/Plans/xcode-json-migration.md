@@ -53,7 +53,7 @@ JSON product's Frameworks membership requires the target's actual Frameworks
 phase. Cookle retains its own package-adoption rules, including direct
 framework references.
 
-Shared `.xcscheme` files, `ci_scripts/push_verification.json`, SwiftLint package
+Shared `.xcscheme` files, SwiftLint package
 resolution, and Xcode Cloud's `ci_post_clone.sh` use the project bundle or
 native Xcode tools; their entry points do not change. Git ignore rules retain
 configuration files inside `.xcodeproj` bundles.

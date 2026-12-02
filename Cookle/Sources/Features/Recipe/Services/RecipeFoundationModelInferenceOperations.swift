@@ -26,34 +26,30 @@ enum RecipeFoundationModelInferenceOperations {
     /// Infers a recipe structure from free-form text using an LLM and a conservative fallback.
     /// - Parameter text: Free-form user text describing a recipe.
     /// - Returns: A `RecipeInferenceResult` with best-effort fields filled.
-    static func infer(text: String) async throws -> RecipeInferenceResult {
+    static func infer(text: String, method: RecipeProcessingMethod = .onDevice) async throws -> RecipeInferenceResult {
         try Task.checkCancellation()
         let normalizedText = RecipeInferenceOperations.normalizedInput(text)
         guard !normalizedText.isEmpty else {
             throw RecipeInferenceError.emptyInput
         }
 
-        let model = SystemLanguageModel.default
-        switch model.availability {
-        case .available:
-            break
-        case .unavailable:
+        if let reason = method.unavailableReason {
+            guard method == .onDevice else {
+                throw reason
+            }
             let fallback = RecipeInferenceOperations.groundedInference(
                 RecipeInferenceOperations.fallbackInference(from: normalizedText),
                 sourceText: normalizedText
             )
+            try Task.checkCancellation()
             guard RecipeInferenceOperations.isMeaningfulInference(fallback) else {
                 throw RecipeInferenceError.modelUnavailable
             }
             return fallback
         }
 
-        let session = LanguageModelSession(
-            model: model,
-            instructions: inferenceInstructions
-        )
-
         do {
+            let session = try method.session(instructions: inferenceInstructions)
             let inferred = try await session.respond(
                 to: inferencePrompt(
                     text: normalizedText
@@ -66,6 +62,7 @@ enum RecipeFoundationModelInferenceOperations {
                 inferred.recipeInferenceResult,
                 sourceText: normalizedText
             )
+            try Task.checkCancellation()
             if RecipeInferenceOperations.isMeaningfulInference(grounded) {
                 return grounded
             }
@@ -74,7 +71,7 @@ enum RecipeFoundationModelInferenceOperations {
         } catch {
             try Task.checkCancellation()
             // A failed generation must not masquerade as a successfully extracted recipe.
-            throw RecipeModelInferenceError(error: error)
+            throw method.inferenceError(error)
         }
 
         throw RecipeInferenceError.insufficientContent

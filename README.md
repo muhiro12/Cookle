@@ -49,21 +49,17 @@ starts from the previous released candidate.
   the last or a random recipe, and creating diary entries.
 - Image Playground integration (iOS 18.1+) to generate dish photos from recipe
   content.
-- Editable AI recipe drafts use Apple's Private Cloud
-  Compute (iOS 27+ on supported devices). Describe ingredients, a dish, or
-  preferences, then edit the generated recipe in the ordinary form and improve
-  it after cooking.
-  Generation requires internet and available PCC quota. Network, quota, and
-  service errors keep the request for an explicit retry; there is no on-device
-  generation or automatic model substitution. The screen explains PCC processing,
-  and the unsaved editor identifies the method used without storing it as recipe
-  data. Drafts are saved only through the form's Create or Update action.
-  Manual entry and text/photo/website import remain available; their existing
-  on-device text extraction is unchanged.
-  Debug and Release builds use the main app's PCC entitlement. Device builds
-  require a matching PCC-authorized provisioning profile and signing identity.
-  Unsupported systems and devices hide AI creation instead of offering
-  on-device generation.
+- Recipe import and creative draft generation can run on this device (iOS 26+)
+  or through Apple's Private Cloud Compute (PCC, iOS 27+) on supported devices.
+  Import opens with this device selected. Generation opens with PCC selected
+  on iOS 27 and uses this device on iOS 26. Each form keeps the choice only
+  while open. Only submitting starts processing. PCC requires internet and
+  available quota. A failure keeps the input available for an explicit retry
+  or change of method.
+  The ordinary editor identifies the generation method until the draft is saved.
+  Create or Update saves the reviewed draft. Manual entry remains available.
+  Debug and Release builds declare the main app's PCC entitlement. Device
+  builds using PCC require matching provisioning and signing.
   AI creation is a secondary option in Add Recipe and Recipe Tools, with a
   persistent notice before generation. Requests may fail despite available
   status, and generated ingredients, amounts, steps, heating and storage
@@ -81,7 +77,7 @@ starts from the previous released candidate.
   multiline text field in a bottom safe-area bar accepts preferences directly,
   with a separate circular Add button. The input follows the software keyboard and retains
   pending text while the modal is open. Preferences can be deleted or edited
-  together; only Create with PCC runs generation and applies the draft to the
+  together. Creating a draft runs the selected model and applies the result to the
   ordinary unsaved recipe editor. Pending text must be added before creating
   a draft. Cancelling generation discards a late result; failed requests keep
   the entered preferences available in the modal for an explicit retry.
@@ -148,9 +144,9 @@ mode and time changes replace managed requests within the existing 14-day horizo
 - MHPlatform 1.x using the current consumer boundaries: the `Cookle` app target
   stays on the default `MHPlatform` umbrella, `CookleLibrary` stays on
   `MHPlatformCore`, and the repository keeps MHPlatform on the
-  `1.21.0..<2.0.0` range for consent-managed ads, native ad layouts, the
+  `1.24.0..<2.0.0` range for consent-managed ads, native ad layouts, the
   synchronous preference registry, and shared remote-update evaluation.
-- MHUI `2.4.0..<3.0.0` through the full `MHUI` product. The main app applies
+- MHUI `2.6.0..<3.0.0` through the full `MHUI` product. The main app applies
   the neutral standard root theme and its native appearance once, keeping
   Cookle's orange accent app-owned as the native control tint. Product
   collections and editors use MHUI content List/Form presentation,
@@ -275,8 +271,9 @@ Cookle exposes several intents so users can automate their workflows.
 - Settings and navigation intents open the same route-based destinations used by
   deep links and widgets.
 - On iOS 26.0 and later, recipe inference uses Foundation Models when available
-  and falls back to deterministic extraction when the model is unavailable or
-  cannot produce a meaningful result.
+  and can use deterministic extraction when the selected on-device model is
+  unavailable. The Infer Recipe shortcut processes text locally. A separate
+  Infer Recipe with Private Cloud Compute action is available on iOS 27 or later.
 
 ## Deep links
 
@@ -332,11 +329,25 @@ Universal Links require Apple App Site Association (AASA) deployment for
   confirmation dialogs.
 - Cookle reads its shared configuration from
   [MHAppConfig](https://raw.githubusercontent.com/muhiro12/MHAppConfig/main/cookle/app.json).
+  MHPlatform 1.24 requires `schemaVersion: 1` in both the envelope and
+  `features.remoteUpdate`. The policy revision changes only when the policy changes.
   The initial revision has no minimum version or scheduled requirement.
   MHPlatform owns decoding, immutable revisions, retained evidence, and
   identity-validated publication checks in the Japanese storefront. Startup and
   foreground transitions restore and refresh the same controller used by the
   app and shortcuts. The first headless mutation also restores cached evidence.
+- Cookle also reads `features.announcements` from that request on launch and
+  foreground refresh. An active notice appears above the main tabs. Tap its
+  title to read all current notices in publication order. The app selects
+  plain text for its language and filters by the installed marketing version
+  and publication dates. While the app stays open, the banner and its detail
+  list recheck visibility every minute. Schedule notices for at least a full
+  minute. A fetched feed can be displayed for up to 24 hours in the current
+  app session. An empty, removed, or invalid section clears it on refresh.
+  To publish or withdraw a notice after release, update the announcement
+  section of `cookle/app.json` in MHAppConfig. Keep the update policy revision
+  when editing only notices. See the
+  [publication format and validation steps](https://github.com/muhiro12/MHPlatform/blob/1.24.0/Designs/Architecture/announcements.md#publication-format).
 - A confirmed required update blocks user-data mutations, including imports,
   replacement, and deletion. The update notice can be dismissed to keep reading
   and exporting. Missing, expired, or unavailable evidence allows offline editing;
@@ -409,7 +420,7 @@ rediscover and restore its destination. Report any restoration failure.
   observations in `CookleSchemaResearchTests`. Run it initially and again when
   the declared schema, storage, model, dependency, or fixture inputs change, or
   when Xcode, Swift, the Simulator SDK, or the test runtime changes.
-  The input scope is recorded in `ci_scripts/push_verification.json`.
+  The input scope is recorded in `ci_scripts/schema_research.json`.
   Preserve its raw logs, diagnostic counts, native results, and assertion meaning.
   A passing observation characterizes possible data loss; it does not prove safety.
   See the [store upgrade paths](Designs/Overviews/cookle-store-upgrade-paths.md#6-synthetic-downgrade-exposes-a-data-loss-risk)
@@ -544,28 +555,7 @@ Xcode-native build and test evidence is owned by the active integration. The
 repository keeps `.build/ci/shared/DerivedData` as a compatibility DerivedData
 location.
 
-## Optional Local Push Verification
-
-`ci_scripts/push_verification.json` declares the `Cookle` build, the complete
-ordinary `CookleLibrary` plan, and retained rules. The Cookle adapter also requires
-a separate schema-research observation matching the declared inputs and native
-environment. An unrelated app-view or prose change can reuse that observation;
-a storage or environment change requires another research run.
-The optional local hook invokes
-`python3 ci_scripts/lib/agent_verification.py push <remote-name> <remote-location>`.
-It requires the installed `ci-verify-and-summarize` skill; set
-`CI_VERIFICATION_SKILL` for a non-default installation. Missing helpers or
-unsupported versions leave verification incomplete. Ordinary builds, rules,
-and Xcode Cloud do not require the skill.
-
-Set `CI_VERIFICATION_EVIDENCE=1` when capturing retained rules for a receipt.
-This binds strict SwiftLint execution to the registered project artifact, tracked
-package pin, and complete tracked Swift input list. Source searches distinguish
-no match from execution failure. The hook matches private `.git/push-verification`
-evidence without rerunning QA or scanners. Follow the skill's
-[receipt procedure](https://github.com/muhiro12/agent-skills/blob/main/ci-verify-and-summarize/references/push-verification.md)
-for complete native results, zero diagnostics, full outgoing-history scan/review,
-compatibility checks, and receipt refresh. Activation and publication are separate.
+## Recording schema research
 
 Capture the complete `CookleSchemaResearch` plan separately, without requesting
 a clean-diagnostics QA record. After reviewing every raw warning/error candidate
@@ -581,10 +571,7 @@ python3 ci_scripts/lib/schema_research.py record \
 The review binds each candidate to its raw line and hash, native test ID,
 committed test source and hash, start/pass span, and contextual reason. The
 observation retains the capture and native artifacts with `status: observed`
-and `safety_proof: false`; it cannot satisfy ordinary zero-warning QA. Add its
-store-relative `result.json` path to the private receipt under
-`schema_research[<proposed-commit>]`. Missing or stale observations stop the
-optional push hook without rerunning tests or hiding diagnostics.
+and `safety_proof: false`. Keep the observation directory private.
 
 ## Screenshots
 

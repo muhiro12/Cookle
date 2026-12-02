@@ -58,41 +58,10 @@ enum RecipeModelGenerationOperations {
     Do not suggest unsafe food handling, invent source URLs, or claim access to saved recipes.
     """
 
-    @available(iOS 27.0, *)
-    private static let cloudModel = PrivateCloudComputeLanguageModel()
-
-    static var unavailableReason: RecipeGenerationError? {
-        if #available(iOS 27.0, *) {
-            if !cloudModel.isAvailable {
-                return .unavailable
-            }
-            return cloudModel.quotaUsage.isLimitReached ? .quotaLimitReached : nil
-        }
-        return .unavailable
-    }
-
-    /// Quota exhaustion must not hide the feature or discard an entered request.
-    static var isAvailable: Bool {
-        if #available(iOS 27.0, *) {
-            return cloudModel.isAvailable
-        }
-        return false
-    }
-
-    static var isApproachingCloudLimit: Bool {
-        if #available(iOS 27.0, *), case .belowLimit(let usage) = cloudModel.quotaUsage.status {
-            return usage.isApproachingLimit
-        }
-        return false
-    }
-
-    static var canGenerate: Bool {
-        unavailableReason == nil
-    }
-
     /// Creates an unsaved recipe idea without consulting the saved recipe collection.
     static func generate(
         request: String,
+        method: RecipeProcessingMethod = .privateCloudCompute,
         locale: Locale = .current,
         onStatus: (RecipeGenerationStatus) -> Void
     ) async throws -> RecipeInferenceResult {
@@ -103,66 +72,26 @@ enum RecipeModelGenerationOperations {
         }
 
         do {
-            if #available(iOS 27.0, *) {
-                let instructions = generationInstructions(request: normalizedRequest, locale: locale)
-                return try await RecipeGenerationOperations.generate(
-                    unavailableReason: unavailableReason,
-                    generateWithCloud: {
-                        try await generateWithCloud(request: normalizedRequest, instructions: instructions)
-                    },
-                    onStatus: onStatus
-                )
-            }
-            throw RecipeGenerationError.unavailable
+            let instructions = generationInstructions(request: normalizedRequest, locale: locale)
+            return try await RecipeGenerationOperations.generate(
+                method: method,
+                unavailableReason: method.unavailableReason,
+                using: { selectedMethod in
+                    let session = try selectedMethod.session(instructions: instructions)
+                    return try await generate(request: normalizedRequest, session: session)
+                },
+                onStatus: onStatus
+            )
         } catch is CancellationError {
             throw CancellationError()
         } catch let error as RecipeModelInferenceError {
             throw error
         } catch {
             try Task.checkCancellation()
-            throw RecipeModelInferenceError(error: error)
+            throw method.inferenceError(error)
         }
     }
 
-    @available(iOS 27.0, *)
-    private static func generateWithCloud(request: String, instructions: String) async throws -> RecipeInferenceResult {
-        do {
-            return try await generate(request: request, session: .init(model: cloudModel, instructions: instructions))
-        } catch {
-            try Task.checkCancellation()
-            throw classifiedCloudError(error)
-        }
-    }
-
-    @available(iOS 27.0, *)
-    static func classifiedCloudError(_ error: any Error) -> any Error {
-        if error is CancellationError || error is RecipeGenerationError || error is RecipeModelInferenceError {
-            return error
-        }
-        if let cloudError = error as? PrivateCloudComputeLanguageModel.Error {
-            switch cloudError {
-            case .networkFailure:
-                return RecipeGenerationError.networkFailure
-            case .quotaLimitReached:
-                return RecipeGenerationError.quotaLimitReached
-            case .serviceUnavailable:
-                return RecipeGenerationError.serviceUnavailable
-            @unknown default:
-                return RecipeGenerationError.requestFailed
-            }
-        }
-        if let modelError = error as? LanguageModelError {
-            if case .rateLimited = modelError {
-                return RecipeGenerationError.rateLimited
-            }
-            return modelError
-        }
-        // Opaque framework errors can hide a rate limit, but private numeric
-        // codes are not a stable contract for classifying the cause.
-        return RecipeGenerationError.requestFailed
-    }
-
-    @available(iOS 27.0, *)
     private static func respond(
         session: LanguageModelSession,
         prompt: String,
@@ -187,7 +116,7 @@ enum RecipeModelGenerationOperations {
                 let errorType = String(reflecting: type(of: error))
                 logger.error(
                     """
-                    PCC \(stage, privacy: .public) failed: \
+                    Recipe \(stage, privacy: .public) failed: \
                     \(errorType, privacy: .public); \(chain, privacy: .public)
                     """
                 )
@@ -196,7 +125,6 @@ enum RecipeModelGenerationOperations {
         }
     }
 
-    @available(iOS 27.0, *)
     private static func generate(
         request: String,
         session: LanguageModelSession

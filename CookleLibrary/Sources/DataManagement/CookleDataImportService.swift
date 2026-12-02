@@ -15,16 +15,9 @@ enum CookleDataImportService {
         var conflicts = [CookleDataImportReview.RecipeConflict]()
     }
 
-    /// A diary meal compared by meal and normalized recipe name.
-    struct NamedMealKey: Equatable {
-        let type: DiaryObjectType
-        let recipeNameKey: String
-    }
-
     struct DiaryClassification {
         var newRecordIDs = [String]()
-        var unchangedTargets = [String: PersistentIdentifier]()
-        var conflicts = [CookleDataImportReview.DiaryConflict]()
+        var matchingDays = [CookleDataImportReview.DiaryConflict]()
     }
 
     /// Builds the merge review for a validated archive without changing the store.
@@ -57,12 +50,10 @@ enum CookleDataImportService {
             newRecipeCount: recipes.newRecordIDs.count,
             unchangedRecipeCount: recipes.unchangedTargets.count,
             newDiaryCount: diaries.newRecordIDs.count,
-            unchangedDiaryCount: diaries.unchangedTargets.count,
             recipeConflicts: recipes.conflicts,
-            diaryConflicts: diaries.conflicts,
+            matchingDays: diaries.matchingDays,
             archiveIdentity: try builder.archiveIdentity(),
-            unchangedRecipeTargets: recipes.unchangedTargets,
-            unchangedDiaryTargets: diaries.unchangedTargets
+            unchangedRecipeTargets: recipes.unchangedTargets
         )
     }
 
@@ -71,8 +62,9 @@ enum CookleDataImportService {
         _ selections: CookleDataImportSelections,
         for review: CookleDataImportReview
     ) throws {
+        let days = review.diaryConflicts(for: selections.recipeChoices)
         guard Set(selections.recipeChoices.keys) == Set(review.recipeConflicts.map(\.id)),
-              Set(selections.diaryChoices.keys) == Set(review.diaryConflicts.map(\.id)) else {
+              Set(selections.diaryChoices.keys) == Set(days.map(\.id)) else {
             throw CookleDataImportError.invalidSelections
         }
 
@@ -110,6 +102,12 @@ private extension CookleDataImportService {
             CookleDataImportSnapshotBuilder.nameKey(recipe.name)
         }
         var classification = RecipeClassification()
+        var sourceCounts = [CookleDataImportReview.RecipeSnapshot: Int]()
+        if archive.omitsPhotoData {
+            for record in archive.recipes {
+                sourceCounts[builder.snapshot(of: record).excludingPhotoData, default: .zero] += 1
+            }
+        }
         for record in archive.recipes {
             let matches = (recipesByName[CookleDataImportSnapshotBuilder.nameKey(record.name)] ?? [])
                 .sorted(by: isOrderedBefore)
@@ -125,21 +123,17 @@ private extension CookleDataImportService {
                     id: recipe.persistentModelID,
                     recipe: current,
                     diaryMealRowCount: (recipe.diaryObjects ?? []).count,
-                    isIdenticalToBackup: current == backup,
+                    isIdenticalToBackup: current.matchesImportedContent(backup),
                     diaryReview: .init(recipe: recipe)
                 )
             }
-            // Candidates are oldest first, so identical duplicates resolve to the oldest.
-            if let target = candidates.first(where: \.isIdenticalToBackup) {
+            let identical = candidates.filter(\.isIdenticalToBackup)
+            let canResolve = archive.omitsPhotoData == false
+                || (identical.count == 1 && sourceCounts[backup.excludingPhotoData] == 1)
+            if let target = identical.first, canResolve {
                 classification.unchangedTargets[record.id] = target.id
             } else {
-                classification.conflicts.append(
-                    .init(
-                        id: record.id,
-                        backup: backup,
-                        candidates: candidates
-                    )
-                )
+                classification.conflicts.append(.init(id: record.id, backup: backup, candidates: candidates))
             }
         }
         return classification
@@ -170,11 +164,7 @@ private extension CookleDataImportService {
                 continue
             }
 
-            if isIdentical(record, to: current, recipeNames: recipeNames) {
-                classification.unchangedTargets[record.id] = current.persistentModelID
-                continue
-            }
-            classification.conflicts.append(
+            classification.matchingDays.append(
                 .init(
                     id: record.id,
                     day: day,
@@ -185,50 +175,6 @@ private extension CookleDataImportService {
             )
         }
         return classification
-    }
-
-    /// An imported day equals the current one when the notes match and every
-    /// meal, in order, shows a recipe with the same name.
-    ///
-    /// Comparing names rather than resolved recipes keeps an edited recipe from
-    /// turning every day that shows it into a conflict; the recipe itself is
-    /// reviewed separately.
-    static func isIdentical(
-        _ record: CookleDataArchive.DiaryRecord,
-        to diary: Diary,
-        recipeNames: [String: String]
-    ) -> Bool {
-        guard record.note == diary.note else {
-            return false
-        }
-
-        let importedMeals = record.objects
-            .sorted { lhs, rhs in
-                (MealKey.index(of: lhs.type), lhs.order) < (MealKey.index(of: rhs.type), rhs.order)
-            }
-            .map { object in
-                NamedMealKey(
-                    type: object.type,
-                    recipeNameKey: CookleDataImportSnapshotBuilder.nameKey(
-                        recipeNames[object.recipeID] ?? ""
-                    )
-                )
-            }
-        let currentMeals = (diary.objects ?? [])
-            .sorted { lhs, rhs in
-                (MealKey.index(of: lhs.type), lhs.order) < (MealKey.index(of: rhs.type), rhs.order)
-            }
-            .compactMap { object -> NamedMealKey? in
-                guard let type = object.type,
-                      let recipe = object.recipe else {
-                    return nil
-                }
-                return .init(
-                    type: type,
-                    recipeNameKey: CookleDataImportSnapshotBuilder.nameKey(recipe.name)
-                )
-            }
-        return importedMeals == currentMeals
     }
 
     static func isEmpty(
@@ -275,7 +221,12 @@ private extension CookleDataImportService {
                     (MealKey.index(of: lhs.type), lhs.order) < (MealKey.index(of: rhs.type), rhs.order)
                 }
                 .map { object in
-                    .init(type: object.type, recipeName: recipeNames[object.recipeID] ?? "", recipeID: nil)
+                    .init(
+                        type: object.type,
+                        recipeName: recipeNames[object.recipeID] ?? "",
+                        recipeID: nil,
+                        fileRecipeID: object.recipeID
+                    )
                 },
             note: record.note
         )

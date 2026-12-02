@@ -134,14 +134,9 @@ private extension PhotoListView {
 
 #if DEBUG
 #Preview("Empty photo collection") {
-    if let container = try? ModelContainer(
-        for: Recipe.self,
-        configurations: .init(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-    ) {
-        NavigationStack {
-            PhotoListView()
-        }
-        .cooklePreviewAppAssembly(CookleAppAssemblyFactory.preview(modelContainer: container))
+    NavigationStack {
+        PhotoListView()
     }
+    .cooklePreviewAppAssembly(CookleSampleDataContext.makeSharedContext(profile: .empty))
 }
 #endif

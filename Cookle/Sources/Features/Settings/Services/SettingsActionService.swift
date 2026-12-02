@@ -23,7 +23,8 @@ final class SettingsActionService {
     }
 
     func exportDataPackage(
-        modelContainer: ModelContainer
+        modelContainer: ModelContainer,
+        includingPhotoData: Bool = true
     ) async throws -> CookleDataArchivePackage {
         do {
             let context = modelContainer.mainContext
@@ -34,7 +35,8 @@ final class SettingsActionService {
                 throw SettingsActionError.duplicateDiaryDays
             }
             return try await DataMaintenanceOperations.archivePackage(
-                from: context
+                from: context,
+                includingPhotoData: includingPhotoData
             )
         } catch is CancellationError {
             throw CancellationError()
@@ -118,11 +120,18 @@ final class SettingsActionService {
     func replacementReview(
         for archive: CookleDataArchive,
         modelContainer: ModelContainer
-    ) throws -> CookleDataReplacementReview {
-        try DataMaintenanceOperations.replacementReview(
-            for: archive,
-            context: modelContainer.mainContext
-        )
+    ) throws -> CookleDataReplacementReview? {
+        guard archive.scope == .all else {
+            return nil
+        }
+        do {
+            return try DataMaintenanceOperations.replacementReview(
+                for: archive,
+                context: modelContainer.mainContext
+            )
+        } catch CookleDataImportError.incompleteCurrentLibrary {
+            return nil
+        }
     }
 
     /// Replaces all current data with a complete-library file.

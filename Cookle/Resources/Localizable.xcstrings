@@ -1,6 +1,550 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Cookle File with Photos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookle File with Photos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo de Cookle con fotos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichier Cookle avec photos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookleファイル（写真を含む）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookle 文件（含照片）"
+          }
+        }
+      }
+    },
+    "Cookle File without Photos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookle File without Photos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo de Cookle sin fotos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichier Cookle sans photos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookleファイル（写真を除く）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookle 文件（不含照片）"
+          }
+        }
+      }
+    },
+    "JSON without Photos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON without Photos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON sin fotos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON sans photos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON（写真を除く）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON（不含照片）"
+          }
+        }
+      }
+    },
+    "Photos in Original Recipe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos in Original Recipe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos en la receta original"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos dans la recette d’origine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元のレシピの写真枚数"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原食谱中的照片数"
+          }
+        }
+      }
+    },
+    "This file omits photo data. Existing recipes keep their photos and new recipes are added without photos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file omits photo data. Existing recipes keep their photos and new recipes are added without photos."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo omite los datos de las fotos. Las recetas existentes conservan sus fotos y las nuevas se añaden sin fotos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier ne contient pas les données des photos. Les recettes existantes conservent leurs photos et les nouvelles sont ajoutées sans photos."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルには写真データが含まれていません。既存のレシピの写真はそのまま残り、新しいレシピは写真なしで追加されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件不含照片数据。现有食谱会保留原有照片，新添加的食谱不含照片。"
+          }
+        }
+      }
+    },
+    "Infer Recipe with Private Cloud Compute" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Infer Recipe with Private Cloud Compute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inferir receta con Private Cloud Compute"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déduire une recette avec Private Cloud Compute"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Computeでレシピを推定"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Private Cloud Compute 推断食谱"
+          }
+        }
+      }
+    },
+    "AI-generated drafts may contain errors or omissions. Before cooking, review the ingredients, quantities, steps, heating, and storage instructions. Generation may fail even when the model is available." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI-generated drafts may contain errors or omissions. Before cooking, review the ingredients, quantities, steps, heating, and storage instructions. Generation may fail even when the model is available."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los borradores generados por IA pueden contener errores u omisiones. Antes de cocinar, revisa los ingredientes, las cantidades, los pasos y las indicaciones de cocción y conservación. La generación puede fallar aunque el modelo esté disponible."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les brouillons générés par IA peuvent contenir des erreurs ou des omissions. Avant de cuisiner, vérifiez les ingrédients, les quantités, les étapes et les consignes de cuisson et de conservation. La génération peut échouer même si le modèle est disponible."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AIによる下書きには誤りや抜けが含まれることがあります。調理前に、材料、分量、手順、加熱・保存方法を確認してください。モデルが利用可能な場合でも生成に失敗することがあります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 生成的草稿可能包含错误或遗漏。烹饪前请核对食材、用量、步骤以及加热和储存说明。即使模型可用，生成也可能失败。"
+          }
+        }
+      }
+    },
+    "Adding a preference does not start generation." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding a preference does not start generation."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir una preferencia no inicia la generación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La génération ne démarre pas à l’ajout d’une préférence."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "希望を追加した時点では生成は始まりません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加偏好不会开始生成。"
+          }
+        }
+      }
+    },
+    "Enter ingredients or preferences below, then tap +." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter ingredients or preferences below, then tap +."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce ingredientes o preferencias abajo y toca +."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez les ingrédients ou vos préférences ci-dessous, puis touchez +."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下の欄に食材や希望を入力して、＋をタップしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在下方输入食材或偏好，然后轻点 +。"
+          }
+        }
+      }
+    },
+    "The recipe text shown here is sent to Apple’s Private Cloud Compute when you create the draft." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The recipe text shown here is sent to Apple’s Private Cloud Compute when you create the draft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al crear el borrador, el texto de la receta que se muestra aquí se envía a Private Cloud Compute de Apple."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsque vous créez le brouillon, le texte de la recette affiché ici est envoyé à Private Cloud Compute d’Apple."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下書きを作成すると、ここに表示されているレシピのテキストがAppleのPrivate Cloud Computeに送信されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建草稿时，此处显示的食谱文本将发送至 Apple 的Private Cloud Compute。"
+          }
+        }
+      }
+    },
+    "Create on This Device" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create on This Device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear en este dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer sur cet appareil"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスで作成"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此设备上创建"
+          }
+        }
+      }
+    },
+    "Process Using" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process Using"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procesar con"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traiter avec"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "処理先"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "处理方式"
+          }
+        }
+      }
+    },
+    "Private Cloud Compute is currently unavailable." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute is currently unavailable."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute no está disponible en este momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute est actuellement indisponible."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在、Private Cloud Computeは利用できません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute当前不可用。"
+          }
+        }
+      }
+    },
+    "Creating a draft sends your recipe request to Apple’s Private Cloud Compute." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating a draft sends your recipe request to Apple’s Private Cloud Compute."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al crear un borrador, tu solicitud se envía a Private Cloud Compute de Apple."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsque vous créez un brouillon, votre demande est envoyée à Private Cloud Compute d’Apple."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下書きを作成すると、入力した希望がAppleのPrivate Cloud Computeに送信されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建草稿时，您的食谱要求将发送至 Apple 的Private Cloud Compute。"
+          }
+        }
+      }
+    },
+    "This Device" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイス"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备"
+          }
+        }
+      }
+    },
+    "Created on This Device" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created on This Device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creado en este dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créé sur cet appareil"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスで作成済み"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在此设备上创建"
+          }
+        }
+      }
+    },
     "Restart Cookle to turn off iCloud sync. It remains enabled for this session until then." : {
       "localizations" : {
         "en" : {
@@ -371,6 +915,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "复制或分享食谱文字，包括备注和来源链接。不包含照片和烹饪历史。"
+          }
+        }
+      }
+    },
+    "Some current records have missing links. You can merge this file, but replacing your data is unavailable." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some current records have missing links. You can merge this file, but replacing your data is unavailable."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltan relaciones en algunos registros actuales. Puedes combinar este archivo, pero no puedes reemplazar tus datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certaines données actuelles ont des liens manquants. Vous pouvez fusionner ce fichier, mais le remplacement de vos données est indisponible."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在のデータには関連付けが欠けている項目があります。このファイルを統合できますが、全データの置き換えはできません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前部分记录缺少关联。你可以合并此文件，但无法替换现有数据。"
           }
         }
       }
@@ -965,40 +1543,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AI"
-          }
-        }
-      }
-    },
-    "AI-generated drafts may contain errors or omissions. Before cooking, review the ingredients, quantities, steps, heating, and storage instructions. Generation may fail even when PCC is shown as available." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI-generated drafts may contain errors or omissions. Before cooking, review the ingredients, quantities, steps, heating, and storage instructions. Generation may fail even when PCC is shown as available."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los borradores generados por IA pueden contener errores u omisiones. Antes de cocinar, revisa los ingredientes, las cantidades, los pasos y las instrucciones de cocción y conservación. La generación puede fallar aunque PCC aparezca como disponible."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les brouillons générés par l’IA peuvent contenir des erreurs ou des omissions. Avant de cuisiner, vérifiez les ingrédients, les quantités, les étapes et les consignes de cuisson et de conservation. La génération peut échouer même si PCC est indiqué comme disponible."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AIが作成する下書きには、誤りや不足が含まれる場合があります。調理前に材料・分量・手順、加熱や保存の方法を確認してください。PCCが利用可能と表示されていても、生成に失敗する場合があります。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 生成的草稿可能存在错误或遗漏。烹饪前，请检查食材、用量、步骤以及加热和保存方法。即使 PCC 显示为可用，也可能生成失败。"
           }
         }
       }
@@ -1717,40 +2261,6 @@
         }
       }
     },
-    "Adding a preference does not run AI. Create with PCC sends the preferences listed here." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adding a preference does not run AI. Create with PCC sends the preferences listed here."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir una preferencia no ejecuta la IA. Crear con PCC envía las preferencias de esta lista."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter une préférence ne lance pas l’IA. Créer avec PCC envoie les préférences de cette liste."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "希望を追加するだけではAIは実行されません。「PCCで作成」で、この一覧の希望をまとめて送ります。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加偏好不会运行 AI。“使用 PCC 创建”会发送此处列出的偏好。"
-          }
-        }
-      }
-    },
     "Affected diary days: %@." : {
       "localizations" : {
         "en" : {
@@ -1951,6 +2461,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "量"
+          }
+        }
+      }
+    },
+    "Announcements" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Announcements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annonces"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お知らせ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公告"
           }
         }
       }
@@ -4398,13 +4942,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Cloud Computeに接続できませんでした。希望は保持されています。インターネット接続を確認して再試行してください。"
+            "value" : "Private Cloud Computeに接続できませんでした。入力内容は保持されています。インターネット接続を確認して再試行してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法连接到 Private Cloud Compute。你的需求已保留。请检查网络连接后重试。"
+            "value" : "无法连接到 Private Cloud Compute。已保留输入内容。请检查网络连接后重试。"
           }
         }
       }
@@ -4746,40 +5290,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通过 Private Cloud Compute 创建"
-          }
-        }
-      }
-    },
-    "Creates recipe ideas with Apple's Private Cloud Compute. Requires internet. If PCC is unavailable, your request stays here so you can try again later." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creates recipe ideas with Apple's Private Cloud Compute. Requires internet. If PCC is unavailable, your request stays here so you can try again later."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crea propuestas de recetas con Private Cloud Compute de Apple. Requiere internet. Si PCC no está disponible, tu solicitud se conserva aquí para que puedas volver a intentarlo más tarde."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crée des idées de recettes avec Private Cloud Compute d’Apple. Une connexion internet est nécessaire. Si PCC est indisponible, votre demande reste ici pour réessayer plus tard."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AppleのPrivate Cloud Computeでレシピ案を作成します。インターネット接続が必要です。PCCが利用できない場合も希望はこの画面に残り、後で再試行できます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用 Apple 的 Private Cloud Compute 创建食谱建议。需要联网。如果 PCC 不可用，你的需求会保留在此处，以便稍后重试。"
           }
         }
       }
@@ -6690,40 +7200,6 @@
         }
       }
     },
-    "Enter ingredients or preferences below, add them with +, then choose Create with PCC." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter ingredients or preferences below, add them with +, then choose Create with PCC."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribe ingredientes o preferencias abajo, añádelos con + y elige Crear con PCC."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saisissez des ingrédients ou des préférences ci-dessous, ajoutez-les avec +, puis choisissez Créer avec PCC."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下に食材や希望を入力し、＋で追加してから「PCCで作成」を押します。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在下方输入食材或偏好，点按＋添加后，再选择“使用 PCC 创建”。"
-          }
-        }
-      }
-    },
     "AI Recipe Draft" : {
       "localizations" : {
         "en" : {
@@ -6754,6 +7230,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AI 食谱草稿"
+          }
+        }
+      }
+    },
+    "Export with photos before importing or deleting, because neither can be undone. Delete All permanently removes recipes, diaries, tags, and photos from this device." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export with photos before importing or deleting, because neither can be undone. Delete All permanently removes recipes, diaries, tags, and photos from this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporta con fotos antes de importar o eliminar, porque ninguna de las dos acciones se puede deshacer. Eliminar todo borra de forma permanente las recetas, diarios, etiquetas y fotos de este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportez vos données avec les photos avant d’importer ou de supprimer, car ces actions sont irréversibles. Tout supprimer efface définitivement les recettes, journaux, étiquettes et photos de cet appareil."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取り込みや削除は元に戻せないため、その前に写真を含めて書き出してください。すべて削除すると、このデバイスからレシピ、日記、タグ、写真が完全に削除されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入和删除都无法撤销，请在操作前连同照片一起导出。“全部删除”会从此设备永久移除食谱、日记、标签和照片。"
+          }
+        }
+      }
+    },
+    "Export with photos before importing or deleting, because neither can be undone. Imports and Delete All sync to other devices using the same iCloud account." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export with photos before importing or deleting, because neither can be undone. Imports and Delete All sync to other devices using the same iCloud account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporta con fotos antes de importar o eliminar, porque ninguna de las dos acciones se puede deshacer. Las importaciones y Eliminar todo se sincronizan con otros dispositivos que usan la misma cuenta de iCloud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportez vos données avec les photos avant d’importer ou de supprimer, car ces actions sont irréversibles. Les importations et Tout supprimer se synchronisent avec les autres appareils utilisant le même compte iCloud."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取り込みや削除は元に戻せないため、その前に写真を含めて書き出してください。取り込みとすべて削除は、同じiCloudアカウントを使うほかのデバイスにも同期されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入和删除都无法撤销，请在操作前连同照片一起导出。导入和“全部删除”会同步到使用同一 iCloud 账户的其他设备。"
           }
         }
       }
@@ -6826,70 +7370,36 @@
         }
       }
     },
-    "Export your data to keep a copy you can import on any device. Export before importing or deleting, because neither can be undone. Delete All permanently removes recipes, diaries, tags, and photos from this device." : {
+    "Export your records for use in other apps. Even without photos, the file includes the text of your recipes and diary entries." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Export your data to keep a copy you can import on any device. Export before importing or deleting, because neither can be undone. Delete All permanently removes recipes, diaries, tags, and photos from this device."
+            "value" : "Export your records for use in other apps. Even without photos, the file includes the text of your recipes and diary entries."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exporta tus datos para guardar una copia que puedas importar en cualquier dispositivo. Exporta antes de importar o eliminar, porque ninguna de las dos acciones se puede deshacer. Eliminar todo borra de forma permanente las recetas, diarios, etiquetas y fotos de este dispositivo."
+            "value" : "Exporta tus datos para usarlos en otras apps. Aunque no incluyas fotos, el archivo contiene el texto de tus recetas y de las entradas del diario."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exportez vos données pour conserver une copie que vous pourrez importer sur n’importe quel appareil. Exportez-les avant d’importer ou de supprimer, car ces actions sont irréversibles. Tout supprimer efface définitivement les recettes, journaux, étiquettes et photos de cet appareil."
+            "value" : "Exportez vos données pour les utiliser dans d’autres apps. Même sans photos, le fichier contient le texte de vos recettes et de vos entrées de journal."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "データを書き出すと、どのデバイスでも取り込めるコピーを残せます。取り込みや削除は元に戻せないため、その前に書き出してください。すべて削除すると、このデバイスからレシピ、日記、タグ、写真が完全に削除されます。"
+            "value" : "ほかのアプリで使えるようにデータを書き出せます。写真を含めない場合も、レシピと日記の本文は書き出されます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "导出数据可保留一份副本，并可在任何设备上导入。导入和删除都无法撤销，请在操作前先导出。“全部删除”会从此设备永久移除食谱、日记、标签和照片。"
-          }
-        }
-      }
-    },
-    "Export your data to keep a copy you can import on any device. Export before importing or deleting, because neither can be undone. Imports and Delete All sync to other devices using the same iCloud account." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export your data to keep a copy you can import on any device. Export before importing or deleting, because neither can be undone. Imports and Delete All sync to other devices using the same iCloud account."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporta tus datos para guardar una copia que puedas importar en cualquier dispositivo. Exporta antes de importar o eliminar, porque ninguna de las dos acciones se puede deshacer. Las importaciones y Eliminar todo se sincronizan con otros dispositivos que usan la misma cuenta de iCloud."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportez vos données pour conserver une copie que vous pourrez importer sur n’importe quel appareil. Exportez-les avant d’importer ou de supprimer, car ces actions sont irréversibles. Les importations et Tout supprimer se synchronisent avec les autres appareils utilisant le même compte iCloud."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "データを書き出すと、どのデバイスでも取り込めるコピーを残せます。取り込みや削除は元に戻せないため、その前に書き出してください。取り込みとすべて削除は、同じiCloudアカウントを使うほかのデバイスにも同期されます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "导出数据可保留一份副本，并可在任何设备上导入。导入和删除都无法撤销，请在操作前先导出。导入和“全部删除”会同步到使用同一 iCloud 账户的其他设备。"
+            "value" : "你可以导出数据，在其他 App 中使用。即使不包含照片，文件中也会包含食谱和日记的正文。"
           }
         }
       }
@@ -11187,6 +11697,40 @@
         }
       }
     },
+    "Privacy Policy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de privacidad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Politique de confidentialité"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーポリシー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私政策"
+          }
+        }
+      }
+    },
     "Private Cloud Compute" : {
       "localizations" : {
         "en" : {
@@ -11245,13 +11789,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Cloud Computeで処理を完了できませんでした。希望は保持されています。時間をおいて再試行してください。"
+            "value" : "Private Cloud Computeで処理を完了できませんでした。入力内容は保持されています。時間をおいて再試行してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Cloud Compute 未能完成请求。你的需求已保留。请稍后重试。"
+            "value" : "Private Cloud Compute 未能完成请求。已保留输入内容。请稍后重试。"
           }
         }
       }
@@ -11280,13 +11824,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Cloud Computeでリクエストが制限されています。希望は保持されています。時間をおいて再試行してください。"
+            "value" : "Private Cloud Computeでリクエストが制限されています。入力内容は保持されています。時間をおいて再試行してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Cloud Compute 正在限制请求。你的需求已保留。请等待一段时间后再重试。"
+            "value" : "Private Cloud Compute 正在限制请求。已保留输入内容。请等待一段时间后再重试。"
           }
         }
       }
@@ -11349,13 +11893,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Cloud Computeが一時的に利用できません。希望は保持されています。時間をおいて再試行してください。"
+            "value" : "Private Cloud Computeが一時的に利用できません。入力内容は保持されています。時間をおいて再試行してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Cloud Compute 暂时不可用。你的需求已保留。请稍后重试。"
+            "value" : "Private Cloud Compute 暂时不可用。已保留输入内容。请稍后重试。"
           }
         }
       }
@@ -11384,13 +11928,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Cloud Computeの利用上限に達しました。希望は保持されています。上限がリセットされてから再試行してください。"
+            "value" : "Private Cloud Computeの利用上限に達しました。入力内容は保持されています。上限がリセットされてから再試行してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已达到 Private Cloud Compute 的使用上限。你的需求已保留。请在上限重置后重试。"
+            "value" : "已达到 Private Cloud Compute 的使用上限。已保留输入内容。请在上限重置后重试。"
           }
         }
       }
@@ -11799,41 +12343,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "食谱网址"
-          }
-        }
-      }
-    },
-    "Recipe creation requires Private Cloud Compute, which is currently unavailable. Try again later." : {
-      "comment" : "PCC-only recipe generation is not available; input is retained.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recipe creation requires Private Cloud Compute, which is currently unavailable. Try again later."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para crear recetas se necesita Private Cloud Compute, que no está disponible en este momento. Inténtalo más tarde."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La création de recettes nécessite Private Cloud Compute, qui est actuellement indisponible. Réessayez plus tard."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レシピ案の作成にはPrivate Cloud Computeが必要ですが、現在は利用できません。時間をおいて再試行してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "创建食谱需要 Private Cloud Compute，但目前不可用。请稍后重试。"
           }
         }
       }
@@ -15516,6 +16025,40 @@
         }
       }
     },
+    "The recipe names match, but the meals refer to different recipes under these import choices." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The recipe names match, but the meals refer to different recipes under these import choices."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los nombres coinciden, pero con estas opciones de importación las comidas hacen referencia a recetas diferentes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les noms correspondent, mais avec ces choix d’importation, les repas renvoient à des recettes différentes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レシピ名は同じですが、現在の取り込み方法では食事に割り当てられるレシピが異なります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食谱名称相同，但按当前的导入选项，餐食关联的食谱不同。"
+          }
+        }
+      }
+    },
     "This file contains only part of a library, so it can be merged but can't replace your data." : {
       "localizations" : {
         "en" : {
@@ -15618,70 +16161,70 @@
         }
       }
     },
-    "This permanently deletes all recipes, diaries, tags, and photos from this device. Export your data first if you need to keep it." : {
+    "This permanently deletes all recipes, diaries, tags, and photos from this device. To keep your data, export a Cookle file with photos first." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This permanently deletes all recipes, diaries, tags, and photos from this device. Export your data first if you need to keep it."
+            "value" : "This permanently deletes all recipes, diaries, tags, and photos from this device. To keep your data, export a Cookle file with photos first."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta acción elimina permanentemente de este dispositivo todas las recetas, entradas del diario, etiquetas y fotos. Si necesitas conservar los datos, expórtalos primero."
+            "value" : "Esta acción elimina permanentemente de este dispositivo todas las recetas, entradas del diario, etiquetas y fotos. Para conservar tus datos, exporta primero un archivo de Cookle con fotos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette action supprime définitivement de cet appareil toutes les recettes, les entrées du journal, les étiquettes et les photos. Si vous souhaitez conserver les données, exportez-les d’abord."
+            "value" : "Cette action supprime définitivement de cet appareil toutes les recettes, les entrées du journal, les étiquettes et les photos. Pour conserver vos données, exportez d’abord un fichier Cookle avec les photos."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この操作を実行すると、このデバイス上のすべてのレシピ、日記、タグ、写真が完全に削除されます。データを残す必要がある場合は、先にデータを書き出してください。"
+            "value" : "この操作を実行すると、このデバイス上のすべてのレシピ、日記、タグ、写真が完全に削除されます。データを残すには、先に写真を含むCookleファイルを書き出してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此操作会永久删除此设备上的所有食谱、日记、标签和照片。如果需要保留这些数据，请先导出数据。"
+            "value" : "此操作会永久删除此设备上的所有食谱、日记、标签和照片。如需保留数据，请先导出包含照片的 Cookle 文件。"
           }
         }
       }
     },
-    "This permanently deletes all recipes, diaries, tags, and photos. The deletions sync to other devices using the same iCloud account. Export your data first if you need to keep it." : {
+    "This permanently deletes all recipes, diaries, tags, and photos. The deletions sync to other devices using the same iCloud account. To keep your data, export a Cookle file with photos first." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This permanently deletes all recipes, diaries, tags, and photos. The deletions sync to other devices using the same iCloud account. Export your data first if you need to keep it."
+            "value" : "This permanently deletes all recipes, diaries, tags, and photos. The deletions sync to other devices using the same iCloud account. To keep your data, export a Cookle file with photos first."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta acción elimina permanentemente todas las recetas, entradas del diario, etiquetas y fotos. Las eliminaciones se sincronizan con otros dispositivos que utilizan la misma cuenta de iCloud. Si necesitas conservar los datos, expórtalos primero."
+            "value" : "Esta acción elimina permanentemente todas las recetas, entradas del diario, etiquetas y fotos. Las eliminaciones se sincronizan con otros dispositivos que utilizan la misma cuenta de iCloud. Para conservar tus datos, exporta primero un archivo de Cookle con fotos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette action supprime définitivement toutes les recettes, les entrées du journal, les étiquettes et les photos. Les suppressions sont synchronisées avec les autres appareils utilisant le même compte iCloud. Si vous souhaitez conserver les données, exportez-les d’abord."
+            "value" : "Cette action supprime définitivement toutes les recettes, les entrées du journal, les étiquettes et les photos. Les suppressions sont synchronisées avec les autres appareils utilisant le même compte iCloud. Pour conserver vos données, exportez d’abord un fichier Cookle avec les photos."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この操作を実行すると、すべてのレシピ、日記、タグ、写真が完全に削除されます。削除内容は、同じiCloudアカウントを使用しているほかのデバイスにも同期されます。データを残す必要がある場合は、先にデータを書き出してください。"
+            "value" : "この操作を実行すると、すべてのレシピ、日記、タグ、写真が完全に削除されます。削除内容は、同じiCloudアカウントを使用しているほかのデバイスにも同期されます。データを残すには、先に写真を含むCookleファイルを書き出してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此操作会永久删除所有食谱、日记、标签和照片。删除内容会同步到使用同一iCloud账户的其他设备。如果需要保留这些数据，请先导出数据。"
+            "value" : "此操作会永久删除所有食谱、日记、标签和照片。删除内容会同步到使用同一iCloud账户的其他设备。如需保留数据，请先导出包含照片的 Cookle 文件。"
           }
         }
       }
@@ -17522,6 +18065,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天想吃什么？"
+          }
+        }
+      }
+    },
+    "When moving to another device, import the file soon after export. Future versions of Cookle may not support older file formats." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When moving to another device, import the file soon after export. Future versions of Cookle may not support older file formats."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al cambiar de dispositivo, importa el archivo poco después de exportarlo. Es posible que las futuras versiones de Cookle no admitan formatos de archivo antiguos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lors d’un transfert vers un autre appareil, importez le fichier peu après l’exportation. Les futures versions de Cookle pourraient ne plus prendre en charge les anciens formats de fichier."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "機種変更の際は、書き出したファイルを早めに新しい端末で取り込んでください。今後のバージョンでは、古い形式のファイルを読み込めない場合があります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转移到其他设备时，请在导出后尽快在新设备上导入文件。未来版本的 Cookle 可能不支持旧的文件格式。"
           }
         }
       }

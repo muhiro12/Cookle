@@ -174,6 +174,9 @@ struct SettingsSidebarView: View {
             NavigationLink(value: SettingsContent.license) {
                 Text("Licenses")
             }
+            if let policyURL = CooklePrivacyConfiguration.policyURL {
+                Link("Privacy Policy", destination: policyURL)
+            }
             AdsPrivacyOptionsButton { message in
                 model.errorMessage = message
             }

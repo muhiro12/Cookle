@@ -87,7 +87,11 @@ extension CookleSchemaV1 {
 
         /// Replaces editable recipe content, rebuilds derived relations, and refreshes `modifiedTimestamp`.
         public func update(content: RecipeContent) {
-            apply(content)
+            update(content: content, preservingPhotos: false)
+        }
+
+        func update(content: RecipeContent, preservingPhotos: Bool) {
+            apply(content, preservingPhotos: preservingPhotos)
             self.modifiedTimestamp = .now
         }
 
@@ -119,10 +123,12 @@ extension Recipe {
         )
     }
 
-    private func apply(_ content: RecipeContent) {
+    private func apply(_ content: RecipeContent, preservingPhotos: Bool = false) {
         self.name = content.name
-        self.photos = content.photos.compactMap(\.photo)
-        self.photoObjects = content.photos
+        if preservingPhotos == false {
+            self.photos = content.photos.compactMap(\.photo)
+            self.photoObjects = content.photos
+        }
         self.servingSize = content.servingSize
         self.cookingTime = content.cookingTime
         self.ingredients = content.ingredients.compactMap(\.ingredient)

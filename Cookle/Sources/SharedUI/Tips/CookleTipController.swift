@@ -7,13 +7,21 @@ final class CookleTipController {
     private static let currentTipExperienceVersion = 2
 
     static var shouldSuppressPopoverTips: Bool {
-        ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
+        !usesLiveDatastore || ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
+    }
+
+    private static var usesLiveDatastore: Bool {
+        #if DEBUG
+        !CookleCaptureConfiguration.isEnabled
+        #else
+        true
+        #endif
     }
 
     private(set) var isConfigured = false
 
     func configureIfNeeded() throws {
-        guard isConfigured == false else {
+        guard Self.usesLiveDatastore, !isConfigured else {
             return
         }
 
@@ -33,14 +41,23 @@ final class CookleTipController {
     }
 
     func donateDidOpenDiaryForm() {
+        guard Self.usesLiveDatastore else {
+            return
+        }
         CookleTipEvents.didOpenDiaryForm.sendDonation()
     }
 
     func donateDidOpenSubscription() {
+        guard Self.usesLiveDatastore else {
+            return
+        }
         CookleTipEvents.didOpenSubscription.sendDonation()
     }
 
     func resetTips() throws {
+        guard Self.usesLiveDatastore else {
+            return
+        }
         try Tips.resetDatastore()
     }
 }

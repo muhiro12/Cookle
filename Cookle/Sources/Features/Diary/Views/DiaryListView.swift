@@ -27,7 +27,7 @@ struct DiaryListView: View {
     private let usesSidebarToolbar: Bool
 
     @Binding private var diary: Diary?
-    @State private var currentDate = Date.now
+    @State private var currentDate = Self.displayDate
 
     var body: some View {
         Group {
@@ -46,15 +46,15 @@ struct DiaryListView: View {
             }
         }
         .onAppear {
-            currentDate = .now
+            currentDate = Self.displayDate
         }
         .onChange(of: scenePhase) {
             if scenePhase == .active {
-                currentDate = .now
+                currentDate = Self.displayDate
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
-            currentDate = .now
+            currentDate = Self.displayDate
         }
         .cookleTopLevelNavigationChrome("Diaries")
         .toolbar {
@@ -91,6 +91,15 @@ struct DiaryListView: View {
 }
 
 private extension DiaryListView {
+    static var displayDate: Date {
+        #if DEBUG
+        if CookleCaptureConfiguration.isEnabled {
+            return CookleCaptureConfiguration.baseDate
+        }
+        #endif
+        return .now
+    }
+
     var diaryContent: some View {
         VStack(spacing: theme.spacing.section) {
             DuplicateDiaryRepairSection()

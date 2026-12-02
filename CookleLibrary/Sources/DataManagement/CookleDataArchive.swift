@@ -81,4 +81,10 @@ public struct CookleDataArchive: Sendable {
     public let photos: [PhotoRecord]
     public let recipes: [RecipeRecord]
     public let diaries: [DiaryRecord]
+    /// File-local photo identifiers when the export deliberately omits image bytes.
+    var omittedPhotoIDs = [String]()
+
+    public var omitsPhotoData: Bool {
+        scope == .recordsWithoutPhotoData
+    }
 }

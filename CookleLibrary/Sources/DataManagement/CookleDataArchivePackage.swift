@@ -20,7 +20,7 @@ public struct CookleDataArchivePackage: Sendable {
 
     /// Required root filename for the encoded package manifest.
     public static let manifestFilename = "manifest.json"
-    /// Required root directory name for photo payloads.
+    /// Root directory name for photo payloads, when present.
     public static let photosDirectoryName = "photos"
 
     /// Encoded `manifest.json` contents.

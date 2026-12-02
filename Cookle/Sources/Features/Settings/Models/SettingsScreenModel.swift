@@ -24,7 +24,6 @@ final class SettingsScreenModel {
     var isSubscriptionTipEligible = false
     var isShortcutsTipEligible = false
     var exportDocument: CookleDataArchiveDocument?
-    var exportFilename = "Cookle-Export.cookle"
     var pendingImport: PendingDataImport?
     var importErrorMessage: String?
     var errorMessage: String?
@@ -61,7 +60,8 @@ final class SettingsScreenModel {
 
     func prepareDataExport(
         modelContainer: ModelContainer,
-        settingsActionService: SettingsActionService
+        settingsActionService: SettingsActionService,
+        format: CookleDataArchiveDocument.Format
     ) async {
         guard beginManageAction() else {
             return
@@ -74,10 +74,11 @@ final class SettingsScreenModel {
         do {
             exportDocument = .init(
                 archivePackage: try await settingsActionService.exportDataPackage(
-                    modelContainer: modelContainer
-                )
+                    modelContainer: modelContainer,
+                    includingPhotoData: format == .package
+                ),
+                format: format
             )
-            exportFilename = Self.exportFilename()
             isDataExporterPresented = true
         } catch is CancellationError {
             // Leaving Settings cancels export preparation without showing an error.
@@ -271,15 +272,6 @@ final class SettingsScreenModel {
 }
 
 extension SettingsScreenModel {
-    static func exportFilename(now: Date = .now) -> String {
-        let formatter = DateFormatter()
-        formatter.calendar = .init(identifier: .gregorian)
-        formatter.locale = .init(identifier: "en_US_POSIX")
-        formatter.timeZone = .current
-        formatter.dateFormat = "yyyyMMdd-HHmmss"
-        return "Cookle-Export-\(formatter.string(from: now)).cookle"
-    }
-
     static func mergeMessage(_ summary: CookleDataImportSummary) -> String {
         // Whole sentences rather than joined fragments: word order and the
         // position of each count differ per language.

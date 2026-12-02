@@ -84,7 +84,7 @@ nonisolated struct RecipeFormSnapshot: Codable, Equatable, Sendable {
 }
 extension FormSnapshotStore where Snapshot == RecipeFormSnapshot {
     init(
-        userDefaults: UserDefaults = .standard
+        userDefaults: UserDefaults = CooklePreferences.standardUserDefaults
     ) {
         self.init(
             descriptor: RecipeFormSnapshot.preferenceDescriptor,

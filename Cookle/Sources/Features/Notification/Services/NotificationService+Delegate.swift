@@ -10,6 +10,9 @@ extension NotificationService: UNUserNotificationCenterDelegate {
         _: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
+        guard Self.handlesNotificationRequest(notification.request) else {
+            return []
+        }
         let identifier = notification.request.identifier
         let isSuggestion = CookleNotificationIdentifiers.isScheduledSuggestionIdentifier(identifier)
         if isSuggestion {
@@ -29,11 +32,16 @@ extension NotificationService: UNUserNotificationCenterDelegate {
             completionHandler: completionHandler
         )
         Task { @MainActor in
+            defer {
+                delivery.completionHandler()
+            }
+            guard Self.handlesNotificationRequest(delivery.response.notification.request) else {
+                return
+            }
             if Self.opensApp(delivery.response) {
                 recordNotificationOpen(deliveredAt: delivery.response.notification.date)
             }
             await handleNotificationResponse(delivery.response)
-            delivery.completionHandler()
         }
     }
 
@@ -53,8 +61,42 @@ extension NotificationService: UNUserNotificationCenterDelegate {
 }
 
 extension NotificationService {
+    nonisolated var deliversSuggestions: Bool {
+        #if DEBUG
+        !CookleCaptureEnvironment.isEnabled || CookleCaptureEnvironment.usesSuggestionDelivery
+        #else
+        true
+        #endif
+    }
+
+    nonisolated var handlesNotificationResponses: Bool {
+        #if DEBUG
+        deliversSuggestions || CookleCaptureEnvironment.usesTimerDelivery
+        #else
+        true
+        #endif
+    }
+
+    nonisolated private static func handlesNotificationRequest(_ request: UNNotificationRequest) -> Bool {
+        #if DEBUG
+        if CookleCaptureEnvironment.isEnabled {
+            let identifier = request.identifier
+            let contentKind = request.content.userInfo[NotificationConstants.contentKindUserInfoKey] as? String
+            if CookleNotificationIdentifiers.isCookingTimer(identifier: identifier, contentKind: contentKind) {
+                return CookleCaptureEnvironment.usesTimerDelivery
+            }
+            return CookleCaptureEnvironment.usesSuggestionDelivery
+                && CookleNotificationIdentifiers.isManagedSuggestion(identifier: identifier, contentKind: contentKind)
+        }
+        #endif
+        return true
+    }
+
     nonisolated static func opensApp(_ response: UNNotificationResponse) -> Bool {
-        response.actionIdentifier == UNNotificationDefaultActionIdentifier
+        guard handlesNotificationRequest(response.notification.request) else {
+            return false
+        }
+        return response.actionIdentifier == UNNotificationDefaultActionIdentifier
             || response.actionIdentifier == CookleNotificationIdentifiers.browseRecipesActionIdentifier
     }
 

@@ -11,13 +11,15 @@ extension SettingsScreenModel {
         }
         do {
             let package = try await DataMaintenanceOperations.archivePackage(from: context)
+            let primaryRecipeName = SampleRecipeID.spaghettiCarbonara.displayName()
             guard var manifest = try JSONSerialization.jsonObject(with: package.manifestData) as? [String: Any],
                   var recipes = manifest["recipes"] as? [[String: Any]],
                   var diaries = manifest["diaries"] as? [[String: Any]],
-                  recipes.isEmpty == false, diaries.isEmpty == false else {
+                  let recipeIndex = recipes.firstIndex(where: { $0["name"] as? String == primaryRecipeName }),
+                  !diaries.isEmpty else {
                 return
             }
-            recipes[0]["note"] = "Recipe note from the imported file"
+            recipes[recipeIndex]["note"] = "Recipe note from the imported file"
             diaries[0]["note"] = "Diary note from the imported file"
             manifest["recipes"] = recipes
             manifest["diaries"] = diaries

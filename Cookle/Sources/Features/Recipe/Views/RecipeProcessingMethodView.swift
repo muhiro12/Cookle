@@ -1,0 +1,40 @@
+import CookleLibrary
+import SwiftUI
+
+@available(iOS 26.0, *)
+struct RecipeProcessingMethodView: View {
+    @Binding var method: RecipeProcessingMethod
+    let source: RecipeDraftSource
+    let isLoading: Bool
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            if #available(iOS 27.0, *) {
+                Picker("Process Using", selection: $method) {
+                    Text("This Device").tag(RecipeProcessingMethod.onDevice)
+                    Text("Private Cloud Compute").tag(RecipeProcessingMethod.privateCloudCompute)
+                }
+                .pickerStyle(.menu)
+                .disabled(isLoading)
+            }
+            if method == .privateCloudCompute {
+                if source == .generation {
+                    Text("Creating a draft sends your recipe request to Apple’s Private Cloud Compute.")
+                } else {
+                    Text(
+                        """
+                        The recipe text shown here is sent to Apple’s Private Cloud Compute when you create the draft.
+                        """
+                    )
+                }
+            }
+            if !isLoading, let reason = source.unavailableReason(for: method) {
+                Text(reason.localizedDescription)
+            } else if method.isApproachingLimit {
+                Text("Private Cloud Compute is nearing its daily usage limit.")
+            }
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+    }
+}

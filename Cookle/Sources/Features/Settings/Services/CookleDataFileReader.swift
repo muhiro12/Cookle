@@ -5,7 +5,7 @@ nonisolated enum CookleDataFileReader {
         static let chunkKibibytes = 64
         static let bytesPerKibibyte = 1_024
         static let chunkByteCount = chunkKibibytes * bytesPerKibibyte
-        static let requiredPackageRootEntryCount = 2
+        static let maximumPackageRootEntryCount = 2
     }
 
     enum Failure: LocalizedError {
@@ -124,9 +124,16 @@ nonisolated private extension CookleDataFileReader {
                 .isSymbolicLinkKey
             ]
         )
-        guard resourceValues.isSymbolicLink != true,
-              resourceValues.isDirectory == true else {
+        guard resourceValues.isSymbolicLink != true else {
             throw Failure.invalidDataFile
+        }
+        if resourceValues.isDirectory != true {
+            try requireRegularFile(url)
+            let data = try readBoundedData(
+                from: url,
+                maximumByteCount: DataMaintenanceOperations.maximumArchiveManifestByteCount
+            )
+            return try DataMaintenanceOperations.validatedRecords(from: data, calendar: calendar)
         }
 
         return try DataMaintenanceOperations.validatedArchive(
@@ -140,30 +147,30 @@ nonisolated private extension CookleDataFileReader {
     ) throws -> CookleDataArchivePackage {
         let rootEntries = try packageEntries(
             in: url,
-            maximumEntryCount: Read.requiredPackageRootEntryCount,
+            maximumEntryCount: Read.maximumPackageRootEntryCount,
             entryLimitError: .invalidDataPackage
         )
-        let expectedRootNames: Set<String> = [
+        let allowedRootNames: Set<String> = [
             CookleDataArchivePackage.manifestFilename,
             CookleDataArchivePackage.photosDirectoryName
         ]
-        guard Set(rootEntries.keys) == expectedRootNames,
+        guard Set(rootEntries.keys).isSubset(of: allowedRootNames),
               let manifestURL = rootEntries[
                 CookleDataArchivePackage.manifestFilename
-              ],
-              let photosURL = rootEntries[
-                CookleDataArchivePackage.photosDirectoryName
               ] else {
             throw Failure.invalidDataPackage
         }
 
         try requireRegularFile(manifestURL)
-        try requireDirectory(photosURL)
 
         let manifestData = try readBoundedData(
             from: manifestURL,
             maximumByteCount: DataMaintenanceOperations.maximumArchiveManifestByteCount
         )
+        guard let photosURL = rootEntries[CookleDataArchivePackage.photosDirectoryName] else {
+            return .init(manifestData: manifestData, photoFiles: [])
+        }
+        try requireDirectory(photosURL)
         let photoEntries = try packageEntries(
             in: photosURL,
             maximumEntryCount: DataMaintenanceOperations.maximumArchivePhotoFileCount,
@@ -220,6 +227,7 @@ nonisolated private extension CookleDataFileReader {
         maximumEntryCount: Int,
         entryLimitError: Failure
     ) throws -> [String: URL] {
+        var didFailToEnumerate = false
         guard let enumerator = FileManager.default.enumerator(
             at: directoryURL,
             includingPropertiesForKeys: [
@@ -230,7 +238,11 @@ nonisolated private extension CookleDataFileReader {
             options: [
                 .skipsPackageDescendants,
                 .skipsSubdirectoryDescendants
-            ]
+            ],
+            errorHandler: { _, _ in
+                didFailToEnumerate = true
+                return false
+            }
         ) else {
             throw Failure.invalidDataPackage
         }
@@ -247,6 +259,9 @@ nonisolated private extension CookleDataFileReader {
             ) == nil else {
                 throw Failure.invalidDataPackage
             }
+        }
+        guard didFailToEnumerate == false else {
+            throw Failure.invalidDataPackage
         }
         return entries
     }

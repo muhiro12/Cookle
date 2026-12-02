@@ -31,7 +31,7 @@ nonisolated struct DiaryFormSnapshot: Codable, Equatable, Sendable {
 
 extension FormSnapshotStore where Snapshot == DiaryFormSnapshot {
     init(
-        userDefaults: UserDefaults = .standard
+        userDefaults: UserDefaults = CooklePreferences.standardUserDefaults
     ) {
         self.init(
             descriptor: DiaryFormSnapshot.preferenceDescriptor,

@@ -61,13 +61,29 @@ website and may load its embedded third-party resources. Those providers receive
 normal web requests and handle them under their own privacy policies. Cookle uses
 a nonpersistent web browsing data store for this flow.
 
-You can review and edit the extracted recipe text before creating a draft. Cookle
-uses Apple's on-device language model, when available, to help fill the recipe
-form. There is no developer-operated AI server receiving this text. Saving uses
-the normal recipe form; the source address is included in the editable recipe
-note. Saved recipes follow the device-storage and optional iCloud behavior
-described above. Cookle does not automatically attach images from the source
-website to the recipe.
+### Recipe processing in Cookle 4.4 and 4.5
+
+In Cookle 4.4, text extraction runs on your device. When you ask Cookle to
+create a recipe idea from ingredients or preferences, your request and Cookle's
+processing instructions are sent to Apple's Private Cloud Compute.
+
+In Cookle 4.5, you can review and edit recipe text before creating a draft.
+For text from a photo, a website, or the clipboard, on-device processing is
+selected by default. For recipe ideas from ingredients or preferences, Private
+Cloud Compute is selected by default on supported systems running iOS 27 or
+later. On those systems, you can choose the method before each request.
+
+When you choose this device, the recipe text or cooking request is processed
+locally. When you use Apple's Private Cloud Compute, Cookle sends the recipe
+text or cooking request and processing instructions to Apple. Photo text
+recognition happens on your device. Cookle has no developer-operated AI server.
+In the app, you review the draft in the recipe form and choose whether to save it.
+In Shortcuts, Infer Recipe processes text on your device. Infer Recipe with
+Private Cloud Compute sends the supplied text to Apple. Both actions return
+the extracted fields to your shortcut without saving a recipe. For
+website imports, the source address is included in the editable recipe note.
+Saved recipes follow the device-storage and optional iCloud behavior described
+above. Cookle does not automatically attach images from the source website.
 
 ## Data Export
 
@@ -95,7 +111,8 @@ collect personal information from children under 13.
 This policy may be updated from time to time. Updates are published on this
 page.
 
-Effective date: 2026-09-30
+The previous policy was effective September 30, 2026. Cookle 4.5 introduces
+the option to choose the processing method for each recipe request.
 
 ## Contact
 

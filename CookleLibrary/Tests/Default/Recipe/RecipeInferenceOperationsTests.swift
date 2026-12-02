@@ -134,8 +134,10 @@ struct RecipeInferenceOperationsTests {
 
     @Test(arguments: [
         "**Cooking Time:** 12 minutes",
+        "Cook time: 12 minutes. 2 hours of chilling are optional.",
         "Cooking Time (minutes): 12",
         "調理時間（分）: １２",
+        "Tiempo de cocción: 12 minutos",
         "Temps de cuisson: 12 minutes"
     ])
     func explicit_cooking_minutes_are_grounded_in_the_source(statement: String) {
@@ -149,6 +151,12 @@ struct RecipeInferenceOperationsTests {
 
     @Test(arguments: [
         "Cook time: 1.5 minutes",
+        "Tiempo de cocción: entre 5 y 10 minutos",
+        "Tiempo de cocción: 1 minuto y medio",
+        "調理時間：１．５分",
+        "調理時間: 5分から10分",
+        "調理時間: 30秒〜1分",
+        "Cook time: 1 hr. 30 min",
         "調理時間: 1時間30分",
         "Cook time: 1 hour and 30 minutes",
         "Cook time: 1h30min",

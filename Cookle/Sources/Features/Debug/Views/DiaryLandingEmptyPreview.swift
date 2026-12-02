@@ -1,19 +1,8 @@
 #if DEBUG
-import SwiftData
 import SwiftUI
 
 struct DiaryLandingEmptyPreview: View {
-    private static let assembly: CookleAppAssembly = {
-        do {
-            let container = try ModelContainer(
-                for: Recipe.self,
-                configurations: .init(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-            )
-            return CookleAppAssemblyFactory.preview(modelContainer: container)
-        } catch {
-            fatalError("Failed to prepare empty Diary preview: \(error)")
-        }
-    }()
+    private static let assembly = CookleSampleDataContext.makeSharedContext(profile: .empty)
 
     var body: some View {
         NavigationStack {

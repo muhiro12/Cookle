@@ -3,6 +3,11 @@ import MHPlatformCore
 
 /// Preference accessors backed by each descriptor's default `UserDefaults` selection.
 public enum CooklePreferences {
+    /// Defaults for app-local adapters that access the domain directly.
+    public static var standardUserDefaults: UserDefaults {
+        CooklePreferenceDomains.standard.resolveUserDefaults()
+    }
+
     private static var store: MHPreferenceStore {
         .init()
     }

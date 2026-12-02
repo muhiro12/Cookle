@@ -34,30 +34,30 @@ Development assemblies isolate cooking sessions and Watch delivery and disable
 Spotlight indexing. They use the existing development ad configuration without
 bypassing subscription entitlements.
 
-The first creation of this development store inserts the existing offline
-`CooklePreviewStore` fixtures. Set
+The first creation of this development store inserts the ordinary offline
+fixtures from `CookleLibrary`. Set
 `CookleDevelopmentStore.automaticallyInsertsSamples` to `false` before creating a
 fresh store to inspect empty states. Reopening an existing store preserves edits
 and deliberate emptiness, regardless of that setting. A failed initial insertion
 is reported; reopening does not silently retry it.
 
 Create Preview Diaries remains a manual action independent of the initial-seeding
-setting. Its operation checks the exact development store URL, rejects CloudKit,
-shared, read-only, in-memory, and multi-configuration stores, requires no pending
-edits, and checks all eight model types for emptiness. Fixture generation and the
+setting. The library owns the expected location for both opening and insertion.
+It rejects redirected development paths and App Group, CloudKit, read-only,
+in-memory, and multi-configuration stores. Insertion requires no pending edits
+and checks all eight model types for emptiness. Fixture generation and the
 single save run synchronously with autosave disabled; a failure rolls back only
 those newly pending fixtures. Repeated insertion into a populated store is
 rejected. Inspector deletion also requires the separate development store before
 entering the existing guarded mutation workflow.
 
-SwiftUI Previews and the specialized capture workflow retain their isolated
-in-memory stores and existing fixtures. Their setup path is separate from manual
+SwiftUI Previews and the capture workflow use the same fixture definitions in
+isolated in-memory stores. Their setup path is separate from manual
 insertion into the persistent development store. Use a deliberately prepared
 Release configuration to verify the normal user-store path.
 
 ## Scope
 
-This implements the access and build-capability split proposed in #166. The
-broader settings information-architecture review (#140) and fixture consolidation
-and profiles (#152) remain separate work. No stored schema or export format
-changes are part of this boundary.
+This implements the access and build-capability split proposed in #166. See the
+[sample data guide](sample-data.md) for the shared profiles and capture workflow.
+The broader settings information-architecture review is tracked in #140.

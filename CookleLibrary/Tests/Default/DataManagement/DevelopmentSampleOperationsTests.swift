@@ -10,19 +10,45 @@ struct DevelopmentSampleOperationsTests: MutationRollbackTestSupport {
         case interrupted
     }
 
+    @Test(arguments: [true, false])
+    func developmentStoreOnlySeedsOnFirstCreation(automaticallyInsertsSamples: Bool) throws {
+        try withDiskStore { url in
+            var photoLoads = 0
+            let initial = try DevelopmentSampleOperations.openDevelopmentStore(
+                at: url, automaticallyInsertsSamples: automaticallyInsertsSamples
+            ) {
+                photoLoads += 1
+                return [:]
+            }
+            let initialCounts = try DiagnosticRecordCounts.read(container: initial)
+            #expect(photoLoads == (automaticallyInsertsSamples ? 1 : 0))
+            #expect(initialCounts.recipes == (automaticallyInsertsSamples ? 5 : 0))
+            #expect(initialCounts.diaries == (automaticallyInsertsSamples ? 10 : 0))
+
+            let reopened = try DevelopmentSampleOperations.openDevelopmentStore(
+                at: url, automaticallyInsertsSamples: true
+            ) {
+                Issue.record("Reopening an existing store must skip fixture preparation.")
+                return [:]
+            }
+            #expect(try DiagnosticRecordCounts.read(container: reopened) == initialCounts)
+        }
+    }
+
     @Test
     func sampleInsertionCommitsOnceAndRejectsDuplicatesAfterReopen() throws {
         try withDiskStore { url in
             let context = try makeContext(at: url)
-            try DevelopmentSampleOperations.insert(context: context, storeURL: url) { context in
-                _ = makeRecipe(context: context, name: "Sample")
-            }
+            let baseDate = Date(timeIntervalSince1970: 1_789_344_000)
+            let expected = try CookleSampleStore.make(baseDate: baseDate)
+            try DevelopmentSampleOperations.insert(context: context, storeURL: url, baseDate: baseDate, photoData: [:])
             let reopened = try makeContext(at: url)
-            #expect(try reopened.fetch(.recipes(.all)).map(\.name) == ["Sample"])
+            #expect(try reopened.fetch(.recipes(.all)).map(\.name) == expected.recipes.map(\.name).sorted())
+            #expect(try DiagnosticRecordCounts.read(container: reopened.container).diaries == expected.diaries.count)
             #expect(throws: DevelopmentSampleOperations.SampleError.nonemptyStore) {
-                try DevelopmentSampleOperations.insert(context: reopened, storeURL: url) { _ in
-                    Issue.record("A nonempty store must never invoke the fixture builder.")
-                }
+                try DevelopmentSampleOperations.insert(
+                    context: reopened, storeURL: url, baseDate: baseDate, photoData: [:]
+                )
             }
         }
     }
@@ -87,6 +113,55 @@ struct DevelopmentSampleOperationsTests: MutationRollbackTestSupport {
                     Issue.record("Detached rows must be preserved.")
                 }
             }
+        }
+    }
+
+    @Test
+    func publicInsertionRejectsAnEmptyStoreAtAnotherLocation() throws {
+        try withDiskStore { url in
+            let context = try makeContext(at: url)
+            #expect(!DevelopmentSampleOperations.allowsMutations(container: context.container))
+            #expect(throws: DevelopmentSampleOperations.SampleError.unsafeStore) {
+                try DevelopmentSampleOperations.insert(context: context, baseDate: .now, photoData: [:])
+            }
+            #expect(try DiagnosticRecordCounts.read(container: context.container).isEmpty)
+        }
+    }
+
+    @Test
+    func openingRejectsRedirectedDevelopmentDirectory() throws {
+        try withDiskStore { target in
+            let redirect = target.appendingPathExtension("link")
+            let targetStore = target.appending(path: "default.store")
+            try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+            try FileManager.default.createSymbolicLink(at: redirect, withDestinationURL: target)
+
+            #expect(throws: DevelopmentSampleOperations.SampleError.unsafeStore) {
+                try DevelopmentSampleOperations.openDevelopmentStore(
+                    at: redirect.appending(path: "default.store"),
+                    automaticallyInsertsSamples: false
+                ) {
+                    [:]
+                }
+            }
+            #expect(!FileManager.default.fileExists(atPath: targetStore.path))
+        }
+    }
+
+    @Test
+    func openingRejectsDanglingStoreFileLink() throws {
+        try withDiskStore { url in
+            let target = url.appendingPathExtension("target")
+            try FileManager.default.createSymbolicLink(at: url, withDestinationURL: target)
+
+            #expect(throws: DevelopmentSampleOperations.SampleError.unsafeStore) {
+                try DevelopmentSampleOperations.openDevelopmentStore(
+                    at: url, automaticallyInsertsSamples: false
+                ) {
+                    [:]
+                }
+            }
+            #expect(!FileManager.default.fileExists(atPath: target.path))
         }
     }
 

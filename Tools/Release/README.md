@@ -1,8 +1,8 @@
 # Cookle release tools
 
-This isolated macOS SwiftPM package pins Apogee **1.5.0** for Cookle release
+This isolated macOS SwiftPM package pins Apogee **1.8.0** for Cookle release
 preparation. The published tag resolves to
-`5492b06b750833fc945ae0fd041e011351d131d2`. Commit `Package.resolved` with any
+`1be65f954d3cfe44b3dd4e1e3b7f9718bd2b4ae2`. Commit `Package.resolved` with any
 intentional dependency update. No app, library, Widget, or Watch target links
 Apogee.
 
@@ -148,7 +148,7 @@ the exact candidate commit, Cloud toolchain/build, tests, signed archive,
 TestFlight checks, metadata, and remaining product gates before submission.
 Treat screenshot updates and version-setting writes as separate release
 decisions. Follow Apogee's dry-run, private recovery, and read-back requirements
-before applying them. Apogee 1.5 uses Apple's App Asset Library for production
+before applying them. Apogee uses Apple's App Asset Library for production
 screenshots, including `IPHONE_DUO`. Use Asset Library display classes instead
 of legacy `APP_*` directory names; Apple's current specifications determine
 accepted dimensions and placement groups.
@@ -181,14 +181,25 @@ newer SwiftData schema.
 Debug builds can open production screens with isolated sample content by setting
 `COOKLE_CAPTURE_MODE=1`. The capture assembly uses an in-memory store, disables
 CloudKit, cooking-session persistence, Watch synchronization, and runtime service
-startup, and loads the existing localized sample records.
+startup, and loads the shared localized fixtures. See the
+[sample data guide](../../Designs/Architecture/sample-data.md) for the profiles
+and their supported scenarios.
+
+Capture starts with a fresh preference domain for sorting, drafts, and recipe
+history. Normal startup preference migration, logging history, and TipKit setup
+are skipped. Real notification delivery is reserved for explicitly opted-in
+QA runs. Timer delivery, suggestion delivery, and Watch synchronization keep
+their dedicated state for cold launches during those runs.
 
 - `COOKLE_CAPTURE_PHOTO_DIRECTORY`: absolute path to the repository's `.Resources`
   directory, containing the sample cooking photos.
-- `COOKLE_CAPTURE_BASE_DATE`: ISO 8601 reference date for sample diary entries.
+- `COOKLE_CAPTURE_BASE_DATE`: ISO 8601 reference date for sample records.
+  Defaults to `2026-09-14T12:00:00Z`.
+- `COOKLE_CAPTURE_PROFILE`: `ordinary` (default), `empty`, `longText`, or
+  `largeLibrary`. The legacy `COOKLE_CAPTURE_EMPTY_STORE=1` selects `empty`.
 - `COOKLE_CAPTURE_SCREEN`: `diary`, `diaryDetail`, `diaryDetailWithRecipe`,
-  `recipe`, `recipeDetail`, `recipeForm`, `cooking`, or `photo`. `diaryDetail`
-  selects only the diary, so a compact iPhone layout shows the diary entry;
+  `recipe`, `recipeDetail`, `recipeForm`, `cooking`, `photo`, `search`, or
+  `dataImport`. `diaryDetail` selects only the diary, so a compact iPhone layout shows the diary entry;
   `diaryDetailWithRecipe` also selects a recipe for the iPad three-column layout.
   `recipeForm` opens the recipe edit sheet over the recipe detail. `cooking`
   starts a session for the first sample recipe and opens the cooking screen over
@@ -199,8 +210,10 @@ WatchConnectivity session with a fixed cooking session.
 
 - `COOKLE_CAPTURE_SCREEN`: `cookingStep`, `cookingTimers`, or `cookingEmpty`.
   `cookingTimers` starts scrolled to the quick timers and step navigation.
-- `COOKLE_CAPTURE_SNAPSHOT`: JSON `CookingSessionSnapshot`, encoded exactly like
-  the payload the companion app delivers. `cookingEmpty` ignores it.
+- `COOKLE_CAPTURE_SNAPSHOT`: Optional JSON `CookingSessionSnapshot` in the
+  companion payload format. When omitted, the Watch uses the shared primary
+  recipe and honors `COOKLE_CAPTURE_PROFILE` and `COOKLE_CAPTURE_BASE_DATE`.
+  `cookingEmpty` or the `empty` profile shows an inactive session.
 
 Use a dedicated Simulator. Set its system language and region as well as the
 app language; iPad status-bar dates follow the system settings. With `simctl`,

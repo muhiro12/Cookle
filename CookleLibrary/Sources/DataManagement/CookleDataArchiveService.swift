@@ -51,7 +51,8 @@ enum CookleDataArchiveService {
 
     /// Builds an in-memory archive from the current persisted user data.
     static func makeArchive(
-        context: ModelContext
+        context: ModelContext,
+        includingPhotoData: Bool = true
     ) throws -> CookleDataArchive {
         let ingredients = try context.fetch(.ingredients(.all))
         let categories = try context.fetch(.categories(.all))
@@ -59,42 +60,55 @@ enum CookleDataArchiveService {
         let recipes = try context.fetch(.recipes(.all))
         let diaries = try context.fetch(.diaries(.all))
 
+        // A whole-library file cannot represent structural rows without an owner.
+        try requireAllRows(recipes.flatMap { $0.ingredientObjects ?? [] }, in: context)
+        try requireAllRows(recipes.flatMap { $0.photoObjects ?? [] }, in: context)
+        try requireAllRows(diaries.flatMap { $0.objects ?? [] }, in: context)
+
         let ingredientIDs = identifierMap(for: ingredients, prefix: "ingredient")
         let categoryIDs = identifierMap(for: categories, prefix: "category")
         let photoIDs = identifierMap(for: photos, prefix: "photo")
         let recipeIDs = identifierMap(for: recipes, prefix: "recipe")
 
         return .init(
-            scope: .all,
+            scope: includingPhotoData ? .all : .recordsWithoutPhotoData,
             exportedAt: .now,
-            ingredients: ingredientRecords(
+            ingredients: try ingredientRecords(
                 ingredients,
                 identifiers: ingredientIDs
             ),
-            categories: categoryRecords(
+            categories: try categoryRecords(
                 categories,
                 identifiers: categoryIDs
             ),
-            photos: photoRecords(
+            photos: includingPhotoData ? try photoRecords(
                 photos,
                 identifiers: photoIDs
-            ),
-            recipes: recipeRecords(
+            ) : [],
+            recipes: try recipeRecords(
                 recipes,
                 recipeIDs: recipeIDs,
                 photoIDs: photoIDs,
                 ingredientIDs: ingredientIDs,
                 categoryIDs: categoryIDs
             ),
-            diaries: diaryRecords(
+            diaries: try diaryRecords(
                 diaries,
                 identifiers: identifierMap(
                     for: diaries,
                     prefix: "diary"
                 ),
                 recipeIDs: recipeIDs
-            )
+            ),
+            omittedPhotoIDs: includingPhotoData ? [] : try photos.map { try identifier(for: $0, in: photoIDs) }
         )
+    }
+
+    private static func requireAllRows<Row: PersistentModel>(_ rows: [Row], in context: ModelContext) throws {
+        let owned = Set(rows.map(\.persistentModelID))
+        guard owned.count == rows.count, try context.fetchCount(FetchDescriptor<Row>()) == owned.count else {
+            throw CookleDataImportError.incompleteCurrentLibrary
+        }
     }
 
     /// Replaces all current persisted user data with a complete-library archive.

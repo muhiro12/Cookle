@@ -49,9 +49,9 @@ enum RecipeModelInferenceError: LocalizedError {
         case .cloudUnavailable:
             String(
                 localized: """
-                Recipe creation requires Private Cloud Compute, which is currently unavailable. Try again later.
+                Private Cloud Compute is currently unavailable.
                 """,
-                comment: "PCC-only recipe generation is not available; input is retained."
+                comment: "The selected PCC method is not available; input is retained."
             )
         case .cloudQuotaLimitReached:
             String(
@@ -59,7 +59,7 @@ enum RecipeModelInferenceError: LocalizedError {
                 Private Cloud Compute's usage limit has been reached. Your request is kept. \
                 Try again after the limit resets.
                 """,
-                comment: "PCC-only recipe generation stopped because of its usage quota."
+                comment: "The selected PCC method stopped because of its usage quota."
             )
         case .cloudNetworkFailure:
             String(
@@ -67,7 +67,7 @@ enum RecipeModelInferenceError: LocalizedError {
                 Could not connect to Private Cloud Compute. Your request is kept. \
                 Check your internet connection and try again.
                 """,
-                comment: "PCC-only recipe generation failed without switching to an on-device model."
+                comment: "The selected PCC method failed without switching to an on-device model."
             )
         case .cloudRateLimited:
             String(
@@ -79,7 +79,7 @@ enum RecipeModelInferenceError: LocalizedError {
         case .cloudServiceUnavailable:
             String(
                 localized: "Private Cloud Compute is temporarily unavailable. Your request is kept. Try again later.",
-                comment: "PCC-only recipe generation stopped because the service is unavailable."
+                comment: "The selected PCC method stopped because the service is unavailable."
             )
         case .cloudRequestFailed:
             String(

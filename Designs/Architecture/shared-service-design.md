@@ -75,9 +75,9 @@ that use case.
 - `Widgets` and `Watch` call `CookleLibrary` first and stay off direct
   app-runtime umbrella adoption.
 - This repository intentionally uses the MHPlatform 1.x semver range
-  `1.21.0..<2.0.0` for consent-managed ads, native ad layouts, and the
+  `1.24.0..<2.0.0` for consent-managed ads, native ad layouts, and the
   synchronous preference registry.
-- `Cookle` adopts full MHUI on `2.4.0..<3.0.0` for its root theme and
+- `Cookle` adopts full MHUI on `2.6.0..<3.0.0` for its root theme and
   selected presentation primitives, using the MHDesign re-export for metrics.
   [ADR 0009](../Decisions/0009-adopt-full-mhui-in-main-app.md) records the
   accepted main-app presentation boundary; the

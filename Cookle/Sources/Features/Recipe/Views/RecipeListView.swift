@@ -153,7 +153,7 @@ private extension RecipeListView {
     }
 
     var legacyIsRecipeBrowseSortAscending: Bool {
-        let defaults = UserDefaults.standard
+        let defaults = CooklePreferences.standardUserDefaults
         guard defaults.object(
             forKey: LegacyStorage.isRecipeBrowseSortAscendingKey
         ) != nil else {
@@ -266,7 +266,7 @@ private extension RecipeListView {
             isAscending: legacyIsRecipeBrowseSortAscending
         )
         .rawValue
-        UserDefaults.standard.removeObject(
+        CooklePreferences.standardUserDefaults.removeObject(
             forKey: LegacyStorage.isRecipeBrowseSortAscendingKey
         )
     }

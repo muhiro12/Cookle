@@ -2,39 +2,27 @@ import CookleLibrary
 import SwiftUI
 
 struct RecipeGenerationStatusView: View {
-    private enum Layout {
-        static let spacing = 4.0
-    }
-
     let status: RecipeGenerationStatus
     var isCompleted = false
 
-    private var cloudDescription: Text {
-        Text(
-            """
-            Creates recipe ideas with Apple's Private Cloud Compute. Requires internet. \
-            If PCC is unavailable, your request stays here so you can try again later.
-            """
-        )
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: Layout.spacing) {
+        Label {
             switch status {
-            case .privateCloudCompute:
-                Label {
-                    if isCompleted {
-                        Text("Created with Private Cloud Compute")
-                    } else {
-                        Text("Private Cloud Compute")
-                    }
-                } icon: {
-                    Image(systemName: "cloud")
+            case .onDevice:
+                if isCompleted {
+                    Text("Created on This Device")
+                } else {
+                    Text("This Device")
                 }
-                if !isCompleted {
-                    cloudDescription
+            case .privateCloudCompute:
+                if isCompleted {
+                    Text("Created with Private Cloud Compute")
+                } else {
+                    Text("Private Cloud Compute")
                 }
             }
+        } icon: {
+            Image(systemName: status == .onDevice ? "cpu" : "cloud")
         }
         .font(.footnote)
         .foregroundStyle(.secondary)

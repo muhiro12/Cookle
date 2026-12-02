@@ -4,14 +4,12 @@ extension CookleDataArchiveService {
     static func ingredientRecords(
         _ ingredients: [Ingredient],
         identifiers: [PersistentIdentifier: String]
-    ) -> [CookleDataArchive.IngredientRecord] {
-        ingredients.compactMap { ingredient in
-            guard let id = identifier(
+    ) throws -> [CookleDataArchive.IngredientRecord] {
+        try ingredients.map { ingredient in
+            let id = try identifier(
                 for: ingredient,
                 in: identifiers
-            ) else {
-                return nil
-            }
+            )
             return .init(
                 id: id,
                 value: ingredient.value,
@@ -24,14 +22,12 @@ extension CookleDataArchiveService {
     static func categoryRecords(
         _ categories: [Category],
         identifiers: [PersistentIdentifier: String]
-    ) -> [CookleDataArchive.CategoryRecord] {
-        categories.compactMap { category in
-            guard let id = identifier(
+    ) throws -> [CookleDataArchive.CategoryRecord] {
+        try categories.map { category in
+            let id = try identifier(
                 for: category,
                 in: identifiers
-            ) else {
-                return nil
-            }
+            )
             return .init(
                 id: id,
                 value: category.value,
@@ -44,14 +40,12 @@ extension CookleDataArchiveService {
     static func photoRecords(
         _ photos: [Photo],
         identifiers: [PersistentIdentifier: String]
-    ) -> [CookleDataArchive.PhotoRecord] {
-        photos.compactMap { photo in
-            guard let id = identifier(
+    ) throws -> [CookleDataArchive.PhotoRecord] {
+        try photos.map { photo in
+            let id = try identifier(
                 for: photo,
                 in: identifiers
-            ) else {
-                return nil
-            }
+            )
             return .init(
                 id: id,
                 data: photo.data,
@@ -68,30 +62,28 @@ extension CookleDataArchiveService {
         photoIDs: [PersistentIdentifier: String],
         ingredientIDs: [PersistentIdentifier: String],
         categoryIDs: [PersistentIdentifier: String]
-    ) -> [CookleDataArchive.RecipeRecord] {
-        recipes.compactMap { recipe in
-            guard let id = identifier(
+    ) throws -> [CookleDataArchive.RecipeRecord] {
+        try recipes.map { recipe in
+            let id = try identifier(
                 for: recipe,
                 in: recipeIDs
-            ) else {
-                return nil
-            }
+            )
             return .init(
                 id: id,
                 name: recipe.name,
-                photos: recipePhotoRecords(
-                    (recipe.photoObjects ?? []).sorted(),
+                photos: try recipePhotoRecords(
+                    recipe,
                     photoIDs: photoIDs
                 ),
                 servingSize: recipe.servingSize,
                 cookingTime: recipe.cookingTime,
-                ingredients: recipeIngredientRecords(
+                ingredients: try recipeIngredientRecords(
                     (recipe.ingredientObjects ?? []).sorted(),
                     ingredientIDs: ingredientIDs
                 ),
                 steps: recipe.steps,
-                categoryIDs: (recipe.categories ?? []).compactMap { category in
-                    identifier(
+                categoryIDs: try (recipe.categories ?? []).map { category in
+                    try identifier(
                         for: category,
                         in: categoryIDs
                     )
@@ -104,17 +96,23 @@ extension CookleDataArchiveService {
     }
 
     static func recipePhotoRecords(
-        _ photoObjects: [PhotoObject],
+        _ recipe: Recipe,
         photoIDs: [PersistentIdentifier: String]
-    ) -> [CookleDataArchive.RecipePhotoRecord] {
-        photoObjects.compactMap { object in
-            guard let photo = object.photo,
-                  let photoID = identifier(
-                    for: photo,
-                    in: photoIDs
-                  ) else {
-                return nil
+    ) throws -> [CookleDataArchive.RecipePhotoRecord] {
+        let rows = recipe.orderedPhotoObjects
+        if rows.isEmpty {
+            return try (recipe.photos ?? []).enumerated().map { index, photo in
+                let photoID = try identifier(for: photo, in: photoIDs)
+                return .init(
+                    photoID: photoID,
+                    order: index + 1,
+                    createdTimestamp: photo.createdTimestamp,
+                    modifiedTimestamp: photo.modifiedTimestamp
+                )
             }
+        }
+        return try rows.map { object in
+            let photoID = try identifier(for: object.photo, in: photoIDs)
             return .init(
                 photoID: photoID,
                 order: object.order,
@@ -127,15 +125,9 @@ extension CookleDataArchiveService {
     static func recipeIngredientRecords(
         _ ingredientObjects: [IngredientObject],
         ingredientIDs: [PersistentIdentifier: String]
-    ) -> [CookleDataArchive.RecipeIngredientRecord] {
-        ingredientObjects.compactMap { object in
-            guard let ingredient = object.ingredient,
-                  let ingredientID = identifier(
-                    for: ingredient,
-                    in: ingredientIDs
-                  ) else {
-                return nil
-            }
+    ) throws -> [CookleDataArchive.RecipeIngredientRecord] {
+        try ingredientObjects.map { object in
+            let ingredientID = try identifier(for: object.ingredient, in: ingredientIDs)
             return .init(
                 ingredientID: ingredientID,
                 amount: object.amount,
@@ -150,18 +142,16 @@ extension CookleDataArchiveService {
         _ diaries: [Diary],
         identifiers: [PersistentIdentifier: String],
         recipeIDs: [PersistentIdentifier: String]
-    ) -> [CookleDataArchive.DiaryRecord] {
-        diaries.compactMap { diary in
-            guard let id = identifier(
+    ) throws -> [CookleDataArchive.DiaryRecord] {
+        try diaries.map { diary in
+            let id = try identifier(
                 for: diary,
                 in: identifiers
-            ) else {
-                return nil
-            }
+            )
             return .init(
                 id: id,
                 date: diary.date,
-                objects: diaryObjectRecords(
+                objects: try diaryObjectRecords(
                     (diary.objects ?? []).sorted(),
                     recipeIDs: recipeIDs
                 ),
@@ -175,15 +165,11 @@ extension CookleDataArchiveService {
     static func diaryObjectRecords(
         _ objects: [DiaryObject],
         recipeIDs: [PersistentIdentifier: String]
-    ) -> [CookleDataArchive.DiaryObjectRecord] {
-        objects.compactMap { object in
-            guard let recipe = object.recipe,
-                  let recipeID = identifier(
-                    for: recipe,
-                    in: recipeIDs
-                  ),
-                  let type = object.type else {
-                return nil
+    ) throws -> [CookleDataArchive.DiaryObjectRecord] {
+        try objects.map { object in
+            let recipeID = try identifier(for: object.recipe, in: recipeIDs)
+            guard let type = object.type else {
+                throw CookleDataImportError.incompleteCurrentLibrary
             }
             return .init(
                 recipeID: recipeID,

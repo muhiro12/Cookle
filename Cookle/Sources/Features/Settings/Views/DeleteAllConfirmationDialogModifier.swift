@@ -35,14 +35,14 @@ struct DeleteAllConfirmationDialogModifier: ViewModifier {
                         """
                         This permanently deletes all recipes, diaries, tags, and photos. \
                         The deletions sync to other devices using the same iCloud account. \
-                        Export your data first if you need to keep it.
+                        To keep your data, export a Cookle file with photos first.
                         """
                     )
                 } else {
                     Text(
                         """
                         This permanently deletes all recipes, diaries, tags, and photos from this device. \
-                        Export your data first if you need to keep it.
+                        To keep your data, export a Cookle file with photos first.
                         """
                     )
                 }

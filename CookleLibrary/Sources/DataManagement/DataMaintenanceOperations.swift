@@ -25,10 +25,12 @@ public enum DataMaintenanceOperations {
     /// stored outside its manifest.
     public static func archivePackage(
         from context: ModelContext,
+        includingPhotoData: Bool = true,
         calendar: Calendar = .current
     ) async throws -> CookleDataArchivePackage {
         try await CookleDataArchiveService.archivePackage(
             from: context,
+            includingPhotoData: includingPhotoData,
             calendar: calendar
         )
     }
@@ -45,6 +47,14 @@ public enum DataMaintenanceOperations {
             from: package,
             calendar: calendar
         )
+    }
+
+    /// Reads standalone records JSON, which describes photo order without carrying image bytes.
+    nonisolated public static func validatedRecords(
+        from data: Data,
+        calendar: Calendar = .current
+    ) throws -> CookleDataArchive {
+        try CookleDataArchivePackageCodec.validatedRecords(from: data, calendar: calendar, limits: .standard)
     }
 
     /// Reviews how merging a validated archive into current data would go,
@@ -113,10 +123,16 @@ public enum DataMaintenanceOperations {
         guard context.hasChanges == false else {
             throw CookleDataImportError.pendingChanges
         }
-        guard try replacementReview(for: archive, context: context) == review else {
+        let current: CookleDataReplacementReview
+        do {
+            current = try replacementReview(for: archive, context: context)
+        } catch CookleDataImportError.incompleteCurrentLibrary {
             throw CookleDataImportError.replacementReviewChanged
         }
-        return try replaceAllData(with: archive, context: context)
+        guard current == review else {
+            throw CookleDataImportError.replacementReviewChanged
+        }
+        return try CookleDataArchiveService.replaceAll(with: archive, context: context)
     }
 
     /// Replaces all current data with a validated complete-library archive.
@@ -128,7 +144,14 @@ public enum DataMaintenanceOperations {
         with archive: CookleDataArchive,
         context: ModelContext
     ) throws -> CookleDataReplacementSummary {
-        try CookleDataArchiveService.replaceAll(
+        guard context.hasChanges == false else {
+            throw CookleDataImportError.pendingChanges
+        }
+        guard archive.scope == .all else {
+            throw CookleDataImportError.replacementRequiresCompleteArchive
+        }
+        _ = try CookleDataArchiveService.makeArchive(context: context, includingPhotoData: false)
+        return try CookleDataArchiveService.replaceAll(
             with: archive,
             context: context
         )

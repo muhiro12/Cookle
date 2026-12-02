@@ -24,13 +24,19 @@ public struct CookingSessionTimerSnapshot: Codable, Equatable, Sendable {
         self.startedAt = startedAt
     }
 
+    static func seconds(forMinutes minutes: Int) -> Int? {
+        let (seconds, overflow) = minutes.multipliedReportingOverflow(by: kCookingSessionTimerSecondsPerMinute)
+        return overflow ? nil : seconds
+    }
+
     public func remainingSeconds(
         at date: Date
     ) -> Int {
-        max(
-            Int(ceil(endsAt.timeIntervalSince(date))),
-            .zero
-        )
+        let seconds = ceil(endsAt.timeIntervalSince(date))
+        guard seconds > .zero else {
+            return .zero
+        }
+        return Int(exactly: seconds) ?? Int.max
     }
 
     public func isExpired(

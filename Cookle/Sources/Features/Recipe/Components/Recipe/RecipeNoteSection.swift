@@ -55,17 +55,8 @@ struct RecipeNoteSection: View {
 }
 
 #Preview("Website reference") {
-    let container: ModelContainer = {
-        do {
-            return try ModelContainer(
-                for: Recipe.self,
-                configurations: .init(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-            )
-        } catch {
-            fatalError("Failed to prepare website reference preview: \(error)")
-        }
-    }()
-    let recipe = Recipe.create(context: container.mainContext, content: .init(
+    let assembly = CookleSampleDataContext.makeSharedContext(profile: .empty)
+    let recipe = Recipe.create(context: assembly.modelContainer.mainContext, content: .init(
         name: "Soup",
         note: "Keep refrigerated.\n\nhttps://recipes.example/vegetable-soup?servings=2"
     ))
@@ -74,5 +65,5 @@ struct RecipeNoteSection: View {
             .environment(recipe)
             .padding()
     }
-    .cooklePreviewAppAssembly(CookleAppAssemblyFactory.preview(modelContainer: container))
+    .cooklePreviewAppAssembly(assembly)
 }

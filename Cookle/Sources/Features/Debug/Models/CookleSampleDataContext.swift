@@ -1,79 +1,46 @@
 import Foundation
-import SwiftData
 
+@MainActor
 enum CookleSampleDataContext {
-    static func makeSharedContext() -> CookleAppAssembly {
-        makePreparedContext(
-            photoDirectoryURL: nil,
-            baseDate: nil,
-            makeAssembly: CookleAppAssemblyFactory.preview
-        ).assembly
+    static func makeSharedContext(profile: CookleSampleProfile = .ordinary) -> CookleAppAssembly {
+        let samples = makeSamples(profile: profile, baseDate: .now)
+        return CookleAppAssemblyFactory.preview(modelContainer: samples.container)
     }
 
     #if DEBUG
-    /// Builds an isolated in-memory assembly for App Store screenshot capture runs.
+    /// Builds an isolated in-memory assembly for App Store screenshots.
     static func makeCaptureContext() -> CookleAppAssembly {
-        let preparedContext = makePreparedContext(
-            photoDirectoryURL: CookleCaptureConfiguration.photoDirectoryURL,
-            baseDate: CookleCaptureConfiguration.baseDate,
-            makeAssembly: CookleAppAssemblyFactory.capture
+        let baseDate = CookleCaptureConfiguration.baseDate
+        let samples = makeSamples(
+            profile: CookleCaptureConfiguration.profile,
+            baseDate: baseDate,
+            photoDirectoryURL: CookleCaptureConfiguration.photoDirectoryURL
         )
-        MainActor.assumeIsolated {
-            CookleCaptureConfiguration.screen.apply(
-                to: preparedContext.assembly.navigationModel,
-                cookingSessionStore: preparedContext.assembly.cookingSessionStore,
-                recipes: preparedContext.recipes,
-                diaries: preparedContext.diaries
-            )
-        }
-        return preparedContext.assembly
+        let assembly = CookleAppAssemblyFactory.capture(modelContainer: samples.container)
+        CookleCaptureConfiguration.screen.apply(
+            to: assembly.navigationModel,
+            cookingSessionStore: assembly.cookingSessionStore,
+            primaryRecipe: samples.recipe(for: .spaghettiCarbonara),
+            diaries: samples.diaries,
+            baseDate: baseDate
+        )
+        return assembly
     }
     #endif
-}
 
-private extension CookleSampleDataContext {
-    struct PreparedContext {
-        let assembly: CookleAppAssembly
-        let recipes: [Recipe]
-        let diaries: [Diary]
-    }
-
-    static func makePreparedContext(
-        photoDirectoryURL: URL?,
-        baseDate: Date?,
-        makeAssembly: @MainActor (ModelContainer) -> CookleAppAssembly
-    ) -> PreparedContext {
+    private static func makeSamples(
+        profile: CookleSampleProfile,
+        baseDate: Date,
+        photoDirectoryURL: URL? = nil
+    ) -> CookleSampleStore {
         do {
-            let modelContainer = try ModelContainer(
-                for: Recipe.self,
-                configurations: .init(
-                    isStoredInMemoryOnly: true,
-                    cloudKitDatabase: .none
-                )
+            return try .make(
+                baseDate: baseDate,
+                profile: profile,
+                photoData: profile == .empty ? [:] : CookleSamplePhotos.load(directoryURL: photoDirectoryURL)
             )
-            let previewStore = CooklePreviewStore()
-            previewStore.localPhotoDirectoryURL = photoDirectoryURL
-            if let baseDate {
-                previewStore.baseDate = baseDate
-            }
-            #if DEBUG
-            if !CookleCaptureConfiguration.usesEmptyStore {
-                try previewStore.prepare(modelContainer.mainContext)
-            }
-            #else
-            try previewStore.prepare(modelContainer.mainContext)
-            #endif
-            // Stabilize identifiers before navigation and selection retain models.
-            try modelContainer.mainContext.save()
-            return MainActor.assumeIsolated {
-                .init(
-                    assembly: makeAssembly(modelContainer),
-                    recipes: previewStore.preparedRecipes,
-                    diaries: previewStore.preparedDiaries
-                )
-            }
         } catch {
-            fatalError("Failed to create shared Cookle sample data context: \(error.localizedDescription)")
+            fatalError("Failed to create Cookle sample data context: \(error.localizedDescription)")
         }
     }
 }

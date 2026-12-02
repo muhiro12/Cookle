@@ -35,7 +35,7 @@ struct DataImportView: View {
                 contentTypes: [
                     .cookleData
                 ],
-                defaultFilename: model.exportFilename
+                defaultFilename: exportDocument?.suggestedFilename
             ) { result in
                 exportDocument = nil
                 if case .failure(let error) = result {
@@ -243,7 +243,14 @@ private extension DataImportView {
         } header: {
             Text("Summary")
         } footer: {
-            if pendingImport.needsMethodChoice == false {
+            if pendingImport.archive.omitsPhotoData {
+                Text(
+                    """
+                    This file omits photo data. Existing recipes keep their photos and \
+                    new recipes are added without photos.
+                    """
+                )
+            } else if pendingImport.needsMethodChoice == false {
                 Text("You have no data on this device yet, so everything in this file will be added.")
             } else if review.hasConflicts {
                 Text("Items differ when a recipe name or diary day matches but the content does not.")
@@ -265,8 +272,15 @@ private extension DataImportView {
         } header: {
             Text("How to Import")
         } footer: {
-            if pendingImport.canReplace == false {
+            if pendingImport.archive.scope != .all {
                 Text("This file contains only part of a library, so it can be merged but can't replace your data.")
+            } else if pendingImport.canReplace == false {
+                Text(
+                    """
+                    Some current records have missing links. You can merge this file, \
+                    but replacing your data is unavailable.
+                    """
+                )
             }
         }
     }

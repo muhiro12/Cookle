@@ -4,6 +4,10 @@
 - Status: Accepted
 - Amendment: October 25, 2026, separates shared evolution semantics from file
   import execution; see [#162](https://github.com/muhiro12/Cookle/issues/162).
+- Amendment: November 23, 2026, clarifies the purpose of whole-library
+  export; see [#167](https://github.com/muhiro12/Cookle/issues/167).
+- Amendment: November 25, 2026, adopts the format first shipped in Cookle 4.2
+  as the V1 specification and records when to retire a historical reader.
 
 ## Context
 
@@ -21,6 +25,17 @@ file did not record which schema wrote it. Readers accepted exactly one value of
 each, so the first change to any of them had no defined upgrade path.
 
 ## Decision
+
+### Purpose of whole-library export
+
+Whole-library export primarily lets people use their records with tools they
+choose, including AI tools. A tool can read the recipes, diary entries, and tags
+in `manifest.json` and use the associated files in `photos/`.
+
+Import supports transfer to another device soon after export. Cookle also
+offers export before importing or deleting data so people can recover their
+previous library. Settings explains external use first and keeps recovery
+guidance alongside those actions.
 
 ### Name and file type
 
@@ -43,7 +58,21 @@ read by builds using the same identifier. The package layout and record schema
 are unchanged, so neither version number changes, and the on-device store is
 unaffected. The schema-reader policy below applies within the corrected format.
 
+A separate records document identified by `com.muhiro12.Cookle.records` can
+be written as standalone JSON or inside the package when photos are excluded.
+Both representations keep the photo placements. A separate header lets older
+readers reject the file even when its source has zero photos. Changing only
+the scope would let those readers merge it using authoritative photo semantics.
+The complete package remains available for transfers that include images and
+for recovery before destructive actions.
+
 ### Versions
+
+The V1 specification covers the `.cookle` files first written by Cookle 4.2
+with the identifier `com.muhiro12.Cookle.data`, integer `formatVersion` of
+`1`, and `schemaVersion` of `1.0.0`. Those exports already conform to V1
+and use the same reader as new exports with that header. The export purpose,
+suggested filename, and support policy can evolve independently of the header.
 
 An export file carries two numbers with separate jobs:
 
@@ -72,6 +101,24 @@ A storage-only schema change, such as an attribute option, also produces a new
 accepted: App Store updates move forward, and downgrade safety is not promised
 (see [store upgrade paths](../Overviews/cookle-store-upgrade-paths.md)).
 
+### Retiring a historical reader
+
+A valid file remains importable for as long as Cookle supports its format and
+schema pair, regardless of its export date. Preserve V1 import across the
+next schema transition as described below. There is no fixed support period,
+reader count, or review schedule.
+
+When a format change or project cleanup makes retirement worth considering,
+weigh the cost of maintaining the reader against who may still rely on it.
+Consider older or offline apps that can still write the format and people who
+followed Cookle’s advice to export before deleting their library. For someone
+whose only copy is the export, assess how they could recover it. Elapsed time
+and low observed usage alone cannot establish that nobody needs the reader.
+
+If Cookle retires a reader, document the affected format and recovery options,
+remove its dedicated code, and verify that the app rejects the file before
+changing stored data. On-device store migrations have a separate lifecycle.
+
 ### Importing
 
 Validation completes before anything changes. When current data is empty,
@@ -88,10 +135,11 @@ everything in the file is added. Otherwise the person chooses one method:
 Exporting current data first is recommended for every method. None of them
 provides undo, and with iCloud sync on, the result synchronizes like any edit.
 
-A diary day matches the current day when its meals, in order, show recipes with
-the same names and its note matches. A recipe edit therefore does not turn every
-day that shows the recipe into a conflict. Among current recipes sharing a name,
-one with identical content makes the imported recipe unchanged.
+A diary day matches when its note, ordered meal types and resolved recipe
+references match. Updating the same recipe in place keeps the day unchanged;
+selecting another same-name recipe or keeping both can change the day's links.
+Recipe matching and the rules for ambiguous photo-free matches are described in
+the [import semantics](../Overviews/cookle-mutation-semantics.md#9-data-import).
 
 ### Partial files
 

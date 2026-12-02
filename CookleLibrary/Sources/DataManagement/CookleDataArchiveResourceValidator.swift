@@ -17,6 +17,9 @@ enum CookleDataArchiveResourceValidator {
             limits: limits
         )
 
+        for identifier in archive.omittedPhotoIDs {
+            try validateIdentifier(identifier, limits: limits)
+        }
         var aggregatePhotoByteCount = 0
         try validatePhotos(
             archive.photos,
@@ -54,7 +57,7 @@ private extension CookleDataArchiveResourceValidator {
             category: .categoryRecords
         )
         try validateCount(
-            archive.photos.count,
+            archive.omitsPhotoData ? archive.omittedPhotoIDs.count : archive.photos.count,
             maximumCount: limits.maximumTopLevelRecordCountPerCategory,
             category: .photoRecords
         )

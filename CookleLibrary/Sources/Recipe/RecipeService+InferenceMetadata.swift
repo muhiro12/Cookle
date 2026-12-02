@@ -22,14 +22,12 @@ extension RecipeService {
         guard let statement = cookingTimeStatement(in: text) else {
             return .zero
         }
-        let value = halfwidthDigits(in: statement)
-        guard value.range(of: ambiguousCookingTimePattern, options: .regularExpression) == nil else {
-            return .zero
-        }
+        let value = statement.folding(options: .widthInsensitive, locale: nil)
         let minutesInHeading = #"(?i)[（(](?:minutes|minutos|分|分钟)[）)]\s*[:：]?\s*\d+\s*$"#
-        if value.range(of: minutesInHeading, options: .regularExpression) != nil {
+        if value.range(of: minutesInHeading, options: .regularExpression) != nil,
+           !CookingDurationText.containsAmbiguousMinutes(in: value) {
             return extractedNumber(in: value, pattern: minutesInHeading)
         }
-        return extractedNumber(in: value, pattern: fallbackCookingTimePattern)
+        return CookingDurationText.wholeMinutes(in: value) ?? .zero
     }
 }
