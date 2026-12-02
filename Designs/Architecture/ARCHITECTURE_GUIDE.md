@@ -236,6 +236,10 @@ App Intent files may:
 - convert domain and adapter failures into intent-facing errors
 - return dialogs, values, and route-based navigation
 
+For example, `TagIntentSupport` resolves an ingredient or category name for an
+intent. A missing match returns no entity and multiple matches raise an
+ambiguity error. Tag mutations still go through the workflow service.
+
 App Intent files must not:
 
 - become the only implementation of a user-facing mutation
