@@ -2,10 +2,16 @@
 """Check Cookle's project-owned package and test boundaries in either format."""
 
 import argparse
+import json
+from pathlib import Path
+import re
 import subprocess
 import sys
 
-from xcode_project import package_name, project_file, read_project, summarize_project
+from xcode_project import package_name, read_project, summarize_project
+
+
+PACKAGE_MINIMUMS = (("MHPlatform", "1.24.0"), ("MHUI", "2.6.0"))
 
 
 def check_project(path, check):
@@ -22,7 +28,7 @@ def check_project(path, check):
             errors.append("Cookle.xcodeproj must not define a unit test target.")
         return errors
 
-    for name, minimum in (("MHPlatform", "1.24.0"), ("MHUI", "2.6.0")):
+    for name, minimum in PACKAGE_MINIMUMS:
         matches = [package for package in packages if package_name(package) == name]
         if len(matches) != 1 or not valid_package(matches[0], name, minimum):
             errors.append(f"{name} must use its remote up-to-next-major-version requirement from {minimum}.")
@@ -35,7 +41,7 @@ def check_project(path, check):
         target = matches[0]
         all_links = {product["name"] for product in target["members"] + target["frameworks"]} | target["files"]
         if name == "Cookle":
-            for product_name, minimum in (("MHPlatform", "1.24.0"), ("MHUI", "2.6.0")):
+            for product_name, minimum in PACKAGE_MINIMUMS:
                 for edge in ("members", "frameworks"):
                     products = [product for product in target[edge] if product["name"] == product_name]
                     if len(products) != 1 or not valid_package(products[0]["package"], product_name, minimum):
@@ -54,17 +60,34 @@ def valid_package(package, name, minimum):
             package.get("version") == {"up-to-next-major-version": minimum})
 
 
+def check_pins(path):
+    pins = json.loads(path.read_text())["pins"]
+    errors = []
+    for name, minimum in PACKAGE_MINIMUMS:
+        states = [pin["state"] for pin in pins if pin["identity"] == name.lower()]
+        if len(states) != 1 or "branch" in states[0]:
+            errors.append(f"{path} must pin one released version of {name}.")
+            continue
+        version = states[0].get("version", "")
+        lower = tuple(map(int, minimum.split(".")))
+        if re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version):
+            parts = tuple(map(int, version.split(".")))
+            if parts[0] == lower[0] and parts >= lower:
+                continue
+        errors.append(f"{name} must resolve within {minimum}..<{lower[0] + 1}.0.0 in {path}.")
+    return errors
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project")
     parser.add_argument("--check", choices=("packages", "swiftlint", "test-posture"), default="packages")
-    parser.add_argument("--path-only", action="store_true")
+    parser.add_argument("--resolved", type=Path, help="Also check consumer package pins in this Package.resolved.")
     arguments = parser.parse_args()
     try:
-        if arguments.path_only:
-            print(project_file(arguments.project))
-            return 0
         errors = check_project(arguments.project, arguments.check)
+        if arguments.resolved:
+            errors.extend(check_pins(arguments.resolved))
     except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError, AttributeError) as error:
         print(f"Cannot inspect Xcode project configuration: {error}", file=sys.stderr)
         return 1
