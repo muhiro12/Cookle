@@ -70,7 +70,7 @@ private extension DataImportRecipeConflictView {
 
     func candidateFooter(_ candidate: CookleDataImportReview.RecipeCandidate) -> String {
         let usage = String(localized: "Shown in \(candidate.diaryMealRowCount) diary meals.")
-        guard candidate.isIdenticalToBackup else {
+        guard candidate.isIdenticalToBackup, conflict.backup.omittedPhotoCount == nil else {
             return usage
         }
 

@@ -130,7 +130,7 @@ mode and time changes replace managed requests within the existing 14-day horizo
   intents. Source and tests are organized by capability.
 - `Widgets/` – home-screen widget extension target built on top of
   `CookleLibrary`.
-- `Watch/` – watch companion target for the active cooking session.
+- `Watch/` – watch companion for reading recently opened recipes.
 - `MHPlatform` – shared app-runtime package family. The `Cookle` app
   intentionally adopts the default `MHPlatform` umbrella surface, while
   `CookleLibrary` stays on `MHPlatformCore` for core-safe shared logic.
@@ -144,8 +144,7 @@ mode and time changes replace managed requests within the existing 14-day horizo
 - `Designs/Overviews/` – current project snapshot and product overview.
 - `CookleLibrary/Tests/Default/` – package tests for public Operations contracts,
   reusable utilities, preferences, photo sources, and shared sub-object logic.
-- `ci_scripts/` – automation helpers used by Xcode Cloud and CI pipelines to
-  inject secrets and configure the build environment.
+- `ci_scripts/` – Xcode Cloud setup and local repository checks.
 
 ## Technology stack
 
@@ -160,13 +159,13 @@ mode and time changes replace managed requests within the existing 14-day horizo
 - MHPlatform 1.x using the current consumer boundaries: the `Cookle` app target
   stays on the default `MHPlatform` umbrella, `CookleLibrary` stays on
   `MHPlatformCore`, and the repository keeps MHPlatform on the
-  `1.22.0..<2.0.0` range for consent-managed ads, native ad layouts, the
+  `1.24.0..<2.0.0` range for consent-managed ads, native ad layouts, the
   synchronous preference registry, and shared remote-update evaluation.
 - MHUI `2.6.0..<3.0.0` through the full `MHUI` product. The main app applies
   the neutral standard root theme and its native appearance once, keeping
   Cookle's orange accent app-owned as the native control tint. Product
   collections and editors use MHUI content List/Form presentation,
-  recipe/cooking/diary/photo screens use stack composition, and settings and
+  recipe/diary/photo screens use stack composition, and settings and
   diagnostics keep native grouping and row geometry with MHUI's themed canvas
   and row surfaces. The Settings sidebar keeps native row backgrounds so
   selected navigation links retain the system's text/background contrast.
@@ -185,70 +184,23 @@ mode and time changes replace managed requests within the existing 14-day horizo
 
 ## Architecture rules
 
-Cookle follows Apple's app architecture closely, but keeps reusable logic in the
-shared package so multiple targets can call the same workflows.
+SwiftUI views and App Intents send commands through the app's workflow
+services. `CookleLibrary` Operations own the shared mutation and report its
+effects. The app interprets those effects to refresh widgets, reschedule
+notifications, or request a review. Widgets and App Intents also use the
+library's queries and route vocabulary.
 
-Primary records:
-
-- [Architecture guide](Designs/Architecture/ARCHITECTURE_GUIDE.md), including
-  [live SwiftData read ownership](Designs/Architecture/ARCHITECTURE_GUIDE.md#live-app-data-flow)
-- [Shared service design](Designs/Architecture/shared-service-design.md)
-- [ADR 0001](Designs/Decisions/0001-adopt-shared-services-and-workflow-adapters.md)
-- [Deletion policy audit](Designs/Overviews/cookle-data-deletion-policy-audit.md)
-- [ADR 0007](Designs/Decisions/0007-adapt-incomes-june-boundaries.md)
-- [ADR 0008](Designs/Decisions/0008-adopt-package-consumer-boundaries.md)
-- [ADR 0009](Designs/Decisions/0009-adopt-full-mhui-in-main-app.md)
-- [ADR 0010](Designs/Decisions/0010-evaluate-mhui-for-companion-surfaces.md)
-- [iPhone Duo adaptation](Designs/Architecture/iphone-duo-adaptation.md)
-- [Platform defaults and navigation review](Designs/Architecture/platform-defaults-and-navigation-review.md)
-
-- `CookleLibrary` owns shared SwiftData models, public `*Operations` facades,
-  predicates, queries, validation, mutations, migrations, and route helpers.
-- MHPlatform consumer boundaries are explicit in this repo: `Cookle` is the
-  umbrella-app adopter, `CookleLibrary` stays on `MHPlatformCore`, and
-  `Widgets`/`Watch` stay off the umbrella.
-- MHUI consumer boundaries are explicit: only `Cookle` adopts full MHUI.
-  `CookleLibrary` stays presentation-free and Widgets retains native WidgetKit
-  composition. Watch adoption is deferred after a failed MHUI 1.18 readability
-  comparison. Companion targets and App Intent implementations currently stay
-  off MHUI/MHDesign dependencies; future adoption is evaluated per surface.
-- The app uses `MHAppRuntimeBootstrap(configuration:routePipeline:lifecyclePlan:)`
-  with MHPlatform's default StoreKit, ads, and license adapters. The standard
-  subscription section and transaction observer share one StoreKitWrapper store,
-  which reports verified entitlements to the runtime during the session.
-  Cookle observes `premiumStatus` for iCloud policy and purchase-screen navigation;
-  it does not read StoreKit entitlements independently.
-- Ordinary package regression tests stay in `CookleLibrary/Tests/Default`;
-  synthetic future-schema observations stay in `CookleLibrary/Tests/SchemaResearch`.
-- The repository does not maintain a separate `CookleTests` unit test target;
-  app adapters are verified through `Cookle` builds plus shared-library tests.
-- The `Cookle` app target owns workflow services such as
-  `RecipeActionService`, `DiaryActionService`, `PhotoActionService`,
-  `TagActionService`, and `SettingsActionService` that add app-only side
-  effects after shared mutations.
-- The root `CookleAppAssembly` centralizes model-container wiring, app service
-  graph assembly, runtime bootstrap, and environment injection for the live app
-  and SwiftUI previews.
-- App startup and foreground refreshes are driven through
-  `MHAppRuntimeBootstrap` and `MHAppRuntimeLifecyclePlan` instead of ad-hoc
-  `scenePhase` handlers.
-- SwiftUI views and App Intents call workflow services for commands instead of
-  mutating models directly, and delivery surfaces call `*Operations` facades
-  instead of service collaborators for shared business use cases.
-- Live search uses feature-owned `@Query` with the shared `RecipePredicate`
-  and `RecipeOperations.browse` ordering. `RecipeOperations.search` exposes
-  the same matching and ordering for one-shot intent and widget reads.
-- Route parsing and execution stay shared so deep links, widgets, and intents
-  speak the same navigation language through a single `MHAppRoutePipeline`.
-- Mutation follow-up uses `MHMutationWorkflow.runThrowing(..., adapterValue:)`,
-  `MHMutationProjectionStrategy`, and `MHReviewFlow` instead of app-local
-  wrapper layers around successful mutations.
-- App-owned preference persistence extends `MHPreferenceDescriptors`, and the
-  repository keeps `CookleUserDefaultsKeys` as the central key catalog plus a
-  single known-descriptor catalog for lifecycle cleanup and storage audits.
-- Route meaning, notification copy and delivery meaning, review eligibility,
-  and mutation-effect interpretation remain app-owned even when orchestration
-  uses MHPlatform shells.
+- [Architecture guide](Designs/Architecture/ARCHITECTURE_GUIDE.md) covers
+  target boundaries, [live SwiftData reads](Designs/Architecture/ARCHITECTURE_GUIDE.md#live-app-data-flow),
+  and [mutation effects](Designs/Architecture/ARCHITECTURE_GUIDE.md#mutationoutcome-contract).
+- [Shared service design](Designs/Architecture/shared-service-design.md) explains
+  where a new feature's logic belongs. The [decision records](Designs/Decisions)
+  explain the reasoning behind these boundaries.
+- [Deletion policy](Designs/Overviews/cookle-data-deletion-policy-audit.md)
+  covers the effect of deleting each kind of persisted record.
+- [Platform defaults and navigation](Designs/Architecture/platform-defaults-and-navigation-review.md)
+  and [iPhone Duo adaptation](Designs/Architecture/iphone-duo-adaptation.md)
+  cover platform-specific presentation decisions.
 
 ## Data model overview
 
@@ -345,11 +297,25 @@ Universal Links require Apple App Site Association (AASA) deployment for
   confirmation dialogs.
 - Cookle reads its shared configuration from
   [MHAppConfig](https://raw.githubusercontent.com/muhiro12/MHAppConfig/main/cookle/app.json).
+  MHPlatform 1.24 requires `schemaVersion: 1` in both the envelope and
+  `features.remoteUpdate`. The policy revision changes only when the policy changes.
   The initial revision has no minimum version or scheduled requirement.
   MHPlatform owns decoding, immutable revisions, retained evidence, and
   identity-validated publication checks in the Japanese storefront. Startup and
   foreground transitions restore and refresh the same controller used by the
   app and shortcuts. The first headless mutation also restores cached evidence.
+- Cookle also reads `features.announcements` from that request on launch and
+  foreground refresh. An active notice appears above the main tabs. Tap its
+  title to read all current notices in publication order. The app selects
+  plain text for its language and filters by the installed marketing version
+  and publication dates. While the app stays open, the banner and its detail
+  list recheck visibility every minute. Schedule notices for at least a full
+  minute. A fetched feed can be displayed for up to 24 hours in the current
+  app session. An empty, removed, or invalid section clears it on refresh.
+  To publish or withdraw a notice after release, update the announcement
+  section of `cookle/app.json` in MHAppConfig. Keep the update policy revision
+  when editing only notices. See the
+  [publication format and validation steps](https://github.com/muhiro12/MHPlatform/blob/1.24.0/Designs/Architecture/announcements.md#publication-format).
 - A confirmed required update blocks user-data mutations, including imports,
   replacement, and deletion. The update notice can be dismissed to keep reading
   and exporting. Missing, expired, or unavailable evidence allows offline editing;
@@ -418,9 +384,10 @@ rediscover and restore its destination. Report any restoration failure.
 
 - Run the complete `CookleLibrary` test plan for ordinary regression checks.
   It contains all `CookleLibraryTests` and requires zero raw warnings.
-- Run the complete `CookleSchemaResearch` plan for the two synthetic future-store
-  observations in `CookleSchemaResearchTests`. Run it initially and again when
-  the declared schema, storage, model, dependency, or fixture inputs change, or
+- Run the complete `CookleSchemaResearch` plan for the synthetic future-store
+  observations and the V2-to-V1 downgrade case in `CookleSchemaResearchTests`.
+  Run it initially and again when the declared schema, storage, model,
+  dependency, or fixture inputs change, or
   when Xcode, Swift, the Simulator SDK, or the test runtime changes.
   The input scope is recorded in `ci_scripts/schema_research.json`.
   Preserve its raw logs, diagnostic counts, native results, and assertion meaning.
@@ -458,12 +425,8 @@ rediscover and restore its destination. Report any restoration failure.
   Watch product linkage changes also require a `Cookle` embedding-target build.
 - For runtime or UI-sensitive checks, add a targeted run, runtime-log review,
   Preview rendering when appropriate, and live UI or screenshot evidence.
-- Run retained repository rule checks when the changed code affects their
-  static boundaries; they complement Xcode-native build/test evidence:
-
-  ```bash
-  bash ci_scripts/tasks/check_repository_rules.sh
-  ```
+- For changes to a static boundary, run the
+  [repository checks](#continuous-integration).
 
 ### Local subscription integration checks
 
@@ -498,57 +461,22 @@ integration investigation.
 Follow existing Swift source style and the repository SwiftLint configuration.
 Markdown follows the [markdownlint rules](https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md).
 
-- `ci_scripts/ci_post_clone.sh` adjusts Xcode defaults for plugin validation
-  inside automated builds.
+Xcode Cloud runs formal builds, tests, and archives. Its post-clone hook
+(`ci_scripts/ci_post_clone.sh`) configures Xcode's package plugin validation.
+Local checks use the SwiftLint binary supplied by the project's
+`SimplyDanny/SwiftLintPlugins` package.
 
-The repository contract is Xcode-native-first:
-Direct entrypoints live in `ci_scripts/tasks/`, shared shell helpers live in
-`ci_scripts/lib/`, and `ci_scripts/ci_post_clone.sh` is reserved for external
-post-clone CI setup.
+- Diagnose prerequisites with
+  `bash ci_scripts/tasks/check_environment.sh --profile rules`.
+- Apply SwiftLint fixes after Swift edits with
+  `bash ci_scripts/tasks/format_swift.sh`.
+- Run SwiftLint alone with `bash ci_scripts/tasks/lint_swift.sh`.
+- Run SwiftLint and the static architecture checks with
+  `bash ci_scripts/tasks/check_repository_rules.sh`.
 
-- The available Xcode-native integration owns Apple build, test, run,
-  Simulator, runtime-log, Preview, live UI, and screenshot evidence.
-- `bash ci_scripts/tasks/check_environment.sh --profile <swiftlint|rules>`
-  diagnoses missing local prerequisites before retained shell checks.
-- `bash ci_scripts/tasks/format_swift.sh` is the explicit SwiftLint autofix
-  step to run after Swift edits.
-- `bash ci_scripts/tasks/check_repository_rules.sh` runs retained SwiftLint and
-  static architecture checks that are not naturally covered by the available
-  Xcode-native integration.
-- Xcode Cloud owns formal CI builds, tests, and archives.
-- Release UI smoke auditing is intentionally separate from the normal verify
-  gate. Use the global `$xcode-ui-smoke-auditor` skill and the
-  [release UI smoke audit guide](Designs/Architecture/release-ui-smoke-audit.md)
-  when a release or UI-sensitive change needs live Simulator evidence.
-
-SwiftLint is resolved from the `SimplyDanny/SwiftLintPlugins` package declared
-in `Cookle.xcodeproj`. The repository scripts do not require a separately
-installed `swiftlint` binary on your `PATH`.
-
-Before running retained repository rules, diagnose the local prerequisites:
-
-```sh
-bash ci_scripts/tasks/check_environment.sh --profile rules
-```
-
-After Swift edits, run the explicit autofix step:
-
-```sh
-bash ci_scripts/tasks/format_swift.sh
-```
-
-Then run retained repository rules:
-
-```sh
-bash ci_scripts/tasks/check_repository_rules.sh
-```
-
-If you prefer to run the SwiftLint steps directly:
-
-```sh
-bash ci_scripts/tasks/format_swift.sh
-bash ci_scripts/tasks/lint_swift.sh
-```
+For SwiftLint-only prerequisites, use the `swiftlint` profile. For Apple builds
+and runtime checks, see [Testing](#testing). For release or UI-sensitive
+changes, follow the [release UI smoke audit guide](Designs/Architecture/release-ui-smoke-audit.md).
 
 ## Build output layout
 

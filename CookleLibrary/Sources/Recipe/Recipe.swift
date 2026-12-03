@@ -9,12 +9,12 @@ import Foundation
 import SwiftData
 
 /// Persisted recipe aggregate with ordered child rows and diary backlinks.
-public typealias Recipe = CookleSchemaV1.Recipe
+public typealias Recipe = CookleSchemaV2.Recipe
 
 // SwiftData macros require explicit public access on the model declaration.
 // swiftlint:disable:next extension_access_modifier
-extension CookleSchemaV1 {
-    /// Frozen V1 model; evolve stored properties in a new schema version.
+extension CookleSchemaV2 {
+    /// Current persistent model.
     @Model
     nonisolated public final class Recipe {
         /// Display name shown anywhere the recipe is listed or shared.
@@ -47,6 +47,11 @@ extension CookleSchemaV1 {
         @Relationship(deleteRule: .cascade, inverse: \DiaryObject.recipe)
         public private(set) var diaryObjects = [DiaryObject]?.some([])
 
+        /// Number of recorded openings of recipe detail.
+        public private(set) var viewCount = Int.zero
+        /// Only represents a recorded view when viewCount is positive.
+        public private(set) var lastViewedTimestamp = Date.now
+
         /// Timestamp captured when the recipe is first inserted.
         public private(set) var createdTimestamp = Date.now
         /// Timestamp refreshed whenever editable recipe content changes.
@@ -74,7 +79,9 @@ extension CookleSchemaV1 {
         static func restore(
             context: ModelContext,
             content: RecipeContent,
-            timestamps: PersistentTimestamps
+            timestamps: PersistentTimestamps,
+            viewCount: Int = .zero,
+            lastViewedTimestamp: Date? = nil
         ) -> Recipe {
             let recipe = create(
                 context: context,
@@ -82,12 +89,25 @@ extension CookleSchemaV1 {
             )
             recipe.createdTimestamp = timestamps.created
             recipe.modifiedTimestamp = timestamps.modified
+            recipe.viewCount = viewCount
+            recipe.lastViewedTimestamp = lastViewedTimestamp ?? timestamps.created
             return recipe
+        }
+
+        func recordView(at date: Date) {
+            if viewCount < Int.max {
+                viewCount += 1
+            }
+            lastViewedTimestamp = date
         }
 
         /// Replaces editable recipe content, rebuilds derived relations, and refreshes `modifiedTimestamp`.
         public func update(content: RecipeContent) {
-            apply(content)
+            update(content: content, preservingPhotos: false)
+        }
+
+        func update(content: RecipeContent, preservingPhotos: Bool) {
+            apply(content, preservingPhotos: preservingPhotos)
             self.modifiedTimestamp = .now
         }
 
@@ -119,10 +139,12 @@ extension Recipe {
         )
     }
 
-    private func apply(_ content: RecipeContent) {
+    private func apply(_ content: RecipeContent, preservingPhotos: Bool = false) {
         self.name = content.name
-        self.photos = content.photos.compactMap(\.photo)
-        self.photoObjects = content.photos
+        if preservingPhotos == false {
+            self.photos = content.photos.compactMap(\.photo)
+            self.photoObjects = content.photos
+        }
         self.servingSize = content.servingSize
         self.cookingTime = content.cookingTime
         self.ingredients = content.ingredients.compactMap(\.ingredient)

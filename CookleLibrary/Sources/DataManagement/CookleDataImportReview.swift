@@ -12,7 +12,7 @@ import SwiftData
 /// recipe names and diary calendar days, and equality uses content.
 public struct CookleDataImportReview: Equatable, Sendable {
     /// One photo as shown when comparing recipe versions.
-    public struct PhotoSnapshot: Equatable, Sendable {
+    public struct PhotoSnapshot: Hashable, Sendable {
         /// Image bytes for display.
         public let data: Data
         /// Stored photo source identifier.
@@ -23,10 +23,15 @@ public struct CookleDataImportReview: Equatable, Sendable {
         public static func == (lhs: Self, rhs: Self) -> Bool {
             lhs.digest == rhs.digest && lhs.sourceID == rhs.sourceID
         }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(digest)
+            hasher.combine(sourceID)
+        }
     }
 
     /// One ingredient row as shown when comparing recipe versions.
-    public struct IngredientSnapshot: Equatable, Sendable {
+    public struct IngredientSnapshot: Hashable, Sendable {
         /// Ingredient name.
         public let name: String
         /// Amount text.
@@ -34,7 +39,7 @@ public struct CookleDataImportReview: Equatable, Sendable {
     }
 
     /// Comparable content of one recipe version.
-    public struct RecipeSnapshot: Equatable, Sendable {
+    public struct RecipeSnapshot: Hashable, Sendable {
         /// Recipe name.
         public let name: String
         /// Number of servings; zero when unknown.
@@ -50,7 +55,23 @@ public struct CookleDataImportReview: Equatable, Sendable {
         /// Recipe note.
         public let note: String
         /// Photos in recipe order.
-        public let photos: [PhotoSnapshot]
+        public internal(set) var photos: [PhotoSnapshot]
+        /// Number of source photo references when their image bytes were excluded.
+        public internal(set) var omittedPhotoCount: Int?
+
+        var excludingPhotoData: Self {
+            var content = self
+            content.photos = []
+            content.omittedPhotoCount = nil
+            return content
+        }
+
+        func matchesImportedContent(_ imported: Self) -> Bool {
+            if imported.omittedPhotoCount != nil {
+                return excludingPhotoData == imported.excludingPhotoData
+            }
+            return self == imported
+        }
     }
 
     /// A current recipe the imported recipe could correspond to.
@@ -85,6 +106,7 @@ public struct CookleDataImportReview: Equatable, Sendable {
         /// Name of the recipe the row shows.
         public let recipeName: String
         let recipeID: PersistentIdentifier?
+        var fileRecipeID: String?
     }
 
     /// Comparable content of one diary day.
@@ -121,15 +143,20 @@ public struct CookleDataImportReview: Equatable, Sendable {
     /// Imported diaries on days without a current diary, which will be added.
     public let newDiaryCount: Int
     /// Imported diaries identical to the current diary of their day, left unchanged.
-    public let unchangedDiaryCount: Int
+    public var unchangedDiaryCount: Int {
+        matchingDays.count - diaryConflicts.count
+    }
     /// Recipe collisions that each need a choice.
     public let recipeConflicts: [RecipeConflict]
     /// Diary day collisions that each need a choice.
-    public let diaryConflicts: [DiaryConflict]
+    public var diaryConflicts: [DiaryConflict] {
+        diaryConflicts(for: [:])
+    }
+
+    let matchingDays: [DiaryConflict]
 
     let archiveIdentity: Data
     let unchangedRecipeTargets: [String: PersistentIdentifier]
-    let unchangedDiaryTargets: [String: PersistentIdentifier]
 
     /// Indicates whether anything needs a choice before importing.
     public var hasConflicts: Bool {

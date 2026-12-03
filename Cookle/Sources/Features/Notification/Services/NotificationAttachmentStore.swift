@@ -99,7 +99,7 @@ nonisolated private extension NotificationAttachmentStore {
         #endif
         let baseDirectoryURL: URL
         if let appGroupURL = fileManager.containerURL(
-            forSecurityApplicationGroupIdentifier: CookleSharedPreferences.appGroupIdentifier
+            forSecurityApplicationGroupIdentifier: UserDefaults.appGroupIdentifier
         ) {
             baseDirectoryURL = appGroupURL
         } else {

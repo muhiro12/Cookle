@@ -9,12 +9,12 @@ import Foundation
 import SwiftData
 
 /// Persisted ingredient tag reused across recipe forms, search, and filtering.
-public typealias Ingredient = CookleSchemaV1.Ingredient
+public typealias Ingredient = CookleSchemaV2.Ingredient
 
 // SwiftData macros require explicit public access on the model declaration.
 // swiftlint:disable:next extension_access_modifier
-extension CookleSchemaV1 {
-    /// Frozen V1 model; evolve stored properties in a new schema version.
+extension CookleSchemaV2 {
+    /// Current persistent model.
     @Model
     nonisolated public final class Ingredient: Tag {
         /// Canonical ingredient label shown in recipe forms and search results.

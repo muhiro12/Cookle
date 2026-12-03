@@ -61,7 +61,9 @@ private extension DataImportRecipeSnapshotSection {
     }
 
     @ViewBuilder var photosRow: some View {
-        if snapshot.photos.isEmpty {
+        if let count = snapshot.omittedPhotoCount {
+            LabeledContent("Photos in Original Recipe", value: count.formatted())
+        } else if snapshot.photos.isEmpty {
             LabeledContent("Photos", value: String(localized: "None"))
         } else {
             VStack(alignment: .leading) {

@@ -17,7 +17,7 @@ extension CookleDataArchiveService {
             archive.categories.map(\.id)
         )
         let photoIDs = try uniqueIDs(
-            archive.photos.map(\.id)
+            archive.omitsPhotoData ? archive.omittedPhotoIDs : archive.photos.map(\.id)
         )
         let recipeIDs = try uniqueIDs(
             archive.recipes.map(\.id)

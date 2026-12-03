@@ -27,7 +27,7 @@ Evidence labels:
 ### Recipes, diary entries, ingredients, categories
 
 Stored by SwiftData in the app-group container shared by the iOS app and
-widgets. The Watch app holds cooking-session snapshots delivered through
+widgets. The Watch app holds cached recent recipes delivered through
 WatchConnectivity; it does not open this store. When the iCloud setting is on,
 the same store is configured
 with `cloudKitDatabase: .automatic` and synchronizes through the user's own
@@ -230,7 +230,7 @@ for the disclosure work, not a defect claim.
 4. **The Watch and widget privacy manifests declare user-defaults reasons only**
    (`CA92.1`/`1C8F.1` and `1C8F.1` respectively). The Widgets extension reads
    the shared store; the Watch
-   receives snapshots through WatchConnectivity. Manifest contents alone do
+   receives recent recipes through WatchConnectivity. Manifest contents alone do
    not prove that all required-reason API usage is covered. `[source confirmed]`
 
 ## 3) Published policy compared with this inventory

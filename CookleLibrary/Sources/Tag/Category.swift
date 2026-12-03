@@ -9,12 +9,12 @@ import Foundation
 import SwiftData
 
 /// Persisted category tag used to group and filter recipes.
-public typealias Category = CookleSchemaV1.Category
+public typealias Category = CookleSchemaV2.Category
 
 // SwiftData macros require explicit public access on the model declaration.
 // swiftlint:disable:next extension_access_modifier
-extension CookleSchemaV1 {
-    /// Frozen V1 model; evolve stored properties in a new schema version.
+extension CookleSchemaV2 {
+    /// Current persistent model.
     @Model
     nonisolated public final class Category: Tag {
         /// Canonical category label shown in forms, filters, and recipe detail.

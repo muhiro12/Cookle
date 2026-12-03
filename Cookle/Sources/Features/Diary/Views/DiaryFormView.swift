@@ -10,7 +10,7 @@ import SwiftData
 import SwiftUI
 
 struct DiaryFormView: View {
-    @State private var model: DiaryFormModel
+    @State private var model = DiaryFormModel()
     @State private var isDiscardChangesConfirmationPresented = false
     @State private var isRestoreDraftConfirmationPresented = false
 
@@ -23,8 +23,6 @@ struct DiaryFormView: View {
 
     @Environment(Diary.self)
     private var diary: Diary?
-
-    private let prefill: DiaryFormPrefill?
 
     var body: some View {
         @Bindable var model = model
@@ -76,8 +74,7 @@ struct DiaryFormView: View {
         }
         .task {
             model.applyInitialValues(
-                diary: diary,
-                prefill: prefill
+                diary: diary
             )
             model.activateSnapshotPersistence(
                 diary: diary
@@ -160,14 +157,6 @@ struct DiaryFormView: View {
             }
             .disabled(model.isSaving || model.canSave == false)
         }
-    }
-
-    init(
-        prefill: DiaryFormPrefill? = nil,
-        persistsDraft: Bool = true
-    ) {
-        self.prefill = prefill
-        _model = .init(initialValue: DiaryFormModel(persistsSnapshot: persistsDraft))
     }
 }
 

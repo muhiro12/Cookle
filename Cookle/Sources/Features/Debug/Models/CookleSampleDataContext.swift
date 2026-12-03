@@ -19,10 +19,8 @@ enum CookleSampleDataContext {
         let assembly = CookleAppAssemblyFactory.capture(modelContainer: samples.container)
         CookleCaptureConfiguration.screen.apply(
             to: assembly.navigationModel,
-            cookingSessionStore: assembly.cookingSessionStore,
             primaryRecipe: samples.recipe(for: .spaghettiCarbonara),
-            diaries: samples.diaries,
-            baseDate: baseDate
+            diaries: samples.diaries
         )
         return assembly
     }

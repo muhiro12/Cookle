@@ -47,29 +47,14 @@ struct WidgetStaleSelectionTests {
         try withDiskStore { url in
             let context = try makeContext(at: url)
             let recipe = makeRecipe(context: context, name: "Curry")
+            _ = RecipeOperations.recordLastOpenedRecipeWithOutcome(recipe)
             try context.save()
-            let identifier = RecipeStableIdentifierCodec.stableIdentifier(for: recipe)
-
-            #expect(
-                try RecipeService.lastOpenedRecipe(
-                    context: context,
-                    lastOpenedRecipeID: identifier
-                ) != nil
-            )
+            #expect(try RecipeOperations.lastOpenedRecipe(context: makeContext(at: url))?.name == "Curry")
 
             _ = RecipeOperations.deleteWithOutcome(context: context, recipe: recipe)
             try context.save()
-
-            // The preference still holds the identifier after the delete, so
-            // the nil has to come from the lookup rather than from the absence
-            // of a stored value.
             let widgetContext = try makeContext(at: url)
-            #expect(
-                try RecipeService.lastOpenedRecipe(
-                    context: widgetContext,
-                    lastOpenedRecipeID: identifier
-                ) == nil
-            )
+            #expect(try RecipeOperations.lastOpenedRecipe(context: widgetContext) == nil)
         }
     }
 
@@ -120,21 +105,6 @@ private extension WidgetStaleSelectionTests {
     enum Value {
         static let servingSize = 1
         static let cookingTimeMinutes = 10
-    }
-
-    func withDiskStore(_ body: (URL) throws -> Void) throws {
-        let directory = try persistentTestDirectory(fileManager: .default)
-        try body(directory.appendingPathComponent("store.sqlite"))
-    }
-
-    func makeContext(at url: URL) throws -> ModelContext {
-        let container = try ModelContainerFactory.makeModelContainer(
-            url: url,
-            cloudKitDatabase: .none
-        )
-        let context = ModelContext(container)
-        context.autosaveEnabled = false
-        return context
     }
 
     func makeRecipe(context: ModelContext, name: String) -> Recipe {

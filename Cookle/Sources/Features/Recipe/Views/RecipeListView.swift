@@ -9,10 +9,6 @@ struct RecipeListView: View {
         static let isRecipeBrowseSortAscendingKey = "C2hL9rTa"
     }
 
-    private struct CookingPresentation: Identifiable {
-        let id = UUID()
-    }
-
     @Environment(\.isPresented)
     private var isPresented
     @Environment(\.modelContext)
@@ -24,21 +20,15 @@ struct RecipeListView: View {
 
     @AppStorage(
         \.recipeBrowseSortSelection,
-        default: RecipeBrowseSortSelection.alphabeticalAscending.rawValue
+        default: RecipeBrowseSortSelection.recentlyViewedDescending.rawValue
     )
     private var recipeBrowseSortSelectionRawValue
-    @State private var cookingPresentation: CookingPresentation?
 
     private let addRecipeTip = AddRecipeTip()
 
     var body: some View {
         contentView()
             .cookleTopLevelNavigationChrome("Recipes")
-            .fullScreenCover(item: $cookingPresentation) { _ in
-                NavigationStack {
-                    CookingSessionView()
-                }
-            }
             .toolbar {
                 if !allRecipes.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -68,12 +58,14 @@ private extension RecipeListView {
     var recipeListView: some View {
         List(selection: $recipe) {
             MHContainerContent {
-                if let topReturnTarget {
+                if let lastOpenedRecipe = try? RecipeOperations.lastOpenedRecipe(context: context) {
                     Section {
                         RecipeTopReturnButton(
-                            target: topReturnTarget
+                            recipeName: lastOpenedRecipe.name
                         ) {
-                            handleTopReturnTap()
+                            if let currentRecipe = try? RecipeOperations.lastOpenedRecipe(context: context) {
+                                $recipe.cookleSelectForNavigation(currentRecipe)
+                            }
                         }
                     }
                 }
@@ -125,7 +117,7 @@ private extension RecipeListView {
                 isAscending: legacyIsRecipeBrowseSortAscending
             )
         }
-        return .alphabeticalAscending
+        return .recentlyViewedDescending
     }
 
     var recipeBrowseSortModeBinding: Binding<RecipeBrowseSortMode> {
@@ -164,16 +156,6 @@ private extension RecipeListView {
         )
     }
 
-    var topReturnTarget: RecipeTopReturnTarget? {
-        do {
-            return try RecipeOperations.topReturnTarget(
-                context: context
-            )
-        } catch {
-            return nil
-        }
-    }
-
     var sortMenu: some View {
         Menu {
             Picker("Sort", selection: recipeBrowseSortModeBinding) {
@@ -182,12 +164,13 @@ private extension RecipeListView {
                         .tag(sortMode)
                 }
             }
-            .pickerStyle(.menu)
+            .pickerStyle(.inline)
 
             Toggle("Ascending", isOn: recipeBrowseSortAscendingBinding)
         } label: {
             Label("Sort", systemImage: "arrow.up.arrow.down")
         }
+        .menuOrder(.fixed)
     }
 
     @ViewBuilder
@@ -205,48 +188,6 @@ private extension RecipeListView {
                 .labelStyle(.titleAndLargeIcon)
                 .environment(rowRecipe)
         }
-    }
-
-    func handleTopReturnTap() {
-        do {
-            guard let latestTarget = try RecipeOperations.topReturnTarget(
-                context: context
-            ) else {
-                return
-            }
-
-            switch latestTarget.kind {
-            case .activeCookingSession:
-                if let resolvedRecipe = try resolvedRecipe(
-                    for: latestTarget
-                ) {
-                    $recipe.cookleSelectForNavigation(
-                        resolvedRecipe
-                    )
-                }
-                cookingPresentation = .init()
-            case .lastOpenedRecipe:
-                guard let resolvedRecipe = try resolvedRecipe(
-                    for: latestTarget
-                ) else {
-                    return
-                }
-                $recipe.cookleSelectForNavigation(
-                    resolvedRecipe
-                )
-            }
-        } catch {
-            // Ignore stale targets and keep the list stable.
-        }
-    }
-
-    func resolvedRecipe(
-        for target: RecipeTopReturnTarget
-    ) throws -> Recipe? {
-        try RecipeStableIdentifierCodec.recipe(
-            from: target.recipeStableIdentifier,
-            context: context
-        )
     }
 
     func migrateLegacyRecipeBrowseSortSelectionIfNeeded() {

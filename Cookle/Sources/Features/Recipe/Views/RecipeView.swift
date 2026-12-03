@@ -13,10 +13,12 @@ import SwiftUI
 struct RecipeView: View {
     var isMealPlanningSelection = false
 
+    @Environment(\.modelContext)
+    private var context
+    @State private var recordedRecipeID: PersistentIdentifier?
+
     @Environment(Recipe.self)
     private var recipe
-    @Environment(CookingSessionStore.self)
-    private var cookingSessionStore
     @Environment(RecipeActionService.self)
     private var recipeActionService
     @Environment(CookleAppLogging.self)
@@ -29,13 +31,6 @@ struct RecipeView: View {
 
     @Environment(\.mhTheme)
     private var theme
-
-    #if DEBUG
-    /// Opens the cooking session for a capture run without simulated user interaction.
-    @State private var isCookingPresented = CookleCaptureConfiguration.presentsCooking
-    #else
-    @State private var isCookingPresented = false
-    #endif
 
     #if DEBUG
     /// Opens the edit form for a capture run without simulated user interaction.
@@ -51,11 +46,8 @@ struct RecipeView: View {
                 servingSize: recipe.servingSize,
                 cookingTime: recipe.cookingTime
             )
-            MHActionGroup {
-                startCookingButton
-                    .buttonStyle(.mhPrimary)
-                AddRecipeToTodayDiaryButton()
-            }
+            AddRecipeToTodayDiaryButton()
+                .buttonStyle(.mhPrimary)
             recipeSections
             if !isMealPlanningSelection {
                 RecipeSecondaryActions()
@@ -69,11 +61,6 @@ struct RecipeView: View {
         .cookleWrappingLargeTitle(Text(recipe.name))
         .cookleRecipeEntityAnnotation(recipe)
         .cookleIdleTimerDisabled()
-        .fullScreenCover(isPresented: $isCookingPresented) {
-            NavigationStack {
-                CookingSessionView()
-            }
-        }
         #if DEBUG
         .task {
             presentCaptureRecipeFormIfNeeded()
@@ -86,12 +73,18 @@ struct RecipeView: View {
                 }
             }
         }
-        .task {
+        .task(id: recipe.persistentModelID) {
+            let identifier = recipe.persistentModelID
+            guard recordedRecipeID != identifier else {
+                return
+            }
+            recordedRecipeID = identifier
             do {
-                try await recipeActionService.recordOpenedRecipe(
-                    recipe
-                )
+                try await recipeActionService.recordOpenedRecipe(recipe, context: context)
             } catch {
+                if recordedRecipeID == identifier {
+                    recordedRecipeID = nil
+                }
                 let recipeLogger = logging.logger(
                     category: "RecipeDetail",
                     source: #fileID
@@ -112,11 +105,6 @@ struct RecipeView: View {
     NavigationStack {
         RecipeView()
             .environment(recipes[0])
-            .environment(
-                CookingSessionStore(
-                    persistsSnapshot: false
-                )
-            )
     }
 }
 
@@ -132,41 +120,6 @@ private extension RecipeView {
         if !isMealPlanningSelection {
             RecipeDiariesSection(presentation: .mhui)
         }
-    }
-
-    @ViewBuilder var startCookingButton: some View {
-        if !recipe.steps.isEmpty {
-            Button {
-                startOrResumeCooking()
-            } label: {
-                Label {
-                    Text(cookingButtonTitle)
-                } icon: {
-                    Image(systemName: "fork.knife.circle")
-                        .accessibilityHidden(true)
-                }
-            }
-        }
-    }
-
-    var cookingButtonTitle: String {
-        cookingSessionStore.isActiveSession(
-            for: recipe
-        )
-        ? String(localized: "Resume Cooking")
-        : String(localized: "Start Cooking")
-    }
-
-    func startOrResumeCooking() {
-        if cookingSessionStore.isActiveSession(
-            for: recipe
-        ) == false {
-            cookingSessionStore.startSession(
-                for: recipe
-            )
-        }
-
-        isCookingPresented = true
     }
 
     #if DEBUG

@@ -274,14 +274,12 @@ Cookle uses adaptive tab navigation.
 
 ### Watch Companion
 
-- The watch companion focuses on the currently active cooking session.
-- It shows the synced recipe title, current step progress, and a paged step
-  reader.
-- It offers quick timers, timer repeat/cancel actions, and step back/forward
-  controls directly on the watch.
-- It can end the active session from the watch.
-- The session snapshot is synchronized with the iPhone app through
-  `WatchConnectivity` application context updates.
+- Watch caches recipes viewed within 30 days of the last phone refresh, newest
+  first, within a 24 KB budget for offline reading.
+- Swipe horizontally between ingredients, numbered steps, and notes.
+  Each populated page scrolls vertically. Opening another recipe on iPhone
+  leaves the current Watch reading position alone.
+- iPhone sends catalog updates through WatchConnectivity after local changes.
 
 ### App Shortcuts and App Intents
 
@@ -432,8 +430,7 @@ content, photos, tags, and ordered sub-objects belong here rather than in
 
 `AppStorage` is the preferred SwiftUI surface for lightweight preference-style
 state. Outside SwiftUI, the app reaches the same storage through
-descriptor-backed `MHPreferenceStore`, `CooklePreferences`, and
-`CookleSharedPreferences`.
+descriptor-backed `MHPreferenceStore` and `CooklePreferences`.
 
 The app currently uses two app-owned `UserDefaults` domains:
 
@@ -469,7 +466,6 @@ consent namespaces. Other SDK keys are not enumerated and are still removed.
 | `recipeSuggestionNotificationMode` (`d4Hw9Cs6`) | `standard` | String: `off`, `fixed`, or `adaptive`; migrated from the legacy notification flag | Yes | Yes |
 | `adaptiveRecipeSuggestionState` (`b8Nm4Qp2`) | `standard` | JSON string: bounded first opens, learned minutes, and per-meal last use; device-local | Yes | Yes |
 | `MHPreferenceDescriptors.lastLaunchedAppVersion` | `standard` | App version marker | Yes | Yes |
-| `MHPreferenceDescriptors.lastOpenedRecipeID` | shared suite | Cross-target last-opened pointer | Yes | Yes |
 | `MHPreferenceDescriptors.pendingIntentDeepLinkURL` | shared suite | Temporary App Intent route handoff | Yes | Yes |
 | `loggingCurrentSession`, `loggingPreviousSession` | `standard` | Diagnostic log snapshots | Yes | Yes |
 | `diaryFormSnapshot`, `recipeFormSnapshot` | `standard` | Create-flow draft snapshots | Yes | Yes |
@@ -492,7 +488,7 @@ Recent cleanup intentionally does not rescue several retired keys:
 - `cookle.preferences.lifecycle-state`, because it was internal bookkeeping
   state
 - legacy standard-domain `lastOpenedRecipeID`, because it was only a low-value
-  last-opened pointer and the current owner is the shared suite
+  last-opened pointer and SwiftData now supplies viewing history
 
 This cleanup policy applies only to the app-owned standard domain and the
 app-group shared suite. It does not clean system-owned domains or the SwiftData
@@ -535,8 +531,8 @@ large custom abstraction layers.
 ### What belongs in `Watch`
 
 - watch-specific SwiftUI screens
-- watch-local cooking session presentation state
-- `WatchConnectivity` intake and reply flow for the active cooking session
+- watch-local recipe selection and reading position
+- `WatchConnectivity` intake of the recent recipe catalog
 
 ### Workflow Service Rule
 

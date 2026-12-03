@@ -25,6 +25,10 @@ struct RecipeBrowseSortSelectionTests {
             .init(.alphabeticalDescending, .alphabetical, false),
             .init(.recentlyCreatedAscending, .recentlyCreated, true),
             .init(.recentlyCreatedDescending, .recentlyCreated, false),
+            .init(.recentlyViewedAscending, .recentlyViewed, true),
+            .init(.recentlyViewedDescending, .recentlyViewed, false),
+            .init(.viewCountAscending, .viewCount, true),
+            .init(.viewCountDescending, .viewCount, false),
             .init(.madeCountAscending, .madeCount, true),
             .init(.madeCountDescending, .madeCount, false)
         ]

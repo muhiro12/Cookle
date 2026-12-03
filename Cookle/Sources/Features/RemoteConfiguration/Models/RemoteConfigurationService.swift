@@ -6,16 +6,31 @@ import Observation
 @MainActor
 @Observable
 final class RemoteConfigurationService {
+    typealias AnnouncementResponse = MHRemoteConfigResponse<MHRemoteConfigSection<MHAnnouncementFeed>>
+
+    let announcements = RemoteAnnouncementStore()
     let updates: RemoteUpdateOperations
+    private let announcementTask: Task<Void, Never>?
     private let logger: MHLogger
 
     var isUpdateRequired: Bool {
         updates.decision == .updateRequired
     }
 
-    init(updates: RemoteUpdateOperations, logger: MHLogger) {
+    init(
+        updates: RemoteUpdateOperations,
+        logger: MHLogger,
+        responses: AsyncStream<AnnouncementResponse>? = nil
+    ) {
         self.updates = updates
         self.logger = logger
+        announcementTask = responses.map { [announcements] responses in
+            Task {
+                for await response in responses {
+                    announcements.receive(response)
+                }
+            }
+        }
     }
 
     func load() async {
@@ -47,5 +62,9 @@ final class RemoteConfigurationService {
                 metadata: ["errorType": String(reflecting: type(of: error))]
             )
         }
+    }
+
+    deinit {
+        announcementTask?.cancel()
     }
 }

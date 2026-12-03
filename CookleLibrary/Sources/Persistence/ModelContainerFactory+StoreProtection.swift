@@ -14,12 +14,25 @@ extension ModelContainerFactory {
         }
         // Older widgets could create an empty destination before the app relocated.
         // Only replace a proven-empty store; preserve both copies on conflict or error.
-        let container = try makeReadOnlyContainer(url: currentURL)
-        let context = ModelContext(container)
-        for model in CookleMigrationPlan.currentSchema.models
-        where try containsRecords(model, context: context) {
-            throw CocoaError(.fileWriteFileExists)
+        var openError: (any Error)?
+        for version in CookleMigrationPlan.schemas.reversed() {
+            let container: ModelContainer
+            do {
+                container = try ModelContainer(
+                    for: .init(versionedSchema: version),
+                    configurations: .init(url: currentURL, allowsSave: false, cloudKitDatabase: .none)
+                )
+            } catch {
+                openError = error
+                continue
+            }
+            let context = ModelContext(container)
+            for model in version.models where try containsRecords(model, context: context) {
+                throw CocoaError(.fileWriteFileExists)
+            }
+            return
         }
+        throw openError ?? CocoaError(.fileReadUnknown)
     }
 
     private static func containsRecords<Model: PersistentModel>(

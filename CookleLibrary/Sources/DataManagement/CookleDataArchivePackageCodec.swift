@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import ImageIO
+import SwiftData
 import UniformTypeIdentifiers
 
 enum CookleDataArchivePackageCodec {
@@ -47,6 +48,13 @@ enum CookleDataArchivePackageCodec {
             limits: limits
         )
 
+        if archive.omitsPhotoData {
+            let data = try CookleDataArchiveService.encoder.encode(
+                CookleRecordsDocument(archive: archive)
+            )
+            try CookleDataArchivePackageValidator.validateRecordsData(data, limits: limits)
+            return .init(manifestData: data, photoFiles: [])
+        }
         let contents = try packageContents(
             from: archive.photos
         )
@@ -91,13 +99,16 @@ enum CookleDataArchivePackageCodec {
             package.manifestData,
             limits: limits
         )
-        try validateHeader(
-            try CookleDataArchiveService.decoder.decode(
-                Manifest.Header.self,
-                from: package.manifestData
-            )
-        )
-        let manifest = try CookleDataArchiveService.decoder.decode(
+        let header = try CookleDataArchiveService.decoder.decode(Manifest.Header.self, from: package.manifestData)
+        if header.format == CookleRecordsDocument.formatIdentifier {
+            if let photo = package.photoFiles.first {
+                throw CookleDataArchivePackageError.unexpectedPhotoFile(photo.filename)
+            }
+            return try validatedRecords(from: package.manifestData, calendar: calendar, limits: limits)
+        }
+        let decoder = CookleDataArchiveService.decoder
+        decoder.userInfo[.cookleSourceSchema] = try validatedVersion(header, expectedFormat: Manifest.formatIdentifier)
+        let manifest = try decoder.decode(
             Manifest.self,
             from: package.manifestData
         )
@@ -116,6 +127,24 @@ enum CookleDataArchivePackageCodec {
             calendar: calendar,
             limits: limits
         )
+        return archive
+    }
+
+    static func validatedRecords(
+        from data: Data,
+        calendar: Calendar,
+        limits: CookleDataArchiveResourceLimits
+    ) throws -> CookleDataArchive {
+        try Task.checkCancellation()
+        try CookleDataArchivePackageValidator.validateRecordsData(data, limits: limits)
+        let decoder = CookleDataArchiveService.decoder
+        let header = try decoder.decode(Manifest.Header.self, from: data)
+        decoder.userInfo[.cookleSourceSchema] = try validatedVersion(
+            header,
+            expectedFormat: CookleRecordsDocument.formatIdentifier
+        )
+        let archive = try decoder.decode(CookleRecordsDocument.self, from: data).archive
+        try CookleDataArchiveService.validate(archive, calendar: calendar, limits: limits)
         return archive
     }
 
@@ -209,10 +238,11 @@ enum CookleDataArchivePackageCodec {
 }
 
 private extension CookleDataArchivePackageCodec {
-    static func validateHeader(
-        _ header: Manifest.Header
-    ) throws {
-        guard header.format == Manifest.formatIdentifier else {
+    static func validatedVersion(
+        _ header: Manifest.Header,
+        expectedFormat: String
+    ) throws -> Schema.Version {
+        guard header.format == expectedFormat else {
             throw CookleDataArchivePackageError.unsupportedFormat(
                 header.format
             )
@@ -239,6 +269,7 @@ private extension CookleDataArchivePackageCodec {
                 header.schemaVersion
             )
         }
+        return version
     }
 
     static func photoFilenameStem(

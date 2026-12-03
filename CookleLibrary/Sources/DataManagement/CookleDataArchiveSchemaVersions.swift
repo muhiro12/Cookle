@@ -25,7 +25,8 @@ enum CookleDataArchiveSchemaVersions {
     /// Store-only schema history does not itself register a file reader.
     static var readable: [Schema.Version] {
         [
-            CookleSchemaV1.versionIdentifier
+            CookleSchemaV1.versionIdentifier,
+            CookleSchemaV2.versionIdentifier
         ]
     }
 

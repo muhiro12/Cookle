@@ -30,7 +30,7 @@ The ordinary Show tips again action remains available in Settings.
 Ordinary DEBUG startup opens `Application Support/CookleDevelopment/default.store`
 inside the app sandbox, with CloudKit disabled. It does not open, migrate, or
 fall back to the shared user database. A failure remains visible at startup.
-Development assemblies isolate cooking sessions and Watch delivery and disable
+Development assemblies isolate Watch delivery and disable
 Spotlight indexing. They use the existing development ad configuration without
 bypassing subscription entitlements.
 

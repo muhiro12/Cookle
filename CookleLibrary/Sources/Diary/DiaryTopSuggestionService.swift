@@ -14,8 +14,7 @@ enum DiaryTopSuggestionService {
     static func suggestion(
         context: ModelContext,
         now: Date = .now,
-        calendar: Calendar = .current,
-        lastOpenedRecipeID: String? = CookleSharedPreferences.string(for: \.lastOpenedRecipeID)
+        calendar: Calendar = .current
     ) throws -> DiaryTopSuggestion? {
         let diaryDate = calendar.startOfDay(for: now)
 
@@ -28,8 +27,7 @@ enum DiaryTopSuggestionService {
         }
 
         guard let recipe = try RecipeService.lastOpenedRecipe(
-            context: context,
-            lastOpenedRecipeID: lastOpenedRecipeID
+            context: context
         ) else {
             return nil
         }

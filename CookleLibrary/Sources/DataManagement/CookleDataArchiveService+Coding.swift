@@ -37,9 +37,12 @@ extension CookleDataArchiveService {
     }
 
     static func identifier<Model: PersistentModel>(
-        for model: Model,
+        for model: Model?,
         in identifiers: [PersistentIdentifier: String]
-    ) -> String? {
-        identifiers[model.persistentModelID]
+    ) throws -> String {
+        guard let model, let identifier = identifiers[model.persistentModelID] else {
+            throw CookleDataImportError.incompleteCurrentLibrary
+        }
+        return identifier
     }
 }

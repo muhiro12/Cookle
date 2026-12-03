@@ -17,7 +17,7 @@ struct DataImportConflictsView: View {
         Form {
             if let pendingImport = model.pendingImport {
                 recipeConflictsSection(pendingImport.review)
-                diaryConflictsSection(pendingImport.review)
+                diaryConflictsSection(pendingImport)
                 if pendingImport.hasIncompatibleChoices {
                     Section {
                         Text(
@@ -88,19 +88,20 @@ private extension DataImportConflictsView {
     }
 
     @ViewBuilder
-    func diaryConflictsSection(_ review: CookleDataImportReview) -> some View {
-        if review.diaryConflicts.isEmpty == false {
+    func diaryConflictsSection(_ pendingImport: PendingDataImport) -> some View {
+        let conflicts = pendingImport.diaryConflicts
+        if conflicts.isEmpty == false {
             Section {
-                ForEach(review.diaryConflicts) { conflict in
+                ForEach(conflicts) { conflict in
                     NavigationLink {
                         DataImportDiaryConflictView(
                             conflict: conflict,
-                            calendar: review.calendar,
+                            calendar: pendingImport.review.calendar,
                             choice: diaryChoice(for: conflict.id)
                         )
                     } label: {
                         conflictRow(
-                            title: DataImportChoiceCopy.day(conflict.day, calendar: review.calendar),
+                            title: DataImportChoiceCopy.day(conflict.day, calendar: pendingImport.review.calendar),
                             status: DataImportChoiceCopy.status(
                                 of: model.pendingImport?.selections.diaryChoices[conflict.id]
                             )
@@ -136,7 +137,11 @@ private extension DataImportConflictsView {
                 model.pendingImport?.selections.recipeChoices[conflictID]
             },
             set: { choice in
-                model.pendingImport?.selections.recipeChoices[conflictID] = choice
+                guard var pending = model.pendingImport else {
+                    return
+                }
+                pending.selections.selectRecipe(choice, for: conflictID, in: pending.review)
+                model.pendingImport = pending
             }
         )
     }

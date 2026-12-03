@@ -42,7 +42,7 @@ public enum CookleRouteURLBuilder {
         )
     }
 
-    private static func legacyCompatibleURL(
+    static func legacyCompatibleURL(
         route: CookleRoute,
         builtURL: URL?
     ) -> URL? {

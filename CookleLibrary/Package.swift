@@ -21,7 +21,7 @@ let kPackage = Package(
     dependencies: [
         .package(
             url: "https://github.com/muhiro12/MHPlatform",
-            "1.22.0"..<"2.0.0"
+            "1.24.0"..<"2.0.0"
         )
     ],
     targets: [
@@ -42,7 +42,8 @@ let kPackage = Package(
             dependencies: [
                 "CookleLibrary"
             ],
-            path: "Tests/Default"
+            path: "Tests/Default",
+            resources: [.copy("Fixtures/Cookle-4.2.cookle")]
         ),
         .testTarget(
             name: "CookleSchemaResearchTests",

@@ -5,8 +5,9 @@
   "normal_plan_path": "CookleLibrary/Tests/CookleLibrary.xctestplan",
   "plan_path": "CookleLibrary/Tests/CookleSchemaResearch.xctestplan",
   "cases": {
-    "CookleSchemaResearchTests/FutureSchemaResearchTests/opening_a_store_from_a_newer_schema_keeps_the_shared_records()": "The current schema reads shared Recipe data from a synthetic future store; this is a bounded runtime observation.",
-    "CookleSchemaResearchTests/FutureSchemaResearchTests/a_newer_schemas_own_records_are_lost_once_the_released_build_writes()": "Passing observes future-only data loss after a current-schema write; it does not prove downgrade safety."
+    "CookleSchemaResearchTests/FutureSchemaResearchTests/opening_a_store_from_a_newer_schema_keeps_the_shared_records()": "The frozen V1 schema reads shared Recipe data from a synthetic future store; this is a bounded runtime observation.",
+    "CookleSchemaResearchTests/FutureSchemaResearchTests/a_newer_schemas_own_records_are_lost_once_the_released_build_writes()": "Passing observes future-only data loss after a frozen V1 write; it does not prove downgrade safety.",
+    "CookleSchemaResearchTests/FutureSchemaResearchTests/reopening_after_a_v1_write_preserves_recipes_but_resets_view_history()": "The frozen V1 writer and V2 reopen preserve the recipes but lose the V2 reading history in this local fixture."
   },
   "inputs": [
     "CookleLibrary/Package.swift",

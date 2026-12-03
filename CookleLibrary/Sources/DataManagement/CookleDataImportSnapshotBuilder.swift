@@ -98,6 +98,9 @@ final class CookleDataImportSnapshotBuilder {
         hash.update(data: try encoder.encode(archive.categories))
         hash.update(data: try encoder.encode(archive.recipes))
         hash.update(data: try encoder.encode(archive.diaries))
+        if archive.omitsPhotoData {
+            hash.update(data: try encoder.encode(archive.omittedPhotoIDs))
+        }
         for photo in archive.photos {
             let compact = CookleDataArchive.PhotoRecord(
                 id: photo.id,
@@ -149,7 +152,8 @@ final class CookleDataImportSnapshotBuilder {
                         sourceID: photoRecord.sourceID,
                         digest: digest
                     )
-                }
+                },
+            omittedPhotoCount: archive.omitsPhotoData ? record.photos.count : nil
         )
     }
 
@@ -173,11 +177,8 @@ final class CookleDataImportSnapshotBuilder {
                 (recipe.categories ?? []).map(\.value)
             ),
             note: recipe.note,
-            photos: recipe.orderedPhotoObjects.compactMap { object in
-                guard let photo = object.photo else {
-                    return nil
-                }
-                return .init(
+            photos: recipe.orderedPhotos.map { photo in
+                .init(
                     data: photo.data,
                     sourceID: photo.sourceID,
                     digest: currentDigest(for: photo)

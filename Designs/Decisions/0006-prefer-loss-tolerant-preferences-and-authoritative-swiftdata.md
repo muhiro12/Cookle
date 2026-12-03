@@ -37,8 +37,7 @@ When SwiftUI needs lightweight preference-style persistence, prefer
 
 `UserDefaults` remains the underlying storage mechanism, but app code should
 not scatter raw `UserDefaults` access. Use descriptor-backed access through
-`AppStorage`, `MHPreferenceStore`, `CooklePreferences`, or
-`CookleSharedPreferences`.
+`AppStorage`, `MHPreferenceStore`, or `CooklePreferences`.
 
 ### AppStorage and UserDefaults may store only loss-tolerant state
 
@@ -70,7 +69,6 @@ loss-tolerant:
 - debug and product-control flags
 - daily notification toggle and selected notification time
 - last launched app version
-- last opened recipe pointer
 - pending route handoff between App Intents and the app
 - diagnostic logging snapshots
 - create-flow draft-assistance snapshots

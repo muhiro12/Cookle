@@ -9,7 +9,6 @@ enum CookleCaptureScreen: String {
     case recipe
     case recipeDetail
     case recipeForm
-    case cooking
     case photo
     case search
     case dataImport
@@ -17,11 +16,6 @@ enum CookleCaptureScreen: String {
     /// Indicates whether the capture run opens the recipe edit form over the recipe detail.
     var presentsRecipeForm: Bool {
         self == .recipeForm
-    }
-
-    /// Indicates whether the capture run opens the cooking session over the recipe detail.
-    var presentsCooking: Bool {
-        self == .cooking
     }
 
     /// Opens the same lunch recipe the diary lists, so the detail column is not a duplicate.
@@ -37,10 +31,8 @@ enum CookleCaptureScreen: String {
     @MainActor
     func apply(
         to navigationModel: MainNavigationModel,
-        cookingSessionStore: CookingSessionStore,
         primaryRecipe: Recipe?,
-        diaries: [Diary],
-        baseDate: Date
+        diaries: [Diary]
     ) {
         switch self {
         case .diary:
@@ -60,14 +52,6 @@ enum CookleCaptureScreen: String {
              .recipeForm:
             navigationModel.selectedTab = .recipe
             navigationModel.selectedRecipe = primaryRecipe
-        case .cooking:
-            navigationModel.selectedTab = .recipe
-            navigationModel.selectedRecipe = primaryRecipe
-            // The cooking screen is presented over the recipe detail, so the
-            // session has to exist before the view appears.
-            if let primaryRecipe {
-                cookingSessionStore.startSession(for: primaryRecipe, startedAt: baseDate)
-            }
         case .dataImport:
             navigationModel.isSettingsPresented = true
         case .photo:

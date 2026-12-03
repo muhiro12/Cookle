@@ -13,17 +13,9 @@ struct CookleNotificationIdentifiersTests {
             identifier: "an-arbitrary-request-id",
             contentKind: "recipeSuggestion"
         ))
-        #expect(CookleNotificationIdentifiers.isCookingTimer(
-            identifier: "another-arbitrary-request-id",
-            contentKind: "cookingTimer"
-        ))
         #expect(!CookleNotificationIdentifiers.isManagedSuggestion(
             identifier: "another-arbitrary-request-id",
             contentKind: "cookingTimer"
-        ))
-        #expect(!CookleNotificationIdentifiers.isCookingTimer(
-            identifier: "an-arbitrary-request-id",
-            contentKind: "recipeSuggestion"
         ))
     }
 
@@ -38,69 +30,5 @@ struct CookleNotificationIdentifiersTests {
         let identifier = "anotherFeature"
         #expect(!CookleNotificationIdentifiers.isManagedSuggestion(identifier: identifier, contentKind: nil))
         #expect(!CookleNotificationIdentifiers.isScheduledSuggestionIdentifier(identifier))
-        #expect(!CookleNotificationIdentifiers.isCookingTimer(identifier: identifier, contentKind: nil))
-        #expect(
-            CookleNotificationIdentifiers.pendingCookingTimerKey(
-                identifier: identifier,
-                contentKind: nil,
-                timerKey: "a-timer"
-            ) == nil
-        )
-    }
-
-    @Test
-    func a_noncanonical_reservation_is_replaced_even_when_its_timer_is_unchanged() throws {
-        let alert = try #require(CookingTimerAlert.current(in: CookingTimerFixture.state(timerMinutes: 5)))
-        let key = CookleNotificationIdentifiers.pendingCookingTimerKey(
-            identifier: "an-arbitrary-request-id",
-            contentKind: "cookingTimer",
-            timerKey: alert.timerKey
-        )
-        let changes = CookingTimerDeliveryPlan.notificationChanges(
-            for: alert,
-            pendingTimerKey: key,
-            deliveredTimerKey: nil,
-            isAuthorized: true,
-            now: CookingTimerFixture.startDate
-        )
-
-        #expect(changes == .init(removesPending: true, removesDelivered: false, schedules: alert))
-    }
-
-    @Test
-    func a_noncanonical_reservation_is_removed_when_the_timer_has_stopped() {
-        let key = CookleNotificationIdentifiers.pendingCookingTimerKey(
-            identifier: "an-arbitrary-request-id",
-            contentKind: "cookingTimer",
-            timerKey: "a-timer"
-        )
-        let changes = CookingTimerDeliveryPlan.notificationChanges(
-            for: nil,
-            pendingTimerKey: key,
-            deliveredTimerKey: nil,
-            isAuthorized: true,
-            now: CookingTimerFixture.startDate
-        )
-
-        #expect(changes == .init(removesPending: true, removesDelivered: false, schedules: nil))
-    }
-
-    @Test
-    func a_current_reservation_is_reused_without_duplicate_delivery() throws {
-        let alert = try #require(CookingTimerAlert.current(in: CookingTimerFixture.state(timerMinutes: 5)))
-        let key = CookleNotificationIdentifiers.pendingCookingTimerKey(
-            identifier: "cookingTimer",
-            contentKind: nil,
-            timerKey: alert.timerKey
-        )
-        let changes = CookingTimerDeliveryPlan.notificationChanges(
-            for: alert,
-            pendingTimerKey: key,
-            deliveredTimerKey: nil,
-            isAuthorized: true,
-            now: CookingTimerFixture.startDate
-        )
-
-        #expect(changes == .init(removesPending: false, removesDelivered: false, schedules: nil))
     }
 }

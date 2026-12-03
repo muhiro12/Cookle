@@ -61,11 +61,17 @@ website and may load its embedded third-party resources. Those providers receive
 normal web requests and handle them under their own privacy policies. Cookle uses
 a nonpersistent web browsing data store for this flow.
 
-You can review and edit recipe text before creating a draft. Importing text
-from a photo, a website, or the clipboard starts with on-device processing
-selected. When creating a recipe idea from ingredients or preferences, Private
-Cloud Compute starts selected on supported iOS 27 or later systems. On those
-systems, you can choose the processing method before starting each request.
+### Recipe processing in Cookle 4.4 and 4.5
+
+In Cookle 4.4, text extraction runs on your device. When you ask Cookle to
+create a recipe idea from ingredients or preferences, your request and Cookle's
+processing instructions are sent to Apple's Private Cloud Compute.
+
+In Cookle 4.5, you can review and edit recipe text before creating a draft.
+For text from a photo, a website, or the clipboard, on-device processing is
+selected by default. For recipe ideas from ingredients or preferences, Private
+Cloud Compute is selected by default on supported systems running iOS 27 or
+later. On those systems, you can choose the method before each request.
 
 When you choose this device, the recipe text or cooking request is processed
 locally. When you use Apple's Private Cloud Compute, Cookle sends the recipe
@@ -105,9 +111,8 @@ collect personal information from children under 13.
 This policy may be updated from time to time. Updates are published on this
 page.
 
-The policy effective September 30, 2026 applies to earlier versions. The
-recipe processing choices described above apply from the Cookle version that
-introduces them.
+The previous policy was effective September 30, 2026. Cookle 4.5 introduces
+the option to choose the processing method for each recipe request.
 
 ## Contact
 

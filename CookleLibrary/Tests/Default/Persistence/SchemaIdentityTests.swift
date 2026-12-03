@@ -3,15 +3,7 @@ import Foundation
 import SwiftData
 import Testing
 
-/// Freezes the released storage contract.
-///
-/// `CookleSchemaV1.models` points at the live model classes, so editing any
-/// stored declaration silently changes the schema that shipped installs opened
-/// their store with. These tests pin the entity and property names so that the
-/// drift fails here rather than at a user's first launch after an update.
-///
-/// A deliberate V2 must preserve these V1 expectations and add its own schema
-/// coverage alongside the migration stage.
+/// Pins the historical V1 declarations and the two fields introduced by V2.
 struct SchemaIdentityTests {
     @Test
     func released_schema_version_identifier_is_unchanged() {
@@ -31,6 +23,17 @@ struct SchemaIdentityTests {
         for entity in schema.entities.sorted(by: { $0.name < $1.name }) {
             let expected = Self.releasedProperties[entity.name]
             #expect(entity.properties.map(\.name).sorted() == expected, "\(entity.name)")
+        }
+    }
+
+    @Test
+    func v2_adds_only_the_two_recipe_viewing_fields() {
+        let schema = Schema(versionedSchema: CookleSchemaV2.self)
+        var properties = Self.releasedProperties
+        properties["Recipe", default: []].append(contentsOf: ["viewCount", "lastViewedTimestamp"])
+        #expect(schema.entities.map(\.name).sorted() == properties.keys.sorted())
+        for entity in schema.entities {
+            #expect(entity.properties.map(\.name).sorted() == properties[entity.name]?.sorted())
         }
     }
 }

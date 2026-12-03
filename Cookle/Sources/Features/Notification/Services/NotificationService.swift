@@ -53,10 +53,8 @@ final class NotificationService: NSObject {
             logger: syncLogger
         )
         super.init()
-        if handlesNotificationResponses {
-            notificationCenter.delegate = self
-        }
         if deliversSuggestions {
+            notificationCenter.delegate = self
             registerNotificationCategories()
         }
         if recordsUsage {

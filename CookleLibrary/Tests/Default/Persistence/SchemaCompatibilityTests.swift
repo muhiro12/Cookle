@@ -25,8 +25,9 @@ struct SchemaCompatibilityTests {
         try checkCurrentStore(at: url, identifier: identifier)
         let after = try metadata(at: url)
         #expect(before[NSStoreUUIDKey] as? String == after[NSStoreUUIDKey] as? String)
-        #expect(before[NSStoreModelVersionHashesKey] as? [String: Data]
-                    == after[NSStoreModelVersionHashesKey] as? [String: Data])
+        let oldHashes = try #require(before[NSStoreModelVersionHashesKey] as? [String: Data])
+        let newHashes = try #require(after[NSStoreModelVersionHashesKey] as? [String: Data])
+        #expect(oldHashes["Recipe"] != newHashes["Recipe"])
         // Reopen after releasing the first current container and its context.
         try checkCurrentStore(at: url, identifier: identifier)
     }
@@ -117,6 +118,7 @@ private extension SchemaCompatibilityTests {
         let recipe = try #require(recipes.first { $0.name == "Historical recipe" })
         let secondRecipe = try #require(recipes.first { $0.name == "Shared references" })
         #expect(try PersistentModelStableIdentifierCodec.encode(recipe.persistentModelID) == identifier)
+        #expect(recipe.viewCount == 0)
         #expect(recipe.servingSize == Value.servingSize)
         #expect(recipe.cookingTime == Value.cookingTime)
         #expect(recipe.steps == ["Prepare", "Cook"])

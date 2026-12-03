@@ -23,7 +23,6 @@ languages; the other locales keep the same concept boundaries.
 | Cooking time | Cooking Time | 調理時間 | 烹饪时间 | Tiempo de cocción | Temps de cuisson |
 | Recipe or diary image | Photo | 写真 | 照片 | Foto | Photo |
 | Daily notification | Recipe Suggestion | レシピ提案 | 食谱推荐 | Sugerencia de receta | Suggestion de recette |
-| Guided cooking | Start Cooking | 調理を開始 | 开始烹饪 | Comenzar a cocinar | Commencer à cuisiner |
 | Moving data in and out | Import, Export | 取り込む、書き出す | 导入、导出 | Importar, Exportar | Importer, Exporter |
 | Reading a recipe from an image | Read Recipe from Photo | 写真からレシピを読み取る | 从照片识别食谱 | Leer receta de una foto | Lire une recette sur une photo |
 | App settings tab | Settings | 設定 | 设置 | Ajustes | Réglages |

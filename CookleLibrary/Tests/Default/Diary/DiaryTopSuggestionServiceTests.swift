@@ -35,6 +35,7 @@ struct DiaryTopSuggestionServiceTests {
                 note: ""
             )
         )
+        recipe.recordView(at: today)
         _ = Diary.create(
             context: context,
             content: .init(
@@ -54,10 +55,7 @@ struct DiaryTopSuggestionServiceTests {
         let result = try DiaryTopSuggestionService.suggestion(
             context: context,
             now: today,
-            calendar: calendar,
-            lastOpenedRecipeID: RecipeStableIdentifierCodec.stableIdentifier(
-                for: recipe
-            )
+            calendar: calendar
         )
 
         #expect(result == nil)
@@ -81,8 +79,7 @@ struct DiaryTopSuggestionServiceTests {
         let result = try DiaryTopSuggestionService.suggestion(
             context: context,
             now: now,
-            calendar: calendar,
-            lastOpenedRecipeID: nil
+            calendar: calendar
         )
 
         #expect(result == nil)
@@ -115,17 +112,14 @@ struct DiaryTopSuggestionServiceTests {
                 note: ""
             )
         )
-        let stableIdentifier = RecipeStableIdentifierCodec.stableIdentifier(
-            for: recipe
-        )
-
+        recipe.recordView(at: now)
         context.delete(recipe)
+        try context.save()
 
         let result = try DiaryTopSuggestionService.suggestion(
             context: context,
             now: now,
-            calendar: calendar,
-            lastOpenedRecipeID: stableIdentifier
+            calendar: calendar
         )
 
         #expect(result == nil)
@@ -158,6 +152,7 @@ struct DiaryTopSuggestionServiceTests {
                 note: ""
             )
         )
+        recipe.recordView(at: now)
         let stableIdentifier = RecipeStableIdentifierCodec.stableIdentifier(
             for: recipe
         )
@@ -165,8 +160,7 @@ struct DiaryTopSuggestionServiceTests {
         let result = try DiaryTopSuggestionService.suggestion(
             context: context,
             now: now,
-            calendar: calendar,
-            lastOpenedRecipeID: stableIdentifier
+            calendar: calendar
         )
 
         #expect(result?.date == calendar.startOfDay(for: now))
