@@ -368,9 +368,10 @@ rediscover and restore its destination. Report any restoration failure.
 
 - Run the complete `CookleLibrary` test plan for ordinary regression checks.
   It contains all `CookleLibraryTests` and requires zero raw warnings.
-- Run the complete `CookleSchemaResearch` plan for the two synthetic future-store
-  observations in `CookleSchemaResearchTests`. Run it initially and again when
-  the declared schema, storage, model, dependency, or fixture inputs change, or
+- Run the complete `CookleSchemaResearch` plan for the synthetic future-store
+  observations and the V2-to-V1 downgrade case in `CookleSchemaResearchTests`.
+  Run it initially and again when the declared schema, storage, model,
+  dependency, or fixture inputs change, or
   when Xcode, Swift, the Simulator SDK, or the test runtime changes.
   The input scope is recorded in `ci_scripts/schema_research.json`.
   Preserve its raw logs, diagnostic counts, native results, and assertion meaning.

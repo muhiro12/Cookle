@@ -58,7 +58,7 @@ extension CookleSchemaV2 {
         public private(set) var lastViewedTimestamp = Date.now
 
         private init() {
-            lastViewedTimestamp = createdTimestamp
+            // SwiftData-managed initializer.
         }
 
         /// Inserts a recipe and derives its flattened photo and ingredient relations from supplied content.
@@ -90,9 +90,7 @@ extension CookleSchemaV2 {
             recipe.createdTimestamp = timestamps.created
             recipe.modifiedTimestamp = timestamps.modified
             recipe.viewCount = viewCount
-            recipe.lastViewedTimestamp = viewCount == .zero
-                ? timestamps.created
-                : lastViewedTimestamp ?? timestamps.created
+            recipe.lastViewedTimestamp = lastViewedTimestamp ?? timestamps.created
             return recipe
         }
 
@@ -101,10 +99,6 @@ extension CookleSchemaV2 {
                 viewCount += 1
             }
             lastViewedTimestamp = date
-        }
-
-        func initializeUnviewedTimestamp() {
-            lastViewedTimestamp = createdTimestamp
         }
 
         /// Replaces editable recipe content, rebuilds derived relations, and refreshes `modifiedTimestamp`.

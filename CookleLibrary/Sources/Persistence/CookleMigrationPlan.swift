@@ -14,16 +14,7 @@ public enum CookleMigrationPlan: SchemaMigrationPlan {
     public static var stages: [MigrationStage] {
         [
             .lightweight(fromVersion: CookleSchemaV0.self, toVersion: CookleSchemaV1.self),
-            .custom(
-                fromVersion: CookleSchemaV1.self,
-                toVersion: CookleSchemaV2.self,
-                willMigrate: nil
-            ) { context in
-                try context.enumerate(FetchDescriptor<Recipe>(), allowEscapingMutations: true) { recipe in
-                    recipe.initializeUnviewedTimestamp()
-                }
-                try context.save()
-            }
+            .lightweight(fromVersion: CookleSchemaV1.self, toVersion: CookleSchemaV2.self)
         ]
     }
 }

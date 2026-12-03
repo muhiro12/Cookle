@@ -139,7 +139,6 @@ struct RecipeBrowseCriteriaTests {
         let recipes = [soup, rice, salad]
         let originalModification = soup.modifiedTimestamp
         #expect(soup.viewCount == 0)
-        #expect(soup.lastViewedTimestamp == soup.createdTimestamp)
         soup.recordView(at: .distantPast)
         soup.recordView(at: .distantPast)
         rice.recordView(at: .now)

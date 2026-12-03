@@ -109,7 +109,7 @@ struct ExportFileVersionTests {
     }
 
     @Test
-    func v2_records_keep_measured_views_and_normalize_an_unviewed_recipe() throws {
+    func v2_records_preserve_viewing_fields_and_reject_invalid_values() throws {
         let document = #"""
             {
             "format":"com.muhiro12.Cookle.records","formatVersion":1,"schemaVersion":"2.0.0",
@@ -130,7 +130,8 @@ struct ExportFileVersionTests {
         #expect(viewed.lastViewedTimestamp > viewed.modifiedTimestamp)
         let countField = #""viewCount":3"#
         let unviewed = try decode(document.replacingOccurrences(of: countField, with: #""viewCount":0"#))
-        #expect(unviewed.lastViewedTimestamp == unviewed.createdTimestamp)
+        #expect(unviewed.viewCount == .zero)
+        #expect(unviewed.lastViewedTimestamp == viewed.lastViewedTimestamp)
         #expect(throws: DecodingError.self) {
             try decode(document.replacingOccurrences(of: countField, with: #""viewCount":-1"#))
         }

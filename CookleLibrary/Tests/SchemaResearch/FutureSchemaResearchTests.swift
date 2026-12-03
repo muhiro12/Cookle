@@ -60,7 +60,6 @@ struct FutureSchemaResearchTests {
         let soup = try #require(recipes.first { $0.name == "Soup" })
         #expect(soup.note == "Keep")
         #expect(soup.viewCount == .zero)
-        #expect(soup.lastViewedTimestamp == soup.createdTimestamp)
     }
 
     // Measured, not assumed: the released build does not refuse a newer store,

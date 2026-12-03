@@ -40,8 +40,7 @@ public extension CookleDataArchive.RecipeRecord {
             lastViewedTimestamp = createdTimestamp
         } else {
             viewCount = try values.decode(Int.self, forKey: .viewCount)
-            let timestamp = try values.decode(Date.self, forKey: .lastViewedTimestamp)
-            lastViewedTimestamp = viewCount == .zero ? createdTimestamp : timestamp
+            lastViewedTimestamp = try values.decode(Date.self, forKey: .lastViewedTimestamp)
             guard viewCount >= .zero else {
                 throw DecodingError.dataCorruptedError(
                     forKey: .viewCount,

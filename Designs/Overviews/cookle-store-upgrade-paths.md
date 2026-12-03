@@ -63,10 +63,10 @@ is the only readable copy the one being deleted.
 ## 3) Schema history
 
 `CookleMigrationPlan` retains the historical store shape without photo source
-identifiers (V0) and the released V1 shape. V0 migrates to V1 with a
-lightweight stage. V1 migrates to V2, which adds recipe viewing history.
-Existing recipes start at zero recorded views and use their creation timestamp
-until opened. This in-place schema upgrade creates no separate recovery copy.
+identifiers (V0) and the released V1 shape. Both upgrades, V0 to V1 and V1 to
+V2, use lightweight migration. V2 adds recipe viewing history. Existing recipes
+start at zero recorded views. The first recorded opening sets the last-viewed
+timestamp. This in-place schema upgrade creates no separate recovery copy.
 
 The app opens the newest schema. Widgets can read it after the host has
 migrated the library. Historical versioned and unversioned fixtures exercise

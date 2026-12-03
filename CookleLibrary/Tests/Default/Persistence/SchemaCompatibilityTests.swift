@@ -119,7 +119,6 @@ private extension SchemaCompatibilityTests {
         let secondRecipe = try #require(recipes.first { $0.name == "Shared references" })
         #expect(try PersistentModelStableIdentifierCodec.encode(recipe.persistentModelID) == identifier)
         #expect(recipe.viewCount == 0)
-        #expect(recipe.lastViewedTimestamp == recipe.createdTimestamp)
         #expect(recipe.servingSize == Value.servingSize)
         #expect(recipe.cookingTime == Value.cookingTime)
         #expect(recipe.steps == ["Prepare", "Cook"])

@@ -92,7 +92,7 @@ extension CookleDataArchiveService {
                 createdTimestamp: recipe.createdTimestamp,
                 modifiedTimestamp: recipe.modifiedTimestamp,
                 viewCount: recipe.viewCount,
-                lastViewedTimestamp: recipe.viewCount == .zero ? recipe.createdTimestamp : recipe.lastViewedTimestamp
+                lastViewedTimestamp: recipe.lastViewedTimestamp
             )
         }
     }
