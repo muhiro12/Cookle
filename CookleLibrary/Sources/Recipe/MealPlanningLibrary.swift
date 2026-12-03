@@ -100,6 +100,39 @@ public struct MealPlanningLibrary {
         localRecipes = Dictionary(grouping: Set(catalog + references)) { $0.name.lowercased() }
     }
 
+    private static func mentionedNames(in prose: String, names: Set<String>) -> Set<String> {
+        // Count a Japanese particle as a boundary only when it is an entire word.
+        let particles: Set<String> = ["は", "が", "を", "に", "と", "で", "も", "の", "か", "かな"]
+        var afterParticle = Set<String.Index>()
+        var beforeParticle = Set<String.Index>()
+        prose.enumerateSubstrings(in: prose.startIndex..., options: .byWords) { word, range, _, _ in
+            if let word, particles.contains(word) {
+                afterParticle.insert(range.upperBound)
+                beforeParticle.insert(range.lowerBound)
+            }
+        }
+        var mentioned = Set<String>()
+        var occupied = [Range<String.Index>]()
+        // Reserve longer mentions first so a saved name inside another dish does not also link.
+        for name in names.sorted(by: { $0.count > $1.count }) {
+            for match in prose.matches(of: Regex<Substring>(verbatim: name).ignoresCase()) {
+                let range = match.range
+                let preceding = prose[..<range.lowerBound].last
+                let following = prose[range.upperBound...].first
+                let hasPrefix = preceding?.isLetter == true || preceding?.isNumber == true
+                let hasSuffix = following?.isLetter == true || following?.isNumber == true
+                guard !hasPrefix || afterParticle.contains(range.lowerBound),
+                      !hasSuffix || beforeParticle.contains(range.upperBound),
+                      !occupied.contains(where: { $0.overlaps(range) }) else {
+                    continue
+                }
+                mentioned.insert(name)
+                occupied.append(range)
+            }
+        }
+        return mentioned
+    }
+
     /// Model input contains only the selected recipe summaries and meal groupings.
     public func promptContext() throws -> String? {
         guard !references.isEmpty else {
@@ -115,20 +148,7 @@ public struct MealPlanningLibrary {
     }
 
     func mentionedRecipes(dishes: [String], prose: String) -> [Reference] {
-        var mentioned = Set<String>()
-        var prose = prose
-        let groups = Dictionary(grouping: references) { $0.name.lowercased() }
-        // Match longer names first so a mention of curry udon does not also open curry.
-        for name in groups.keys.sorted(by: { $0.count > $1.count }) {
-            let escaped = NSRegularExpression.escapedPattern(for: name)
-            let pattern = "(?<![a-z0-9])" + escaped + "(?![a-z0-9])"
-            if prose.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil {
-                mentioned.insert(name)
-                prose = prose.replacingOccurrences(
-                    of: pattern, with: " ", options: [.regularExpression, .caseInsensitive]
-                )
-            }
-        }
+        let mentioned = Self.mentionedNames(in: prose, names: Set(references.map { $0.name.lowercased() }))
         var matches = references.filter { reference in
             let name = reference.name.lowercased()
             return mentioned.contains(name) && localRecipes[name]?.count == 1

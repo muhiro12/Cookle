@@ -20,12 +20,17 @@ struct MealPlanningLibraryTests {
             input: .init(date: yesterday, dinners: [main, side], note: "private diary note")
         )
         _ = try DiaryOperations.createWithOutcome(context: context, input: .init(date: tomorrow, lunches: [future]))
+        _ = RecipeOperations.recordLastOpenedRecipeWithOutcome(main)
         try context.save()
         let library = try MealPlanningLibrary(
             recipes: [main], context: context, question: "Yesterday's dinner?", previousQuestions: "", now: now
         )
         let json = try #require(try library.promptContext())
         let data = try #require(try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        let summaries = try #require(data["savedRecipes"] as? [[String: Any]])
+        let summary = try #require(summaries.first)
+        #expect(Set(summary.keys) == ["name", "ingredients"])
+        #expect(main.viewCount == 1)
         let meals = try #require(data["recentMeals"] as? [[String: Any]])
         #expect(meals.count == 1)
         #expect(meals.first?["daysAgo"] as? Int == 1)
@@ -97,6 +102,9 @@ struct MealPlanningLibraryTests {
         let library = try MealPlanningLibrary(recipes: recipes, context: context, question: "", previousQuestions: "")
         #expect(library.mentionedRecipes(in: "[[カレーうどん]]もいいね。").map(\.id) == [recipes[1].id])
         #expect(library.mentionedRecipes(in: "今日はカレーうどんかな。").map(\.id) == [recipes[1].id])
+        #expect(library.mentionedRecipes(in: "今日は焼きカレーがおすすめ。").isEmpty)
+        #expect(library.mentionedRecipes(in: "カレーパンもいいね。").isEmpty)
+        #expect(library.mentionedRecipes(in: "カレーもちがおすすめ。").isEmpty)
         #expect(library.mentionedRecipes(in: "【焼きカレー】はどうかな？").isEmpty)
         #expect(library.mentionedRecipes(in: "副菜：焼きカレー").isEmpty)
         #expect(library.mentionedRecipes(in: "カレーの翌日は【焼きカレー】はどうかな？").map(\.id) == [recipes[0].id])
@@ -105,5 +113,15 @@ struct MealPlanningLibraryTests {
         conversation.append(question: "A menu?", reply: "[[Soup]] and [[Apple slaw]]", library: library)
         #expect(conversation.turns.last?.savedRecipes.isEmpty == true)
         #expect(conversation.turns.last?.draftSuggestions == ["Apple slaw"])
+    }
+
+    @Test
+    func a_particle_inside_an_unmarked_dish_does_not_link_a_shorter_saved_recipe() throws {
+        let context = makeTestContext()
+        let recipe = Recipe.create(context: context, content: .init(name: "ねぎ"))
+        try context.save()
+        let library = try MealPlanningLibrary(recipes: [recipe], context: context, question: "", previousQuestions: "")
+        #expect(library.mentionedRecipes(in: "ねぎもいいね。").map(\.id) == [recipe.id])
+        #expect(library.mentionedRecipes(in: "ねぎとろ丼もいいね。").isEmpty)
     }
 }
