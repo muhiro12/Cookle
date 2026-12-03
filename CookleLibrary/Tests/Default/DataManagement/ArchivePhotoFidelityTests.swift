@@ -160,7 +160,9 @@ private extension ArchivePhotoFidelityTests {
                     categoryIDs: [],
                     note: "",
                     createdTimestamp: timestamp,
-                    modifiedTimestamp: timestamp
+                    modifiedTimestamp: timestamp,
+                    viewCount: .zero,
+                    lastViewedTimestamp: timestamp
                 )
             ],
             diaries: []

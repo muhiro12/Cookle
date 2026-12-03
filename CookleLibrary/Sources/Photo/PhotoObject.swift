@@ -9,12 +9,12 @@ import Foundation
 import SwiftData
 
 /// Persisted ordered reference to a shared photo asset.
-public typealias PhotoObject = CookleSchemaV1.PhotoObject
+public typealias PhotoObject = CookleSchemaV2.PhotoObject
 
 // SwiftData macros require explicit public access on the model declaration.
 // swiftlint:disable:next extension_access_modifier
-extension CookleSchemaV1 {
-    /// Frozen V1 model; evolve stored properties in a new schema version.
+extension CookleSchemaV2 {
+    /// Current persistent model.
     @Model
     nonisolated public final class PhotoObject: SubObject {
         @Relationship public private(set) var photo = Photo?.none

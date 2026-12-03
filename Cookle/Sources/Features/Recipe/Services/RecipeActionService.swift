@@ -112,12 +112,13 @@ final class RecipeActionService {
 
     @discardableResult
     func recordOpenedRecipe(
-        _ recipe: Recipe
+        _ recipe: Recipe,
+        context: ModelContext
     ) async throws -> MutationOutcome<Void> {
         recordRecentRecipe(recipe)
         return try await run(
             name: "recordOpenedRecipe",
-            context: nil,
+            context: context,
             requestReview: false
         ) {
             RecipeOperations.recordLastOpenedRecipeWithOutcome(

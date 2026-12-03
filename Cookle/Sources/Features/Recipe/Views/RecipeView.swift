@@ -11,6 +11,10 @@ import SwiftData
 import SwiftUI
 
 struct RecipeView: View {
+    @Environment(\.modelContext)
+    private var context
+    @State private var recordedRecipeID: PersistentIdentifier?
+
     @Environment(Recipe.self)
     private var recipe
     @Environment(RecipeActionService.self)
@@ -61,12 +65,18 @@ struct RecipeView: View {
                 EditRecipeButton()
             }
         }
-        .task {
+        .task(id: recipe.persistentModelID) {
+            let identifier = recipe.persistentModelID
+            guard recordedRecipeID != identifier else {
+                return
+            }
+            recordedRecipeID = identifier
             do {
-                try await recipeActionService.recordOpenedRecipe(
-                    recipe
-                )
+                try await recipeActionService.recordOpenedRecipe(recipe, context: context)
             } catch {
+                if recordedRecipeID == identifier {
+                    recordedRecipeID = nil
+                }
                 let recipeLogger = logging.logger(
                     category: "RecipeDetail",
                     source: #fileID

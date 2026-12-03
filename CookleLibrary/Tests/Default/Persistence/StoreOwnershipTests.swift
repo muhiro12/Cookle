@@ -68,8 +68,8 @@ struct StoreOwnershipTests {
         #expect(try detachedGraph(at: currentURL) == currentRows)
     }
 
-    @Test
-    func relocation_replaces_empty_destination_and_preserves_graph() throws {
+    @Test(arguments: [false, true])
+    func relocation_replaces_empty_destination_and_preserves_graph(historicalDestination: Bool) throws {
         let directory = try makeDirectory()
         let legacyDirectory = directory.appendingPathComponent("legacy")
         let currentDirectory = directory.appendingPathComponent("current")
@@ -79,7 +79,14 @@ struct StoreOwnershipTests {
         let currentURL = currentDirectory.appendingPathComponent("default.store")
         try seedDetachedRows(at: legacyURL)
         let original = try detachedGraph(at: legacyURL)
-        _ = try ModelContainerFactory.makeModelContainer(url: currentURL)
+        if historicalDestination {
+            _ = try ModelContainer(
+                for: .init(versionedSchema: ReleasedSchemaV1.self),
+                configurations: .init(url: currentURL, cloudKitDatabase: .none)
+            )
+        } else {
+            _ = try ModelContainerFactory.makeModelContainer(url: currentURL)
+        }
         _ = try ModelContainerFactory.makeAppContainer(
             legacyURL: legacyURL,
             currentURL: currentURL,

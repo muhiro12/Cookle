@@ -18,7 +18,8 @@ struct ReleasedExportImportTests {
         let archive = try DataMaintenanceOperations.validatedArchive(from: package)
         let store = CookleDataImportTestStore()
         if hasCurrentRecipe {
-            try store.recipe("Soup", note: "Local change")
+            let existing = try store.recipe("Soup", note: "Local change")
+            existing.recordView(at: .distantPast)
             try store.context.save()
         }
         let review = try store.review(of: archive)
@@ -29,6 +30,8 @@ struct ReleasedExportImportTests {
             context: store.context
         )
         let soup = try #require(try store.recipes(named: "Soup").first)
+        #expect(soup.viewCount == (hasCurrentRecipe ? 1 : 0))
+        #expect(soup.lastViewedTimestamp == (hasCurrentRecipe ? .distantPast : soup.createdTimestamp))
         #expect(soup.steps == ["Simmer"])
         #expect(soup.orderedPhotos.map(\.data) == [Data("fixture".utf8)])
         #expect(soup.diaryObjects?.count == 1)

@@ -200,9 +200,9 @@ When `CookleSchemaV2` ships:
 3. Verify store migration/reopen separately from old-file decoding and import.
    Identical version numbers or a passing migration test prove neither path's
    behavior on the other path.
-4. Decide whether the first launch that runs a migration stage keeps a copy of
-   the pre-migration store files. That launch is the schema-linked moment when a
-   recovery copy matters most.
+4. The additive V2 viewing-history migration runs in place without creating
+   a separate pre-migration copy. The app retains the versioned definitions
+   needed to open older stores.
 
 ### Compatibility verification
 

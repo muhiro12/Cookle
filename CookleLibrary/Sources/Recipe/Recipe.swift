@@ -9,12 +9,12 @@ import Foundation
 import SwiftData
 
 /// Persisted recipe aggregate with ordered child rows and diary backlinks.
-public typealias Recipe = CookleSchemaV1.Recipe
+public typealias Recipe = CookleSchemaV2.Recipe
 
 // SwiftData macros require explicit public access on the model declaration.
 // swiftlint:disable:next extension_access_modifier
-extension CookleSchemaV1 {
-    /// Frozen V1 model; evolve stored properties in a new schema version.
+extension CookleSchemaV2 {
+    /// Current persistent model.
     @Model
     nonisolated public final class Recipe {
         /// Display name shown anywhere the recipe is listed or shared.
@@ -52,8 +52,13 @@ extension CookleSchemaV1 {
         /// Timestamp refreshed whenever editable recipe content changes.
         public private(set) var modifiedTimestamp = Date.now
 
+        /// Number of recorded openings of recipe detail.
+        public private(set) var viewCount = Int.zero
+        /// Only represents a recorded view when viewCount is positive.
+        public private(set) var lastViewedTimestamp = Date.now
+
         private init() {
-            // SwiftData-managed initializer.
+            lastViewedTimestamp = createdTimestamp
         }
 
         /// Inserts a recipe and derives its flattened photo and ingredient relations from supplied content.
@@ -74,7 +79,9 @@ extension CookleSchemaV1 {
         static func restore(
             context: ModelContext,
             content: RecipeContent,
-            timestamps: PersistentTimestamps
+            timestamps: PersistentTimestamps,
+            viewCount: Int = .zero,
+            lastViewedTimestamp: Date? = nil
         ) -> Recipe {
             let recipe = create(
                 context: context,
@@ -82,7 +89,22 @@ extension CookleSchemaV1 {
             )
             recipe.createdTimestamp = timestamps.created
             recipe.modifiedTimestamp = timestamps.modified
+            recipe.viewCount = viewCount
+            recipe.lastViewedTimestamp = viewCount == .zero
+                ? timestamps.created
+                : lastViewedTimestamp ?? timestamps.created
             return recipe
+        }
+
+        func recordView(at date: Date) {
+            if viewCount < Int.max {
+                viewCount += 1
+            }
+            lastViewedTimestamp = date
+        }
+
+        func initializeUnviewedTimestamp() {
+            lastViewedTimestamp = createdTimestamp
         }
 
         /// Replaces editable recipe content, rebuilds derived relations, and refreshes `modifiedTimestamp`.

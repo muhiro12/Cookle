@@ -251,8 +251,8 @@ private extension TagMergePersistenceTests {
         )
     }
 
-    func makeCategory(context: ModelContext, value: String) -> CookleSchemaV1.Category {
-        CookleSchemaV1.Category.restore(
+    func makeCategory(context: ModelContext, value: String) -> CookleLibrary.Category {
+        CookleLibrary.Category.restore(
             context: context,
             value: value,
             createdTimestamp: .now,

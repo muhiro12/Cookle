@@ -1,6 +1,6 @@
 # Cookle Store Upgrade Paths
 
-Source review updated September 26, 2026.
+Source review updated December 3, 2026.
 
 ## Purpose
 
@@ -62,18 +62,15 @@ is the only readable copy the one being deleted.
 
 ## 3) Schema history
 
-`CookleMigrationPlan` records **one** released schema — `CookleSchemaV1`,
-version `1.0.0` — and **no** migration stages. There is no released schema
-transition to support yet.
+`CookleMigrationPlan` retains the historical store shape without photo source
+identifiers (V0) and the released V1 shape. V0 migrates to V1 with a
+lightweight stage. V1 migrates to V2, which adds recipe viewing history.
+Existing recipes start at zero recorded views and use their creation timestamp
+until opened. This in-place schema upgrade creates no separate recovery copy.
 
-Selection is explicit: every container is opened with
-`CookleMigrationPlan.currentSchema`, never with `schemas[0]`.
-`CookleMigrationPlanTests` pins the invariants that keep that meaningful once
-a second schema exists — `currentSchema` is the newest recorded version, the
-history is ordered and duplicate-free, and there is one stage per step.
-`SchemaIdentityTests` separately freezes V1's entity and property names, because
-`CookleSchemaV1.models` points at the live model classes and an edit to any
-stored declaration would otherwise change the released schema silently.
+The app opens the newest schema. Widgets can read it after the host has
+migrated the library. Historical versioned and unversioned fixtures exercise
+direct upgrades, including recipe identifiers and shared relationships.
 
 ## 4) What each process may do to the store
 
@@ -106,16 +103,20 @@ persisted data requires the explicit Settings action
 ## 6) Synthetic downgrade exposes a data-loss risk
 
 Cookle defines no reverse migration stage. `FutureSchemaResearchTests` creates a
-**synthetic** `FutureSchemaV2` using the current SDK: it contains the current
+**synthetic** `FutureSchemaV2` using the current SDK: it contains the frozen
 V1 model types plus a `FutureNote` entity. The test opens that store with the
-current V1 factory, saves another recipe, then opens it with the synthetic V2
+frozen V1 migration plan, saves another recipe, then opens it with the synthetic V2
 again. The expected observations are:
 
 - V1 opens this fixture rather than rejecting it.
 - The shared recipe records remain readable, including the recipe added by V1.
 - The synthetic V2-only `FutureNote` records are no longer returned.
 
-These two observations run together in the complete `CookleSchemaResearch`
+A separate fixture writes a viewed recipe with the actual V2 schema, opens
+and writes the store with the frozen V1 schema, then reopens it with V2.
+Both recipes and their shared content survive, but the viewing history resets.
+
+These observations run together in the complete `CookleSchemaResearch`
 plan, independently of the ordinary `CookleLibrary` regression plan. The ordinary
 plan retains corrupt-store and failed-validation recovery checks and requires
 zero raw warnings. Research preserves all raw diagnostics and their counts, with
@@ -129,29 +130,22 @@ or a CloudKit-backed store. The schema/container lifetimes in the test also do
 not reproduce separate app processes. It does not establish that every schema
 downgrade behaves this way, or that every future V2 is readable by V1.
 
-The practical boundary is that downgrade safety is **not guaranteed**. Before
-shipping a schema change, verify the actual old/new binaries and stores and
-preserve an independently readable recovery copy. A data export file carries
+The practical boundary is that downgrade safety is **not guaranteed**. Verify
+the actual old/new binaries and stores before shipping. For V2, the existing
+user-initiated export remains available before updating. A data export file carries
 the schema version that wrote it: an older app refuses a file from a newer
 schema, and a newer app reads supported older files through historical value
 decoders and semantic adapters, independently of store migration execution, as
 [ADR 0012](../Decisions/0012-version-data-exports-with-the-swiftdata-schema.md)
 describes.
 
-Nothing currently prompts for an export before a schema change, because no
-schema transition has shipped. ADR 0012 places that decision with the first
-migration stage.
-
 ## 7) Open questions
 
-- **Minimum supported app version.** The code supports one relocation and one
-  current schema. Reconstructed legacy fixtures provide bounded compatibility
+- **Minimum supported app version.** The code supports one relocation and the
+  migration stages above. Reconstructed legacy fixtures provide bounded compatibility
   evidence; they do not prove that every released store opens. Which released
   versions are *declared* supported, and which historical binaries/stores must
   be tested before a schema change, has not been decided.
-- **Pre-migration copy.** Whether the first launch that runs a migration stage
-  keeps a copy of the pre-migration store files. ADR 0012 defers this decision
-  to the introduction of `CookleSchemaV2`.
 - **Low storage and interruption.** The relocation is ordered safely, but
   behavior under a disk-full copy or a kill mid-relocation is not covered by a
   test today.

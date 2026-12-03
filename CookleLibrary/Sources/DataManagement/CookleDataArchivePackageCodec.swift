@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import ImageIO
+import SwiftData
 import UniformTypeIdentifiers
 
 enum CookleDataArchivePackageCodec {
@@ -105,8 +106,9 @@ enum CookleDataArchivePackageCodec {
             }
             return try validatedRecords(from: package.manifestData, calendar: calendar, limits: limits)
         }
-        try validateHeader(header, expectedFormat: Manifest.formatIdentifier)
-        let manifest = try CookleDataArchiveService.decoder.decode(
+        let decoder = CookleDataArchiveService.decoder
+        decoder.userInfo[.cookleSourceSchema] = try validatedVersion(header, expectedFormat: Manifest.formatIdentifier)
+        let manifest = try decoder.decode(
             Manifest.self,
             from: package.manifestData
         )
@@ -136,8 +138,9 @@ enum CookleDataArchivePackageCodec {
         try Task.checkCancellation()
         try CookleDataArchivePackageValidator.validateRecordsData(data, limits: limits)
         let decoder = CookleDataArchiveService.decoder
-        try validateHeader(
-            decoder.decode(Manifest.Header.self, from: data),
+        let header = try decoder.decode(Manifest.Header.self, from: data)
+        decoder.userInfo[.cookleSourceSchema] = try validatedVersion(
+            header,
             expectedFormat: CookleRecordsDocument.formatIdentifier
         )
         let archive = try decoder.decode(CookleRecordsDocument.self, from: data).archive
@@ -235,10 +238,10 @@ enum CookleDataArchivePackageCodec {
 }
 
 private extension CookleDataArchivePackageCodec {
-    static func validateHeader(
+    static func validatedVersion(
         _ header: Manifest.Header,
         expectedFormat: String
-    ) throws {
+    ) throws -> Schema.Version {
         guard header.format == expectedFormat else {
             throw CookleDataArchivePackageError.unsupportedFormat(
                 header.format
@@ -266,6 +269,7 @@ private extension CookleDataArchivePackageCodec {
                 header.schemaVersion
             )
         }
+        return version
     }
 
     static func photoFilenameStem(

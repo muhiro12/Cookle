@@ -171,10 +171,11 @@ enum RecipeService {
         )
     }
 
-    /// Stores the current recipe as the last opened target and returns follow-up hints.
+    /// Records a detail visit and stores the last opened target for other surfaces.
     static func recordLastOpenedRecipeWithOutcome(
         _ recipe: Recipe
     ) -> MutationOutcome<Void> {
+        recipe.recordView(at: .now)
         let encodedRecipeID = RecipeStableIdentifierCodec.encodeIfPossible(
             recipe.id
         )
@@ -214,37 +215,36 @@ private extension RecipeService {
     ) -> Bool {
         switch sortMode {
         case .alphabetical:
-            return compareNames(
-                lhs.name,
-                rhs.name,
-                ascending: isAscending
-            )
+            return compareNames(lhs.name, rhs.name, ascending: isAscending)
         case .recentlyCreated:
             if lhs.createdTimestamp != rhs.createdTimestamp {
                 return isAscending
                     ? lhs.createdTimestamp < rhs.createdTimestamp
                     : lhs.createdTimestamp > rhs.createdTimestamp
             }
-            return compareNames(
-                lhs.name,
-                rhs.name,
-                ascending: true
-            )
+        case .viewCount:
+            if lhs.viewCount != rhs.viewCount {
+                return isAscending ? lhs.viewCount < rhs.viewCount : lhs.viewCount > rhs.viewCount
+            }
+        case .recentlyViewed:
+            let lhsViewed = lhs.viewCount > 0
+            let rhsViewed = rhs.viewCount > 0
+            if lhsViewed != rhsViewed {
+                return lhsViewed
+            }
+            if lhsViewed, lhs.lastViewedTimestamp != rhs.lastViewedTimestamp {
+                return isAscending
+                    ? lhs.lastViewedTimestamp < rhs.lastViewedTimestamp
+                    : lhs.lastViewedTimestamp > rhs.lastViewedTimestamp
+            }
         case .madeCount:
             let lhsCount = (lhs.diaryObjects ?? []).count
             let rhsCount = (rhs.diaryObjects ?? []).count
-
             if lhsCount != rhsCount {
-                return isAscending
-                    ? lhsCount < rhsCount
-                    : lhsCount > rhsCount
+                return isAscending ? lhsCount < rhsCount : lhsCount > rhsCount
             }
-            return compareNames(
-                lhs.name,
-                rhs.name,
-                ascending: true
-            )
         }
+        return compareNames(lhs.name, rhs.name, ascending: true)
     }
 
     static func compareNames(

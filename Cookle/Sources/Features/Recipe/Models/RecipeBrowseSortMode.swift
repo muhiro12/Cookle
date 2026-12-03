@@ -7,6 +7,10 @@ extension RecipeBrowseSortMode {
             "Alphabetical"
         case .recentlyCreated:
             "Recently Created"
+        case .viewCount:
+            "View Count"
+        case .recentlyViewed:
+            "Last Viewed"
         case .madeCount:
             "Made Count"
         }

@@ -42,20 +42,6 @@ public struct CookleDataArchive: Sendable {
         public let modifiedTimestamp: Date
     }
 
-    public struct RecipeRecord: Codable, Sendable {
-        public let id: String
-        public let name: String
-        public let photos: [RecipePhotoRecord]
-        public let servingSize: Int
-        public let cookingTime: Int
-        public let ingredients: [RecipeIngredientRecord]
-        public let steps: [String]
-        public let categoryIDs: [String]
-        public let note: String
-        public let createdTimestamp: Date
-        public let modifiedTimestamp: Date
-    }
-
     public struct DiaryObjectRecord: Codable, Sendable {
         public let recipeID: String
         public let type: DiaryObjectType

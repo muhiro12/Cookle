@@ -48,7 +48,7 @@ decision under the [reader retirement policy](../Decisions/0012-version-data-exp
 | --- | --- | --- |
 | `format` | string | `com.muhiro12.Cookle.data` for packages with photo data |
 | `formatVersion` | integer | Container and encoding version, currently `1` |
-| `schemaVersion` | string | SwiftData schema that wrote the records, currently `1.0.0` |
+| `schemaVersion` | string | SwiftData schema that wrote the records, currently `2.0.0` |
 | `contents.scope` | string | What the file covers; `all` is the complete library |
 | `exportedAt` | date | When the file was written |
 | `ingredients` | array | Ingredient tags: `id`, `value`, timestamps |
@@ -66,6 +66,10 @@ Every record has `createdTimestamp` and `modifiedTimestamp`.
 - A **recipe** has `id`, `name`, `servingSize`, `cookingTime` (minutes, `0`
   when unknown), `steps` in order, `note`, `categoryIDs`, `ingredients` rows
   (`ingredientID`, `amount`, `order`), and `photos` rows (`photoID`, `order`).
+  Schema `2.0.0` adds a nonnegative integer `viewCount` and an ISO 8601
+  `lastViewedTimestamp`. A count of zero means there is no recorded view.
+  New recipes imported from V1 start at zero with their creation timestamp.
+  A merge keeps the viewing history of an existing destination recipe.
 - A **diary** has `id`, `date`, `note`, and `objects` rows (`recipeID`, `type`
   of `breakfast`, `lunch`, or `dinner`, and `order`). Each calendar day has at
   most one diary. V1 encodes the meal enum as an object such as
@@ -76,7 +80,7 @@ inside the file and never identify records across files or devices.
 
 ### Records without photo data
 
-`com.muhiro12.Cookle.records` V1 (schema `1.0.0`) identifies both forms of
+`com.muhiro12.Cookle.records` format 1 (schema `1.0.0` or `2.0.0`) identifies both forms of
 the image-free export. The header, export time, recipes, diaries, ingredients
 and categories have the same encoding. The document carries a `photoIDs` array
 in place of the photo metadata table. It lists unique file-local IDs, including
@@ -113,11 +117,12 @@ do not recognize and treat them as partial.
 
 ## 5) Reading rules
 
-The supported pair for `com.muhiro12.Cookle.data` is currently:
+Both export identifiers support the following version pairs:
 
 | `formatVersion` | `schemaVersion` | Reader |
 | --- | --- | --- |
-| `1` | `1.0.0` | V1 manifest and photo package |
+| `1` | `1.0.0` | V1 records without viewing history |
+| `1` | `2.0.0` | V2 records with viewing history |
 
 A valid file with this identifier and version pair can be imported regardless
 of its export date. See the
@@ -173,6 +178,4 @@ graph preservation, edited destinations, repeated import, stale review, and
 failure handling. `RejectedImportPreservationTests` proves rejected files leave
 an existing store readable after reopening. The persistence tests, including
 `LegacySchemaMigrationTests` and `LegacyStoreUpgradeFidelityTests`, independently
-cover store paths. These existing tests do not prove a future V1-to-V2 file
-adapter or the preservation of fields that V1 cannot express; add those cases
-with the concrete transition and retain actual public-writer captures.
+cover store upgrade paths independently of file decoding.

@@ -6,6 +6,10 @@ public enum RecipeBrowseSortSelection: String, CaseIterable, Identifiable, Senda
     case alphabeticalDescending
     case recentlyCreatedAscending
     case recentlyCreatedDescending
+    case viewCountAscending
+    case viewCountDescending
+    case recentlyViewedAscending
+    case recentlyViewedDescending
     case madeCountAscending
     case madeCountDescending
 
@@ -21,6 +25,12 @@ public enum RecipeBrowseSortSelection: String, CaseIterable, Identifiable, Senda
         case .recentlyCreatedAscending,
              .recentlyCreatedDescending:
             .recentlyCreated
+        case .viewCountAscending,
+             .viewCountDescending:
+            .viewCount
+        case .recentlyViewedAscending,
+             .recentlyViewedDescending:
+            .recentlyViewed
         case .madeCountAscending,
              .madeCountDescending:
             .madeCount
@@ -31,10 +41,14 @@ public enum RecipeBrowseSortSelection: String, CaseIterable, Identifiable, Senda
         switch self {
         case .alphabeticalAscending,
              .recentlyCreatedAscending,
+             .viewCountAscending,
+             .recentlyViewedAscending,
              .madeCountAscending:
             true
         case .alphabeticalDescending,
              .recentlyCreatedDescending,
+             .viewCountDescending,
+             .recentlyViewedDescending,
              .madeCountDescending:
             false
         }
@@ -53,6 +67,14 @@ public enum RecipeBrowseSortSelection: String, CaseIterable, Identifiable, Senda
             self = .recentlyCreatedAscending
         case (.recentlyCreated, false):
             self = .recentlyCreatedDescending
+        case (.viewCount, true):
+            self = .viewCountAscending
+        case (.viewCount, false):
+            self = .viewCountDescending
+        case (.recentlyViewed, true):
+            self = .recentlyViewedAscending
+        case (.recentlyViewed, false):
+            self = .recentlyViewedDescending
         case (.madeCount, true):
             self = .madeCountAscending
         case (.madeCount, false):

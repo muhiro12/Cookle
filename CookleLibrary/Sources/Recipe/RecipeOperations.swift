@@ -223,7 +223,7 @@ public enum RecipeOperations {
         )
     }
 
-    /// Stores the current recipe as the last opened target and returns follow-up hints.
+    /// Records a recipe detail visit and returns follow-up hints. The caller saves the context.
     public static func recordLastOpenedRecipeWithOutcome(
         _ recipe: Recipe
     ) -> MutationOutcome<Void> {
