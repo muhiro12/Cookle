@@ -20,7 +20,7 @@ struct RecipeListView: View {
 
     @AppStorage(
         \.recipeBrowseSortSelection,
-        default: RecipeBrowseSortSelection.alphabeticalAscending.rawValue
+        default: RecipeBrowseSortSelection.recentlyViewedDescending.rawValue
     )
     private var recipeBrowseSortSelectionRawValue
 
@@ -117,7 +117,7 @@ private extension RecipeListView {
                 isAscending: legacyIsRecipeBrowseSortAscending
             )
         }
-        return .alphabeticalAscending
+        return .recentlyViewedDescending
     }
 
     var recipeBrowseSortModeBinding: Binding<RecipeBrowseSortMode> {

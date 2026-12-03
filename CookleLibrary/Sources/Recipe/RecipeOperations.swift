@@ -25,7 +25,7 @@ public enum RecipeOperations {
         return recipes
     }
 
-    /// Returns the last opened recipe stored in preferences, if available.
+    /// Returns the most recently viewed recipe remaining in the library.
     public static func lastOpenedRecipe(context: ModelContext) throws -> Recipe? {
         try RecipeService.lastOpenedRecipe(context: context)
     }

@@ -124,8 +124,7 @@ private extension CookleAppAssemblyFactory {
             recipeActionService: makeRecipeActionService(
                 notificationService: notificationService,
                 updates: updates,
-                logging: logging,
-                recordRecentRecipe: watchRecipeSyncService.recordOpenedRecipe
+                logging: logging
             ),
             photoActionService: PhotoActionService(notificationService: notificationService, updates: updates),
             diaryActionService: DiaryActionService(notificationService: notificationService, updates: updates),
@@ -154,13 +153,11 @@ private extension CookleAppAssemblyFactory {
     static func makeRecipeActionService(
         notificationService: NotificationService,
         updates: RemoteUpdateOperations,
-        logging: CookleAppLogging,
-        recordRecentRecipe: @escaping @MainActor (Recipe) -> Void
+        logging: CookleAppLogging
     ) -> RecipeActionService {
         .init(
             notificationService: notificationService,
             updates: updates,
-            recordRecentRecipe: recordRecentRecipe,
             reviewFlow: makeReviewFlow(
                 logging: logging
             ),
@@ -177,11 +174,9 @@ private extension CookleAppAssemblyFactory {
     ) -> WatchRecipeSyncService {
         if isIsolated {
             #if DEBUG
-            if CookleCaptureConfiguration.usesWatchSync,
-               let defaults = UserDefaults(suiteName: "Cookle.capture.watch") {
+            if CookleCaptureConfiguration.usesWatchSync {
                 return .init(
-                    modelContext: modelContext,
-                    userDefaults: defaults
+                    modelContext: modelContext
                 )
             }
             #endif

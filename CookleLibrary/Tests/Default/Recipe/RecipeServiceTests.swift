@@ -1,6 +1,5 @@
 @testable import CookleLibrary
 import Foundation
-import MHPlatformCore
 import SwiftData
 import Testing
 
@@ -128,124 +127,18 @@ struct RecipeServiceTests {
 
 extension RecipeServiceTests {
     @Test
-    func lastOpenedRecipe_returns_recipe_from_storage() throws {
-        let preferenceKey = MHPreferenceDescriptors().lastOpenedRecipeID.storageKey
-        let sharedDefaults = makeSharedUserDefaults()
-        let standardDefaults = UserDefaults.standard
-        let originalSharedValue = sharedDefaults.string(
-            forKey: preferenceKey
-        )
-        let originalStandardValue = standardDefaults.string(
-            forKey: preferenceKey
-        )
-        defer {
-            restoreLastOpenedRecipePreference(
-                sharedValue: originalSharedValue,
-                standardValue: originalStandardValue
-            )
-        }
+    func lastOpenedRecipe_follows_views_and_falls_back_after_deletion() throws {
+        let soup = Recipe.create(context: context, content: .init(name: "Soup"))
+        let toast = Recipe.create(context: context, content: .init(name: "Toast"))
+        #expect(try RecipeOperations.lastOpenedRecipe(context: context) == nil)
+        soup.recordView(at: .distantPast)
+        _ = RecipeOperations.recordLastOpenedRecipeWithOutcome(toast)
+        try context.save()
+        #expect(try RecipeOperations.lastOpenedRecipe(context: context) === toast)
 
-        let recipe = Recipe.create(
-            context: context,
-            content: .init(
-                name: "Pancakes",
-                photos: [],
-                servingSize: 1,
-                cookingTime: 10,
-                ingredients: [],
-                steps: [],
-                categories: [],
-                note: ""
-            )
-        )
-        RecipeService.recordLastOpenedRecipe(recipe)
-
-        let result = try RecipeService.lastOpenedRecipe(context: context)
-        #expect(result === recipe)
-    }
-
-    @Test
-    func recordLastOpenedRecipe_stores_shared_preference() {
-        let preferenceKey = MHPreferenceDescriptors().lastOpenedRecipeID.storageKey
-        let sharedDefaults = makeSharedUserDefaults()
-        let standardDefaults = UserDefaults.standard
-        let originalSharedValue = sharedDefaults.string(
-            forKey: preferenceKey
-        )
-        let originalStandardValue = standardDefaults.string(
-            forKey: preferenceKey
-        )
-        defer {
-            restoreLastOpenedRecipePreference(
-                sharedValue: originalSharedValue,
-                standardValue: originalStandardValue
-            )
-        }
-
-        let recipe = Recipe.create(
-            context: context,
-            content: .init(
-                name: "Toast",
-                photos: [],
-                servingSize: 1,
-                cookingTime: 5,
-                ingredients: [],
-                steps: [],
-                categories: [],
-                note: ""
-            )
-        )
-
-        RecipeService.recordLastOpenedRecipe(recipe)
-
-        let sharedStoredIdentifier = sharedDefaults.string(
-            forKey: preferenceKey
-        )
-        #expect(sharedStoredIdentifier != nil)
-        #expect(sharedStoredIdentifier == CookleSharedPreferences.string(for: \.lastOpenedRecipeID))
-        #expect(standardDefaults.string(forKey: preferenceKey) == originalStandardValue)
-    }
-
-    @Test
-    func lastOpenedRecipe_ignores_legacy_standard_only_value() throws {
-        let preferenceKey = MHPreferenceDescriptors().lastOpenedRecipeID.storageKey
-        let sharedDefaults = makeSharedUserDefaults()
-        let standardDefaults = UserDefaults.standard
-        let originalSharedValue = sharedDefaults.string(
-            forKey: preferenceKey
-        )
-        let originalStandardValue = standardDefaults.string(
-            forKey: preferenceKey
-        )
-        defer {
-            restoreLastOpenedRecipePreference(
-                sharedValue: originalSharedValue,
-                standardValue: originalStandardValue
-            )
-        }
-
-        let recipe = Recipe.create(
-            context: context,
-            content: .init(
-                name: "Legacy Toast",
-                photos: [],
-                servingSize: 1,
-                cookingTime: 5,
-                ingredients: [],
-                steps: [],
-                categories: [],
-                note: ""
-            )
-        )
-
-        sharedDefaults.removeObject(forKey: preferenceKey)
-        standardDefaults.set(
-            RecipeStableIdentifierCodec.encodeIfPossible(recipe.id),
-            forKey: preferenceKey
-        )
-
-        let result = try RecipeService.lastOpenedRecipe(context: context)
-        #expect(result == nil)
+        context.delete(toast)
+        try context.save()
+        #expect(try RecipeOperations.lastOpenedRecipe(context: context) === soup)
     }
 
     @available(iOS 26.0, *)
@@ -267,31 +160,4 @@ extension RecipeServiceTests {
         #expect(inference.ingredients.map(\.ingredient) == ["Onion", "Carrot"])
         #expect(inference.steps == ["Chop onion", "Simmer curry"])
     }
-}
-
-private func restoreLastOpenedRecipePreference(
-    sharedValue: String?,
-    standardValue: String?
-) {
-    let key = MHPreferenceDescriptors().lastOpenedRecipeID.storageKey
-
-    let sharedDefaults = makeSharedUserDefaults()
-    if let sharedValue {
-        sharedDefaults.set(sharedValue, forKey: key)
-    } else {
-        sharedDefaults.removeObject(forKey: key)
-    }
-
-    let standardDefaults = UserDefaults.standard
-    if let standardValue {
-        standardDefaults.set(standardValue, forKey: key)
-    } else {
-        standardDefaults.removeObject(forKey: key)
-    }
-}
-
-private func makeSharedUserDefaults() -> UserDefaults {
-    UserDefaults(
-        suiteName: UserDefaults.appGroupIdentifier
-    ) ?? .standard
 }

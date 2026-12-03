@@ -9,12 +9,10 @@ final class RecipeActionService {
     private let updates: RemoteUpdateOperations
     private let effectAdapter: MHMutationAdapter<MutationEffect>
     private let saveLogger: MHLogger
-    private let recordRecentRecipe: @MainActor (Recipe) -> Void
 
     init(
         notificationService: NotificationService,
         updates: RemoteUpdateOperations,
-        recordRecentRecipe: @escaping @MainActor (Recipe) -> Void,
         reviewFlow: MHReviewFlow,
         saveLogger: MHLogger
     ) {
@@ -26,7 +24,6 @@ final class RecipeActionService {
             reviewFlow: reviewFlow
         )
         self.saveLogger = saveLogger
-        self.recordRecentRecipe = recordRecentRecipe
     }
 
     @discardableResult
@@ -115,8 +112,7 @@ final class RecipeActionService {
         _ recipe: Recipe,
         context: ModelContext
     ) async throws -> MutationOutcome<Void> {
-        recordRecentRecipe(recipe)
-        return try await run(
+        try await run(
             name: "recordOpenedRecipe",
             context: context,
             requestReview: false

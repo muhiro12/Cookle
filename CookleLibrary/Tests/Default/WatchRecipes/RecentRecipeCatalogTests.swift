@@ -18,22 +18,7 @@ struct RecentRecipeCatalogTests {
     }
 
     @Test
-    func history_moves_reopened_recipes_to_the_front_without_duplicates() {
-        var history = RecentRecipeHistory()
-        for recipeID in ["a", "b", "c", "a"] {
-            history.recordOpened(recipeID)
-        }
-
-        #expect(history.recipeIDs == ["a", "c", "b"])
-
-        for index in 0..<20 {
-            history.recordOpened("r\(index)")
-        }
-        #expect(history.recipeIDs.count == RecentRecipeHistory.maximumStoredCount)
-    }
-
-    @Test
-    func catalog_bounds_count_and_skips_duplicates_and_empty_recipes() {
+    func catalog_transfers_more_than_five_recipes_and_skips_duplicates_and_empty_recipes() throws {
         let catalog = RecentRecipeCatalog.bounded(
             [
                 Self.recipe("a"),
@@ -48,7 +33,8 @@ struct RecentRecipeCatalogTests {
             generatedAt: .init(timeIntervalSinceReferenceDate: 2)
         )
 
-        #expect(catalog.recipes.map(\.recipeID) == ["a", "b", "c", "d", "e"])
+        #expect(catalog.recipes.map(\.recipeID) == ["a", "b", "c", "d", "e", "f"])
+        #expect(RecentRecipeCatalog.decoded(from: try #require(catalog.encodedString())) == catalog)
     }
 
     @Test
@@ -61,6 +47,21 @@ struct RecentRecipeCatalogTests {
 
         #expect(catalog.recipes.map(\.recipeID) == ["small"])
         #expect((catalog.encodedString()?.utf8.count ?? .max) <= RecentRecipeCatalog.maximumEncodedByteCount)
+    }
+
+    @Test
+    func catalog_fits_exactly_at_the_byte_limit_including_array_separators() throws {
+        let date = Date(timeIntervalSinceReferenceDate: 0)
+        let first = Self.recipe("a", steps: ["塩 / \"しお\""])
+        let second = Self.recipe("b", steps: ["x"])
+        let baseline = RecentRecipeCatalog(recipes: [first, second], generatedAt: date)
+        let length = try #require(baseline.encodedString()).utf8.count
+        let padding = String(repeating: "x", count: RecentRecipeCatalog.maximumEncodedByteCount - length + 1)
+        let exact = Self.recipe("b", steps: [padding])
+        let oversized = Self.recipe("b", steps: [padding + "x"])
+        let full = RecentRecipeCatalog.bounded([first, exact], generatedAt: date)
+        #expect(try #require(full.encodedString()).utf8.count == RecentRecipeCatalog.maximumEncodedByteCount)
+        #expect(RecentRecipeCatalog.bounded([first, oversized], generatedAt: date).recipes == [first])
     }
 
     @Test
@@ -90,23 +91,41 @@ struct RecentRecipeCatalogTests {
             context: context,
             content: .init(name: "Stepless", steps: [])
         )
-        try context.save()
-        var history = RecentRecipeHistory()
+        let now = Date.now
         for recipe in [kept, deleted, stepless] {
-            history.recordOpened(WatchRecipeOperations.recentRecipeID(for: recipe))
+            recipe.recordView(at: now)
         }
+        try context.save()
 
         context.delete(deleted)
         try context.save()
         let result = try WatchRecipeOperations.recentRecipeCatalog(
-            history: history,
-            context: context
+            context: context,
+            generatedAt: now
         )
 
-        #expect(result.catalog.recipes.map(\.title) == ["Kept"])
-        #expect(result.catalog.recipes.first?.ingredients == ["Water  1 cup", "Salt  1 tsp"])
-        #expect(result.catalog.recipes.first?.note == "Rest")
-        #expect(result.history.recipeIDs.count == 2)
+        #expect(result.recipes.map(\.title) == ["Kept"])
+        #expect(result.recipes.first?.ingredients == ["Water  1 cup", "Salt  1 tsp"])
+        #expect(result.recipes.first?.note == "Rest")
+    }
+
+    @Test
+    func only_recorded_views_in_the_last_thirty_days_are_sent_newest_first() throws {
+        let context = makeTestContext()
+        let now = Date.now
+        let cutoff = now.addingTimeInterval(-30 * 24 * 60 * 60)
+        for (name, date): (String, Date?) in [
+            ("Expired", cutoff.addingTimeInterval(-1)), ("Boundary", cutoff),
+            ("Recent", now), ("Unviewed", nil), ("Future", now.addingTimeInterval(1))
+        ] {
+            let recipe = Recipe.create(context: context, content: .init(name: name, steps: ["Cook"]))
+            if let date {
+                recipe.recordView(at: date)
+            }
+        }
+        try context.save()
+        let catalog = try WatchRecipeOperations.recentRecipeCatalog(context: context, generatedAt: now)
+        #expect(catalog.recipes.map(\.title) == ["Recent", "Boundary"])
     }
 
     @Test

@@ -5,33 +5,14 @@ import SwiftData
 @preconcurrency
 @MainActor
 enum RecipeService {
-    /// Returns the last opened recipe stored in preferences, if available.
-    /// - Parameters:
-    ///   - context: Model context to query.
-    /// - Returns: The matching `Recipe` or `nil` when not found.
+    /// Returns the most recently viewed recipe remaining in the library.
     static func lastOpenedRecipe(context: ModelContext) throws -> Recipe? {
-        try lastOpenedRecipe(
-            context: context,
-            lastOpenedRecipeID: CookleSharedPreferences.string(for: \.lastOpenedRecipeID)
+        var descriptor = FetchDescriptor<Recipe>(
+            predicate: #Predicate { $0.viewCount > 0 },
+            sortBy: [.init(\.lastViewedTimestamp, order: .reverse), .init(\.name)]
         )
-    }
-
-    /// Returns the last opened recipe stored in preferences, if available.
-    /// - Parameters:
-    ///   - context: Model context to query.
-    ///   - lastOpenedRecipeID: Optional base64-encoded persistent identifier.
-    /// - Returns: The matching `Recipe` or `nil` when not found.
-    static func lastOpenedRecipe(
-        context: ModelContext,
-        lastOpenedRecipeID: String?
-    ) throws -> Recipe? {
-        guard let lastOpenedRecipeID else {
-            return nil
-        }
-        return try RecipeStableIdentifierCodec.recipe(
-            from: lastOpenedRecipeID,
-            context: context
-        )
+        descriptor.fetchLimit = 1
+        return try context.fetch(descriptor).first
     }
 
     /// Returns any single recipe from the store.
@@ -164,25 +145,12 @@ enum RecipeService {
         )
     }
 
-    /// Stores the current recipe as the last opened target.
-    static func recordLastOpenedRecipe(_ recipe: Recipe) {
-        _ = recordLastOpenedRecipeWithOutcome(
-            recipe
-        )
-    }
-
-    /// Records a detail visit and stores the last opened target for other surfaces.
+    /// Records a detail visit and returns follow-up hints.
     static func recordLastOpenedRecipeWithOutcome(
         _ recipe: Recipe
     ) -> MutationOutcome<Void> {
         recipe.recordView(at: .now)
-        let encodedRecipeID = RecipeStableIdentifierCodec.encodeIfPossible(
-            recipe.id
-        )
-        CookleSharedPreferences.set(
-            encodedRecipeID,
-            for: \.lastOpenedRecipeID
-        )
+
         return .init(
             value: (),
             effects: [

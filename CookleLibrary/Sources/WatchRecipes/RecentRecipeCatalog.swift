@@ -10,8 +10,7 @@ public struct RecentRecipeCatalog: Codable, Equatable, Sendable {
 
     /// The format this build writes and understands.
     public static let supportedFormatVersion = 2
-    /// The maximum number of recipes in a catalog.
-    public static let maximumRecipeCount = 5
+    private static let legacyMaximumRecipeCount = 5
     /// The maximum encoded size, within the application context budget.
     public static let maximumEncodedByteCount = 24_000
 
@@ -33,29 +32,31 @@ public struct RecentRecipeCatalog: Codable, Equatable, Sendable {
 
     /// Builds a catalog from recipes ordered most recent first.
     ///
-    /// Duplicates and recipes without readable content are skipped, the count is bounded,
-    /// and a recipe that would push the encoded size over budget is omitted
-    /// rather than truncated.
+    /// Skips duplicate, empty, and oversized recipes so each accepted recipe arrives in full.
     public static func bounded(
-        _ candidates: [RecentRecipe],
+        _ candidates: some Sequence<RecentRecipe>,
         generatedAt: Date
     ) -> Self {
         var seenRecipeIDs = Set<String>()
         var acceptedRecipes = [RecentRecipe]()
+        let encoder = JSONEncoder()
+        let emptyCatalog = Self(recipes: [], generatedAt: generatedAt)
+        guard let header = try? encoder.encode(emptyCatalog) else {
+            return emptyCatalog
+        }
+        var remainingBytes = maximumEncodedByteCount - header.count
         for candidate in candidates {
-            guard acceptedRecipes.count < maximumRecipeCount,
-                  candidate.hasReadableContent,
+            guard candidate.hasReadableContent,
                   seenRecipeIDs.insert(candidate.recipeID).inserted else {
                 continue
             }
-            let trial = Self(
-                recipes: acceptedRecipes + [candidate],
-                generatedAt: generatedAt
-            )
-            guard let encoded = trial.encodedString(),
-                  encoded.utf8.count <= maximumEncodedByteCount else {
+            // The empty catalog already includes the array brackets.
+            let separatorBytes = acceptedRecipes.isEmpty ? 0 : 1
+            guard let encoded = try? encoder.encode(candidate),
+                  encoded.count + separatorBytes <= remainingBytes else {
                 continue
             }
+            remainingBytes -= encoded.count + separatorBytes
             acceptedRecipes.append(candidate)
         }
         return .init(
@@ -76,7 +77,7 @@ public struct RecentRecipeCatalog: Codable, Equatable, Sendable {
                 from: data
               ),
               [1, supportedFormatVersion].contains(catalog.formatVersion),
-              catalog.recipes.count <= maximumRecipeCount,
+              catalog.formatVersion != 1 || catalog.recipes.count <= legacyMaximumRecipeCount,
               Set(catalog.recipes.map(\.recipeID)).count == catalog.recipes.count,
               catalog.recipes.allSatisfy({ !$0.recipeID.isEmpty }) else {
             return nil

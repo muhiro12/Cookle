@@ -34,9 +34,7 @@ struct CooklePreferenceCatalogTests {
             descriptors.dailyRecipeSuggestionHour.storageKey,
             descriptors.dailyRecipeSuggestionMinute.storageKey,
             descriptors.tipExperienceVersion.storageKey,
-            descriptors.lastOpenedRecipeID.storageKey,
             descriptors.lastLaunchedAppVersion.storageKey,
-            descriptors.recentRecipeIDs.storageKey,
             descriptors.recentRecipeCatalog.storageKey,
             descriptors.detachedObjectCleanupCompleted.storageKey,
             descriptors.recipeBrowseSortSelection.storageKey,
@@ -61,18 +59,13 @@ struct CooklePreferenceCatalogTests {
         #expect(descriptors.dailyRecipeSuggestionMinute.defaultSelection == .standard)
         #expect(descriptors.tipExperienceVersion.defaultSelection == .standard)
         #expect(descriptors.lastLaunchedAppVersion.defaultSelection == .standard)
-        #expect(descriptors.recentRecipeIDs.defaultSelection == .standard)
         #expect(descriptors.recentRecipeCatalog.defaultSelection == .standard)
         #expect(descriptors.detachedObjectCleanupCompleted.defaultSelection == .standard)
         #expect(descriptors.recipeBrowseSortSelection.defaultSelection == .standard)
         #expect(descriptors.isRecipeGenerationOnDeviceOnly.defaultSelection == .standard)
         #expect(
-            descriptors.lastOpenedRecipeID.defaultSelection
-                == .suite(CookleSharedPreferences.appGroupIdentifier)
-        )
-        #expect(
             descriptors.pendingIntentDeepLinkURL.defaultSelection
-                == .suite(CookleSharedPreferences.appGroupIdentifier)
+                == .suite(UserDefaults.appGroupIdentifier)
         )
     }
 }

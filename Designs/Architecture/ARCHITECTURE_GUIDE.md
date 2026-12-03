@@ -442,8 +442,10 @@ Recipe detail keeps the display awake while open on iPhone and iPad. The
 reader scrolls through ingredients, numbered steps, and notes. Diary additions
 use the meal picker on recipe detail.
 
-iPhone sends a bounded recent recipe catalog through WatchConnectivity. Up to
-five recipes with readable content fit within 24 KB. Each includes its title,
+The recipe list defaults to most recently viewed first and honors saved sort choices.
+The list, widgets, shortcuts, and diary suggestions use the viewing history in SwiftData.
+iPhone sends readable recipes viewed in the preceding 30 days through WatchConnectivity,
+newest first, within 24 KB. Each includes its title,
 identifier, ordered ingredients with amounts, steps, notes, and modification date.
 Oversized recipes are skipped in full. The Watch caches the last valid catalog
 for offline use and can read the previous steps-only format. Opening a recipe

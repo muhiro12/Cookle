@@ -5,49 +5,30 @@ import SwiftData
 @preconcurrency
 @MainActor
 public enum WatchRecipeOperations {
-    /// Builds the recent recipe catalog from stored identifiers, most recent
-    /// first, and returns the identifiers that still resolve to recipes.
-    ///
-    /// Deleted recipes drop out of the history; recipes without readable content stay in
-    /// the history but are omitted from the catalog.
+    private static let historyDays: TimeInterval = 30
+    private static let secondsPerDay: TimeInterval = 86_400
+
+    /// Builds the Watch catalog from recipes viewed in the preceding 30 days.
     public static func recentRecipeCatalog(
-        history: RecentRecipeHistory,
         context: ModelContext,
         generatedAt: Date = .now
-    ) throws -> (catalog: RecentRecipeCatalog, history: RecentRecipeHistory) {
-        var candidates = [RecentRecipe]()
-        var availableRecipeIDs = Set<String>()
-        for recipeID in history.recipeIDs {
-            guard let recipe = try RecipeStableIdentifierCodec.recipe(
-                from: recipeID,
-                context: context
-            ) else {
-                continue
-            }
-            availableRecipeIDs.insert(recipeID)
-            candidates.append(
-                recentRecipe(
-                    for: recipe,
-                    recipeID: recipeID
-                )
-            )
-        }
-        var updatedHistory = history
-        updatedHistory.retainOnly(availableRecipeIDs)
-        return (
-            RecentRecipeCatalog.bounded(
-                candidates,
-                generatedAt: generatedAt
-            ),
-            updatedHistory
+    ) throws -> RecentRecipeCatalog {
+        let cutoff = generatedAt.addingTimeInterval(-historyDays * secondsPerDay)
+        let descriptor = FetchDescriptor<Recipe>(
+            predicate: #Predicate { recipe in
+                recipe.viewCount > 0
+                    && recipe.lastViewedTimestamp >= cutoff
+                    && recipe.lastViewedTimestamp <= generatedAt
+            },
+            sortBy: [.init(\.lastViewedTimestamp, order: .reverse), .init(\.name)]
         )
-    }
-
-    /// Returns the stable identifier the companion uses for a recipe.
-    public static func recentRecipeID(
-        for recipe: Recipe
-    ) -> String {
-        RecipeStableIdentifierCodec.stableIdentifier(for: recipe)
+        let recipes = try context.fetch(descriptor)
+        return RecentRecipeCatalog.bounded(
+            recipes.lazy.map { recipe in
+                recentRecipe(for: recipe, recipeID: RecipeStableIdentifierCodec.stableIdentifier(for: recipe))
+            },
+            generatedAt: generatedAt
+        )
     }
 }
 
