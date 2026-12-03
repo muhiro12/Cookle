@@ -164,12 +164,13 @@ private extension RecipeListView {
                         .tag(sortMode)
                 }
             }
-            .pickerStyle(.menu)
+            .pickerStyle(.inline)
 
             Toggle("Ascending", isOn: recipeBrowseSortAscendingBinding)
         } label: {
             Label("Sort", systemImage: "arrow.up.arrow.down")
         }
+        .menuOrder(.fixed)
     }
 
     @ViewBuilder

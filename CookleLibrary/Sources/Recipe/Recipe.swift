@@ -47,15 +47,15 @@ extension CookleSchemaV2 {
         @Relationship(deleteRule: .cascade, inverse: \DiaryObject.recipe)
         public private(set) var diaryObjects = [DiaryObject]?.some([])
 
-        /// Timestamp captured when the recipe is first inserted.
-        public private(set) var createdTimestamp = Date.now
-        /// Timestamp refreshed whenever editable recipe content changes.
-        public private(set) var modifiedTimestamp = Date.now
-
         /// Number of recorded openings of recipe detail.
         public private(set) var viewCount = Int.zero
         /// Only represents a recorded view when viewCount is positive.
         public private(set) var lastViewedTimestamp = Date.now
+
+        /// Timestamp captured when the recipe is first inserted.
+        public private(set) var createdTimestamp = Date.now
+        /// Timestamp refreshed whenever editable recipe content changes.
+        public private(set) var modifiedTimestamp = Date.now
 
         private init() {
             // SwiftData-managed initializer.
