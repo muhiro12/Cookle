@@ -89,6 +89,26 @@ entitlement. Device use of PCC requires matching signing and provisioning.
 - **Leaves device**: PCC generation sends the cooking request and app instructions
   to Apple. Device generation processes them locally.
 
+### Meal planning
+
+Each send includes the latest message and completed exchanges. Library access
+starts enabled. Read-only selection can add up to five recipe summaries
+(name, ingredient names, servings and cooking time) and six meal groupings
+from the four most recent diary records through today. Groupings identify the
+meal type, relative day and dish names. Turning access off excludes new
+lookups from the next send. Earlier conversation text is retained.
+
+- **Recipient**: the selected model. On iOS 27 or later the initial choice is
+  PCC when available within quota. The cook can change it before sending.
+- **Leaves device**: PCC receives the message, conversation, instructions and
+  any selected records. Cookle keeps recipe identifiers, photos, notes and
+  viewing history out of the library payload.
+- **Retention**: Cookle keeps the conversation in the open planner. Opening a
+  saved recipe records the usual view. Choosing a dish for a new draft copies
+  the conversation and dish into the editable generation request.
+
+See `MealPlanningOperations`, `MealPlanningLibrary` and `MealPlanningRecipeRequest`.
+
 ### Image Playground
 
 Presented through Apple's system generation UI. The app supplies a prompt and

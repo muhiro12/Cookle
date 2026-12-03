@@ -64,13 +64,16 @@ extension RecipeProcessingMethod {
         return RecipeGenerationError.requestFailed
     }
 
-    func session(instructions: String) throws -> LanguageModelSession {
+    func session(instructions: String, history: [Transcript.Entry] = []) throws -> LanguageModelSession {
+        let transcript = Transcript(entries: [
+            .instructions(.init(segments: [.text(.init(content: instructions))], toolDefinitions: []))
+        ] + history)
         switch self {
         case .onDevice:
-            return .init(model: SystemLanguageModel.default, instructions: instructions)
+            return .init(model: SystemLanguageModel.default, transcript: transcript)
         case .privateCloudCompute:
             if #available(iOS 27.0, *) {
-                return .init(model: Self.cloudModel, instructions: instructions)
+                return .init(model: Self.cloudModel, transcript: transcript)
             }
             throw RecipeModelInferenceError.cloudUnavailable
         }

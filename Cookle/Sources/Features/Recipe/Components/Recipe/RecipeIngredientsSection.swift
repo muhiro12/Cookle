@@ -17,6 +17,8 @@ struct RecipeIngredientsSection: View {
 
     var presentation: RecipeSectionPresentation = .native
 
+    var linksToIngredients = true
+
     var body: some View {
         if let objects = recipe.ingredientObjects,
            !objects.isEmpty {
@@ -32,7 +34,7 @@ struct RecipeIngredientsSection: View {
 private extension RecipeIngredientsSection {
     @ViewBuilder
     func ingredientRow(for object: IngredientObject) -> some View {
-        if let ingredient = object.ingredient {
+        if linksToIngredients, let ingredient = object.ingredient {
             Button {
                 openIngredient(ingredient)
             } label: {
@@ -45,7 +47,7 @@ private extension RecipeIngredientsSection {
             .buttonStyle(.plain)
         } else {
             ingredientLabel(
-                name: "",
+                name: object.ingredient?.value ?? "",
                 amount: object.amount
             )
         }

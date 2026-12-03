@@ -3,15 +3,30 @@ import SwiftUI
 struct RecipeFormNavigationView: View {
     private let model: RecipeFormModel
 
+    @State private var startsInPlanner: Bool
+
     var body: some View {
-        NavigationStack {
-            RecipeFormView(model: model)
+        Group {
+            if #available(iOS 26.0, *), startsInPlanner {
+                MealPlanningView(model: model) {
+                    model.draftSource = nil
+                    startsInPlanner = false
+                }
+                .task {
+                    model.activateSnapshotPersistence()
+                }
+            } else {
+                NavigationStack {
+                    RecipeFormView(model: model)
+                }
+            }
         }
         .environment(model.recipe)
     }
 
     init(model: RecipeFormModel) {
         self.model = model
+        _startsInPlanner = State(initialValue: model.draftSource == .mealPlanning)
     }
 }
 
