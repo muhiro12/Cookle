@@ -23,7 +23,12 @@ struct RecipeProcessingMethodView: View {
                 .disabled(isLoading)
             }
             if method == .privateCloudCompute {
+                if source == .mealPlanning {
+                    Text("Private Cloud Compute may better follow your preferences as you revise a meal plan.")
+                }
                 privacyNotice
+            } else if source == .mealPlanning {
+                Text("With this option, your conversation is processed on this device.")
             }
             if !isLoading, let reason = source.unavailableReason(for: method) {
                 Text(reason.localizedDescription)

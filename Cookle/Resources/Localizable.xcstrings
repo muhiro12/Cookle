@@ -18738,6 +18738,74 @@
         }
       }
     },
+    "Private Cloud Compute may better follow your preferences as you revise a meal plan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute may better follow your preferences as you revise a meal plan."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute puede tener mejor en cuenta tus preferencias cuando cambias el menú."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute peut mieux tenir compte de vos préférences quand vous modifiez le menu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "献立を考え直すときは、Private Cloud Computeのほうが希望に沿った提案をしやすい場合があります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "调整菜单时，Private Cloud Compute 可能更能兼顾你的偏好。"
+          }
+        }
+      }
+    },
+    "With this option, your conversation is processed on this device." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With this option, your conversation is processed on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con esta opción, la conversación se procesa en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec cette option, la conversation est traitée sur cet appareil."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この設定では、相談内容をこのデバイス内で処理します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择此方式时，对话会在此设备上处理。"
+          }
+        }
+      }
+    },
     "AI suggestions may contain mistakes. Check ingredients and cooking instructions." : {
       "localizations" : {
         "en" : {
