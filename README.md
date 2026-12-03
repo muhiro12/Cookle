@@ -70,9 +70,10 @@ starts from the previous released candidate.
   fresh menu, or pair a favorite main with a new side.
   With “Use My Recipes and Diary” enabled, the planner can draw on selected
   saved recipe names, ingredients, servings and cooking times, plus recent meal
-  groupings. A matching saved dish opens its ingredients, steps, cooking mode
-  and diary action. A named suggestion can open an editable request for just
-  that dish. The toolbar also accepts a dish name directly.
+  groupings. Opening a matching saved dish records a recipe view and shows
+  its ingredients, steps and the action to add it to today’s diary.
+  A named suggestion can open an editable request for just that dish. The toolbar
+  also accepts a dish name directly.
   New conversations start with PCC on iOS 27 when the model reports that it
   is available and its quota has not been reached. Otherwise they start on
   this device. The cook can change the method before sending. Sending with PCC shares the

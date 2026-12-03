@@ -85,6 +85,27 @@ website imports, the source address is included in the editable recipe note.
 Saved recipes follow the device-storage and optional iCloud behavior described
 above. Cookle does not automatically attach images from the source website.
 
+### Meal planning
+
+In versions that offer Plan a Meal, you can choose the processing method
+before sending a message. A new conversation selects Private Cloud Compute
+on supported systems when it is available and its usage limit permits.
+You can switch to on-device processing before sending.
+
+When you send with Private Cloud Compute, Cookle sends your message, earlier
+messages and replies in the conversation, and cooking instructions from the
+app to Apple. “Use My Recipes and Diary” is initially on. With it enabled,
+the request can also include selected recipe names, ingredient names, servings,
+cooking times, and recent meal groupings with dish names, meal types and how
+many days ago they were logged. Turning it off stops Cookle from adding fresh
+records. Details already mentioned in the conversation can still accompany
+later messages. With on-device processing, the model handles this input locally.
+
+The conversation stays in the open planner. If you select a dish to draft,
+you can review and edit the request, including the conversation, and choose
+the processing method before creating a draft. You choose whether to save
+the resulting recipe.
+
 ## Data Export
 
 You can export recipes, cooking diary entries, and photos as a Cookle backup to
