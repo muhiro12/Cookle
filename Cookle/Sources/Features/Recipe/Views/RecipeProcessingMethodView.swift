@@ -24,8 +24,6 @@ struct RecipeProcessingMethodView: View {
             }
             if method == .privateCloudCompute {
                 privacyNotice
-            } else if source == .mealPlanning {
-                Text("On this device, replies may miss earlier changes. Name the dishes you want to keep or replace.")
             }
             if !isLoading, let reason = source.unavailableReason(for: method) {
                 Text(reason.localizedDescription)
