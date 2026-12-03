@@ -13,13 +13,19 @@ struct RecipeProcessingMethodView: View {
             if #available(iOS 27.0, *) {
                 Picker("Process Using", selection: $method) {
                     Text("This Device").tag(RecipeProcessingMethod.onDevice)
-                    Text("Private Cloud Compute").tag(RecipeProcessingMethod.privateCloudCompute)
+                    if source == .mealPlanning, RecipeProcessingMethod.privateCloudCompute.unavailableReason == nil {
+                        Text("Private Cloud Compute (Recommended)").tag(RecipeProcessingMethod.privateCloudCompute)
+                    } else {
+                        Text("Private Cloud Compute").tag(RecipeProcessingMethod.privateCloudCompute)
+                    }
                 }
                 .pickerStyle(.menu)
                 .disabled(isLoading)
             }
             if method == .privateCloudCompute {
                 privacyNotice
+            } else if source == .mealPlanning {
+                Text("On this device, replies may miss earlier changes. Name the dishes you want to keep or replace.")
             }
             if !isLoading, let reason = source.unavailableReason(for: method) {
                 Text(reason.localizedDescription)

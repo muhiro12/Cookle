@@ -11221,6 +11221,40 @@
         }
       }
     },
+    "On this device, replies may miss earlier changes. Name the dishes you want to keep or replace." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this device, replies may miss earlier changes. Name the dishes you want to keep or replace."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este dispositivo, las respuestas pueden pasar por alto cambios anteriores. Indica qué platos quieres mantener o cambiar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur cet appareil, les réponses peuvent ignorer des changements précédents. Précisez les plats à garder ou à remplacer."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスでは、前に伝えた変更を見落とすことがあります。残したい料理や替えたい料理の名前を伝えてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此设备上，回复可能会忽略之前的调整。请说明想保留或更换哪些菜。"
+          }
+        }
+      }
+    },
     "Private Cloud Compute" : {
       "localizations" : {
         "en" : {
@@ -11251,6 +11285,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Private Cloud Compute"
+          }
+        }
+      }
+    },
+    "Private Cloud Compute (Recommended)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute (Recommended)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute (recomendado)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute (recommandé)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute（推奨）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Cloud Compute（推荐）"
           }
         }
       }
