@@ -30,6 +30,14 @@ struct MealPlanningConversationTests {
     }
 
     @Test
+    func echoed_format_examples_do_not_offer_a_recipe_draft() {
+        var conversation = MealPlanningConversation()
+        conversation.append(question: "Any ideas?", reply: "[[Dish Name]] or [[料理名]]")
+        #expect(conversation.turns.last?.dishes.isEmpty == true)
+        #expect(conversation.turns.last?.draftSuggestions.isEmpty == true)
+    }
+
+    @Test
     func recipe_context_preserves_questions_referenced_choices_and_later_corrections() {
         var conversation = MealPlanningConversation()
         conversation.append(question: "Two servings, no dairy.", reply: "[[Stew]] or [[Slaw]]? Do you have soy milk?")

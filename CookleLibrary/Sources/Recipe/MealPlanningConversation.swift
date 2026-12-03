@@ -59,7 +59,10 @@ public struct MealPlanningConversation: Sendable {
                 }
             }
             var seen = Set<String>()
-            return (names.filter { !$0.isEmpty && seen.insert($0).inserted }, prose.joined(separator: "\n"))
+            let choices = names.filter { name in
+                !name.isEmpty && name != "料理名" && name.lowercased() != "dish name" && seen.insert(name).inserted
+            }
+            return (choices, prose.joined(separator: "\n"))
         }
 
         private static func labeledDish(in line: Substring) -> String? {

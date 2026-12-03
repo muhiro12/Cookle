@@ -20,4 +20,16 @@ struct MealPlanningRecipeRequest: Hashable {
         languageSample = conversation.turns.map(\.question).joined(separator: "\n")
         self.method = method
     }
+
+    @available(iOS 26.0, *)
+    func draftName(from generatedName: String) throws -> String {
+        guard let marked = generatedName.wholeMatch(of: /\[\[([^\[\]\r\n]*)\]\]/) else {
+            return generatedName
+        }
+        let title = marked.1.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty else {
+            throw RecipeModelInferenceError.retry
+        }
+        return title
+    }
 }

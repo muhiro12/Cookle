@@ -345,6 +345,7 @@ private extension InferRecipeFormView {
                     }
                     generationStatus = status
                 }
+                inference.name = try mealPlan?.draftName(from: inference.name) ?? inference.name
             } else {
                 inference = try await RecipeFoundationModelInferenceOperations.infer(text: text, method: method)
             }
