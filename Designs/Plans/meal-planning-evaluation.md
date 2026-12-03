@@ -201,3 +201,28 @@ to the mackerel. These are single conversations, not a measured success rate.
 New conversations select PCC on iOS 27 or later when it is available and its
 quota permits a request. Otherwise they start on-device. The conversation
 shows the selected method and what will accompany a PCC message before sending.
+
+## December 3 reassessment after Cookle 4.5
+
+On iOS 27.2 Simulator, each model received ten independent follow-ups to the
+same two-person dinner of chicken stir-fry and vinegared cucumber. With the
+revised instructions, PCC kept the main in all four side-only requests and
+suggested a different main and side in all four full-menu requests. When the
+cook wanted to save both dishes for tomorrow, it suggested tomato-braised tofu
+and salt-dressed cabbage for tonight. On-device proposed two replacements when
+asked directly, repeated the original preparations on another wording, and
+answered for tomorrow when the cook asked about tonight. It also offered
+another vinegared side after the cook declined that preparation.
+
+Both models scaled the two dishes by 1.5 when a third person joined and
+suggested soup when asked to add it. PCC also described the scaled ingredients
+as 1.5 portions, which could mislead a cook making three portions. Each wording
+was sampled once per final prompt. The results support keeping PCC as the
+default where available, particularly for changes of mind across turns.
+
+Separate app UI trials followed a mixed menu into a saved recipe and an
+editable draft, and a diary suggestion into a saved soup recipe. Adding the
+soup to dinner was an explicit action. After leaving the chat, the recipe list's
+last-opened shortcut returned to the soup. The draft displayed an ordinary dish
+name even when the model wrapped it in selection markers. Device latency and
+distribution-signed PCC access remain release checks.
