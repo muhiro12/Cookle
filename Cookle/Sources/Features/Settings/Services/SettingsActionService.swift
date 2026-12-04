@@ -22,10 +22,10 @@ final class SettingsActionService {
         await notificationService.applySuggestionSettings()
     }
 
-    func exportDataPackage(
+    func exportDocument(
         modelContainer: ModelContainer,
-        includingPhotoData: Bool = true
-    ) async throws -> CookleDataArchivePackage {
+        format: CookleDataArchiveDocument.Format = .package
+    ) async throws -> CookleDataArchiveDocument {
         do {
             let context = modelContainer.mainContext
             let duplicateDayReport = try DiaryOperations.duplicateDayReport(
@@ -34,10 +34,13 @@ final class SettingsActionService {
             guard duplicateDayReport.hasConflicts == false else {
                 throw SettingsActionError.duplicateDiaryDays
             }
-            return try await DataMaintenanceOperations.archivePackage(
+            let exportedAt = Date.now
+            let package = try await DataMaintenanceOperations.archivePackage(
                 from: context,
-                includingPhotoData: includingPhotoData
+                includingPhotoData: format == .package,
+                exportedAt: exportedAt
             )
+            return .init(archivePackage: package, format: format, exportedAt: exportedAt)
         } catch is CancellationError {
             throw CancellationError()
         } catch let error as SettingsActionError {

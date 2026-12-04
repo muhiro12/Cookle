@@ -72,11 +72,8 @@ final class SettingsScreenModel {
 
         exportDocument = nil
         do {
-            exportDocument = .init(
-                archivePackage: try await settingsActionService.exportDataPackage(
-                    modelContainer: modelContainer,
-                    includingPhotoData: format == .package
-                ),
+            exportDocument = try await settingsActionService.exportDocument(
+                modelContainer: modelContainer,
                 format: format
             )
             isDataExporterPresented = true

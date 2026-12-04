@@ -29,10 +29,10 @@ public enum CookleRouteURLBuilder {
         host: String = defaultUniversalLinkHost,
         appPathPrefix: String = defaultUniversalLinkPathPrefix
     ) -> URL? {
-        let codec = CookleDeepLinkCodec.make(
-            host: host,
-            appPathPrefix: appPathPrefix
-        )
+        // The public builder also accepts custom, multi-segment path prefixes.
+        let codec = host == defaultUniversalLinkHost && appPathPrefix == defaultUniversalLinkPathPrefix
+            ? CookleDeepLinkCodec.shared
+            : CookleDeepLinkCodec.compatible(host: host, appPathPrefix: appPathPrefix)
         return legacyCompatibleURL(
             route: route,
             builtURL: codec.url(

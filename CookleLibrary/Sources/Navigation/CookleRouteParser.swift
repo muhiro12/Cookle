@@ -14,9 +14,8 @@ public enum CookleRouteParser {
         url: URL,
         allowedUniversalLinkHosts: Set<String> = universalLinkHosts
     ) -> CookleRoute? {
-        let codec = CookleDeepLinkCodec.make(
-            allowedUniversalLinkHosts: allowedUniversalLinkHosts
-        )
+        // Previously shared URLs can omit the Cookle prefix.
+        let codec = CookleDeepLinkCodec.compatible(allowedUniversalLinkHosts: allowedUniversalLinkHosts)
         return codec.parse(url)
     }
 }

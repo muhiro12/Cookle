@@ -310,11 +310,7 @@ private extension DataImportView {
         }
 
         do {
-            exportDocument = .init(
-                archivePackage: try await settingsActionService.exportDataPackage(
-                    modelContainer: modelContainer
-                )
-            )
+            exportDocument = try await settingsActionService.exportDocument(modelContainer: modelContainer)
             isExporterPresented = true
         } catch is CancellationError {
             exportDocument = nil

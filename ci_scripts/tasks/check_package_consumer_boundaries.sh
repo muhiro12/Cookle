@@ -40,8 +40,8 @@ else
     errors+=("MHPlatform must not follow a floating branch in $package_manifest.")
   fi
 
-  if ! grep -Eq '^\s*"1\.24\.0"\s*\.\.<\s*"2\.0\.0"' <<<"$mhplatform_manifest_block"; then
-    errors+=("Cookle keeps MHPlatform on the 1.24.0..<2.0.0 version range in $package_manifest.")
+  if ! grep -Eq '^\s*"1\.25\.0"\s*\.\.<\s*"2\.0\.0"' <<<"$mhplatform_manifest_block"; then
+    errors+=("Cookle keeps MHPlatform on the 1.25.0..<2.0.0 version range in $package_manifest.")
   fi
 fi
 

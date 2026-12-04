@@ -38,11 +38,6 @@ enum CookleDataArchivePackageValidator {
     ) throws -> [String: Data] {
         try validatePackageResources(
             package: package,
-            manifest: manifest,
-            limits: limits
-        )
-        try validateManifestPhotoRecords(
-            manifest.photos,
             limits: limits
         )
         let availablePhotoDataByFilename = try photoDataByFilename(
@@ -89,58 +84,16 @@ enum CookleDataArchivePackageValidator {
         }
         return validatedPhotoDataByFilename
     }
-}
-
-private extension CookleDataArchivePackageValidator {
-    static func validatePackageResources(
-        package: CookleDataArchivePackage,
-        manifest: CookleDataArchivePackageManifest,
-        limits: CookleDataArchiveResourceLimits
-    ) throws {
-        try CookleDataArchiveResourceValidator.validateCount(
-            manifest.photos.count,
-            maximumCount: limits.maximumTopLevelRecordCountPerCategory,
-            category: .photoRecords
-        )
-        try CookleDataArchiveResourceValidator.validateCount(
-            package.photoFiles.count,
-            maximumCount: limits.maximumTopLevelRecordCountPerCategory,
-            category: .photoFiles
-        )
-
-        var aggregatePhotoByteCount = 0
-        var packageByteCount = package.manifestData.count
-        for photoFile in package.photoFiles {
-            try Task.checkCancellation()
-            try CookleDataArchiveResourceValidator.validateByteCount(
-                photoFile.data.count,
-                maximumByteCount: limits.maximumPhotoByteCount,
-                category: .photoData
-            )
-            try CookleDataArchiveResourceValidator.addByteCount(
-                photoFile.data.count,
-                to: &aggregatePhotoByteCount,
-                maximumByteCount: limits.maximumAggregatePhotoByteCount,
-                category: .aggregatePhotoData
-            )
-            try CookleDataArchiveResourceValidator.addByteCount(
-                photoFile.data.count,
-                to: &packageByteCount,
-                maximumByteCount: limits.maximumPackageByteCount,
-                category: .packageData
-            )
-        }
-        try CookleDataArchiveResourceValidator.validateByteCount(
-            packageByteCount,
-            maximumByteCount: limits.maximumPackageByteCount,
-            category: .packageData
-        )
-    }
 
     static func validateManifestPhotoRecords(
         _ photos: [CookleDataArchivePackageManifest.PhotoRecord],
         limits: CookleDataArchiveResourceLimits
     ) throws {
+        try CookleDataArchiveResourceValidator.validateCount(
+            photos.count,
+            maximumCount: limits.maximumTopLevelRecordCountPerCategory,
+            category: .photoRecords
+        )
         var aggregatePhotoByteCount = 0
         var filenames = Set<String>()
         for (index, photo) in photos.enumerated() {
@@ -181,6 +134,47 @@ private extension CookleDataArchivePackageValidator {
                 )
             }
         }
+    }
+}
+
+private extension CookleDataArchivePackageValidator {
+    static func validatePackageResources(
+        package: CookleDataArchivePackage,
+        limits: CookleDataArchiveResourceLimits
+    ) throws {
+        try CookleDataArchiveResourceValidator.validateCount(
+            package.photoFiles.count,
+            maximumCount: limits.maximumTopLevelRecordCountPerCategory,
+            category: .photoFiles
+        )
+
+        var aggregatePhotoByteCount = 0
+        var packageByteCount = package.manifestData.count
+        for photoFile in package.photoFiles {
+            try Task.checkCancellation()
+            try CookleDataArchiveResourceValidator.validateByteCount(
+                photoFile.data.count,
+                maximumByteCount: limits.maximumPhotoByteCount,
+                category: .photoData
+            )
+            try CookleDataArchiveResourceValidator.addByteCount(
+                photoFile.data.count,
+                to: &aggregatePhotoByteCount,
+                maximumByteCount: limits.maximumAggregatePhotoByteCount,
+                category: .aggregatePhotoData
+            )
+            try CookleDataArchiveResourceValidator.addByteCount(
+                photoFile.data.count,
+                to: &packageByteCount,
+                maximumByteCount: limits.maximumPackageByteCount,
+                category: .packageData
+            )
+        }
+        try CookleDataArchiveResourceValidator.validateByteCount(
+            packageByteCount,
+            maximumByteCount: limits.maximumPackageByteCount,
+            category: .packageData
+        )
     }
 
     static func photoDataByFilename(

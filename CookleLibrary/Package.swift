@@ -21,7 +21,7 @@ let kPackage = Package(
     dependencies: [
         .package(
             url: "https://github.com/muhiro12/MHPlatform",
-            "1.24.0"..<"2.0.0"
+            "1.25.0"..<"2.0.0"
         )
     ],
     targets: [

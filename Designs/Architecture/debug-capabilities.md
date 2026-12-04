@@ -20,6 +20,10 @@ rolls back pending edits. Counts describe this device's saved records, not
 CloudKit convergence. Failures show a generic status-read error; record contents,
 identifiers, filesystem paths, and raw error messages are not displayed.
 
+Startup and migration failure logs record error domains and codes. Store
+relocation logs use file counts, so the retained history can identify a failed
+operation without including file paths or error descriptions.
+
 The raw log console, editable model inspectors, direct inspector deletion,
 subscription/ad previews, sample insertion, and TipKit test controls are compiled
 only with `DEBUG`. The old recipe-name unlock and debug preference are removed.

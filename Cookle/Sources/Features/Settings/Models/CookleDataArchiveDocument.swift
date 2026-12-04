@@ -1,4 +1,5 @@
 import Foundation
+import MHFilePackage
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -28,16 +29,10 @@ nonisolated struct CookleDataArchiveDocument: FileDocument {
     let suggestedFilename: String
     let format: Format
 
-    init(archivePackage: CookleDataArchivePackage, format: Format = .package, exportDate: Date = .now) {
+    init(archivePackage: CookleDataArchivePackage, format: Format, exportedAt: Date) {
         self.format = format
         self.archivePackage = archivePackage
-        let formatter = DateFormatter()
-        formatter.locale = .init(identifier: "en_US_POSIX")
-        formatter.calendar = .init(identifier: .gregorian)
-        formatter.timeZone = .current
-        formatter.dateFormat = "yyyy-MM-dd_HH-mm-ssZ"
-        let fileExtension = format == .recordsJSON ? "json" : "cookle"
-        suggestedFilename = "Cookle-Export-\(formatter.string(from: exportDate)).\(fileExtension)"
+        suggestedFilename = MHExportFilename.stem(appName: "Cookle", exportedAt: exportedAt)
     }
 
     init(configuration _: ReadConfiguration) throws {

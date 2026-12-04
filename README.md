@@ -160,7 +160,7 @@ mode and time changes replace managed requests within the existing 14-day horizo
 - MHPlatform 1.x using the current consumer boundaries: the `Cookle` app target
   stays on the default `MHPlatform` umbrella, `CookleLibrary` stays on
   `MHPlatformCore`, and the repository keeps MHPlatform on the
-  `1.24.0..<2.0.0` range for consent-managed ads, native ad layouts, the
+  `1.25.0..<2.0.0` range for consent-managed ads, native ad layouts, the
   synchronous preference registry, and shared remote-update evaluation.
 - MHUI `2.6.0..<3.0.0` through the full `MHUI` product. The main app applies
   the neutral standard root theme and its native appearance once, keeping
@@ -298,7 +298,7 @@ Universal Links require Apple App Site Association (AASA) deployment for
   confirmation dialogs.
 - Cookle reads its shared configuration from
   [MHAppConfig](https://raw.githubusercontent.com/muhiro12/MHAppConfig/main/cookle/app.json).
-  MHPlatform 1.24 requires `schemaVersion: 1` in both the envelope and
+  MHPlatform requires `schemaVersion: 1` in both the envelope and
   `features.remoteUpdate`. The policy revision changes only when the policy changes.
   The initial revision has no minimum version or scheduled requirement.
   MHPlatform owns decoding, immutable revisions, retained evidence, and
@@ -316,7 +316,7 @@ Universal Links require Apple App Site Association (AASA) deployment for
   To publish or withdraw a notice after release, update the announcement
   section of `cookle/app.json` in MHAppConfig. Keep the update policy revision
   when editing only notices. See the
-  [publication format and validation steps](https://github.com/muhiro12/MHPlatform/blob/1.24.0/Designs/Architecture/announcements.md#publication-format).
+  [publication format and validation steps](https://github.com/muhiro12/MHPlatform/blob/1.25.0/Designs/Architecture/announcements.md#publication-format).
 - A confirmed required update blocks user-data mutations, including imports,
   replacement, and deletion. The update notice can be dismissed to keep reading
   and exporting. Missing, expired, or unavailable evidence allows offline editing;

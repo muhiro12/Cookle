@@ -230,9 +230,6 @@ private extension CookleAppBootstrapModel {
                 count += report.report.removedStorageKeys.count
             }
         var metadata: [String: String] = [
-            "migration_outcome": String(
-                describing: lifecycleOutcome.migrationOutcome
-            ),
             "removed_key_count": removedKeyCount.description,
             "cleanup_report_count": lifecycleOutcome.cleanupReports.count.description,
             "cleanup_domains": lifecycleOutcome.cleanupReports
@@ -245,18 +242,18 @@ private extension CookleAppBootstrapModel {
                 .joined(separator: "|")
         ]
 
-        let removedKeys = lifecycleOutcome.cleanupReports
-            .flatMap { report in
-                report.report.removedStorageKeys.map { storageKey in
-                    "\(report.domainName):\(storageKey)"
-                }
-            }
-            .sorted()
-        if removedKeys.isEmpty == false {
-            metadata["removed_keys"] = removedKeys.joined(separator: "|")
-        }
-
         let message = "preference lifecycle finished in \(Self.durationMilliseconds(since: startedAt)) ms"
+        switch lifecycleOutcome.migrationOutcome {
+        case .succeeded:
+            metadata["migration_outcome"] = "succeeded"
+        case let .failed(error, failedStepID, _, _):
+            metadata["migration_outcome"] = "failed"
+            metadata["failed_step"] = failedStepID
+            metadata["error_domain"] = (error as NSError).domain
+            metadata["error_code"] = (error as NSError).code.description
+            startupLogger.error(message, metadata: metadata)
+            return
+        }
         if removedKeyCount > .zero {
             startupLogger.warning(
                 message,
@@ -334,8 +331,8 @@ private extension CookleAppBootstrapModel {
         startupLogger.error(
             "app startup failed",
             metadata: [
-                "error_type": String(describing: type(of: error)),
-                "error": error.localizedDescription
+                "error_domain": (error as NSError).domain,
+                "error_code": (error as NSError).code.description
             ]
         )
     }

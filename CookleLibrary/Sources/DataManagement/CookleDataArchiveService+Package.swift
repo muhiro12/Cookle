@@ -6,13 +6,15 @@ extension CookleDataArchiveService {
     static func archivePackage(
         from context: ModelContext,
         includingPhotoData: Bool = true,
+        exportedAt: Date = .now,
         calendar: Calendar = .current,
         limits: CookleDataArchiveResourceLimits = .standard
     ) async throws -> CookleDataArchivePackage {
         try Task.checkCancellation()
         let archive = try makeArchive(
             context: context,
-            includingPhotoData: includingPhotoData
+            includingPhotoData: includingPhotoData,
+            exportedAt: exportedAt
         )
         let packageTask = Task.detached(priority: .userInitiated) {
             try CookleDataArchivePackageCodec.package(

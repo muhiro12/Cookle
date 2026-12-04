@@ -20,7 +20,8 @@ Cookle-Export-2026-09-29_10-15-00+0900.cookle/
     └── photo-000002.heic
 ```
 
-The suggested filename uses local export time and its numeric UTC offset.
+The suggested filename uses the manifest’s export instant in local time with
+its numeric UTC offset. The system exporter supplies the selected extension.
 People can rename the package while keeping the `.cookle` extension.
 Import works with earlier suggested names and custom names.
 

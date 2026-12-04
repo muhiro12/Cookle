@@ -19,7 +19,7 @@
       "kind": "remote",
       "repository": "https://github.com/muhiro12/MHPlatform",
       "version": {
-        "up-to-next-major-version": "1.24.0",
+        "up-to-next-major-version": "1.25.0",
       },
     }, {
       "kind": "remote",
@@ -119,6 +119,10 @@
         }, {
           "package": "MHPlatform",
           "product-name": "MHAppRuntimeAds",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "MHPlatform",
+          "product-name": "MHFilePackage",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "MHPlatform",

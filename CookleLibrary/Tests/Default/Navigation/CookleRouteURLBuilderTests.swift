@@ -29,4 +29,14 @@ struct CookleRouteURLBuilderTests {
         )
         #expect(url?.absoluteString == expected)
     }
+
+    @Test
+    func buildsLinksWithACustomMultiSegmentPrefix() {
+        let url = CookleRouteURLBuilder.universalLinkURL(
+            for: .recipe,
+            host: "example.com",
+            appPathPrefix: "apps/Cookle"
+        )
+        #expect(url?.absoluteString == "https://example.com/apps/Cookle/recipe?")
+    }
 }

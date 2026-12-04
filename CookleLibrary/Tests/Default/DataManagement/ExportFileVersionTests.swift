@@ -155,9 +155,12 @@ struct ExportFileVersionTests {
 
         #expect(throws: CookleDataArchiveVersionError.newerSchemaVersion("99.0.0")) {
             try DataMaintenanceOperations.validatedArchive(
-                from: newerPackage,
+                manifestData: newerPackage.manifestData,
                 calendar: Support.calendar
-            )
+            ) { _ in
+                Issue.record("A newer schema must be rejected before opening photo files.")
+                return newerPackage.photoFiles
+            }
         }
     }
 

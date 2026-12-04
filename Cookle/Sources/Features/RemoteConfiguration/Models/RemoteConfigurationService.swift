@@ -8,7 +8,7 @@ import Observation
 final class RemoteConfigurationService {
     typealias AnnouncementResponse = MHRemoteConfigResponse<MHRemoteConfigSection<MHAnnouncementFeed>>
 
-    let announcements = RemoteAnnouncementStore()
+    let announcements = RemoteUpdateOperations.makeAnnouncementStore()
     let updates: RemoteUpdateOperations
     private let announcementTask: Task<Void, Never>?
     private let logger: MHLogger

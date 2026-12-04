@@ -69,13 +69,14 @@ that use case.
 
 ## Package Consumer Boundaries
 
-- `Cookle` is the intentional `MHPlatform` umbrella adopter.
+- `Cookle` adopts the `MHPlatform` umbrella and links `MHFilePackage` for
+  suggested export filenames.
 - `CookleLibrary` adopts `MHPlatformCore` and must not depend on the
   full `MHPlatform` umbrella.
 - `Widgets` and `Watch` call `CookleLibrary` first and stay off direct
   app-runtime umbrella adoption.
 - This repository intentionally uses the MHPlatform 1.x semver range
-  `1.24.0..<2.0.0` for consent-managed ads, native ad layouts, and the
+  `1.25.0..<2.0.0` for consent-managed ads, native ad layouts, and the
   synchronous preference registry.
 - `Cookle` adopts full MHUI on `2.6.0..<3.0.0` for its root theme and
   selected presentation primitives, using the MHDesign re-export for metrics.

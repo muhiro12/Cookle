@@ -9,7 +9,7 @@ struct RemoteAnnouncementStoreTests {
 
     @Test
     func displaysLocalizedNoticesWithinPublicationAndFreshnessWindows() throws {
-        let store = RemoteAnnouncementStore()
+        let store = RemoteUpdateOperations.makeAnnouncementStore()
         let feed = try decodeFeed()
         store.receive(.init(value: .value(feed), fetchedAt: fetchedAt))
 
@@ -42,7 +42,7 @@ struct RemoteAnnouncementStoreTests {
             .missing, .invalid(CocoaError(.coderReadCorrupt)), .value(empty)
         ]
         for replacement in replacements {
-            let store = RemoteAnnouncementStore()
+            let store = RemoteUpdateOperations.makeAnnouncementStore()
             let original = MHRemoteConfigResponse(value: MHRemoteConfigSection.value(feed), fetchedAt: fetchedAt)
             store.receive(original)
             let newer = fetchedAt.addingTimeInterval(1)
@@ -56,7 +56,7 @@ struct RemoteAnnouncementStoreTests {
 
     @Test
     func aNewFetchRestoresVisibilityAfterTheClockMovesBack() throws {
-        let store = RemoteAnnouncementStore()
+        let store = RemoteUpdateOperations.makeAnnouncementStore()
         let feed = try decodeFeed()
         let future = fetchedAt.addingTimeInterval(86_400)
         store.receive(.init(value: .value(feed), fetchedAt: future))
@@ -67,9 +67,9 @@ struct RemoteAnnouncementStoreTests {
         #expect(notices.map(\.id) == ["general"])
     }
 
-    @Test(arguments: [("es", "Plan mensual en México"), ("ja", "月額プラン")])
+    @Test(arguments: [("es", "Plan mensual en México"), ("ja", "月額プラン"), ("es-ES", "Plan mensual")])
     func appLanguagePreservesThePreferredRegionalTranslation(appLanguage: String, expected: String) throws {
-        let store = RemoteAnnouncementStore()
+        let store = RemoteUpdateOperations.makeAnnouncementStore()
         store.receive(.init(value: .value(try decodeFeed()), fetchedAt: fetchedAt))
         let notices = store.visibleAnnouncements(
             installedVersion: MHAppVersion("4.4"),

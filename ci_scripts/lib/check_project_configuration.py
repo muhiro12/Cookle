@@ -11,7 +11,7 @@ import sys
 from xcode_project import package_name, read_project, summarize_project
 
 
-PACKAGE_MINIMUMS = (("MHPlatform", "1.24.0"), ("MHUI", "2.6.0"))
+PACKAGE_MINIMUMS = (("MHPlatform", "1.25.0"), ("MHUI", "2.6.0"))
 
 
 def check_project(path, check):

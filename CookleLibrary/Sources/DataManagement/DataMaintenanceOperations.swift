@@ -26,11 +26,13 @@ public enum DataMaintenanceOperations {
     public static func archivePackage(
         from context: ModelContext,
         includingPhotoData: Bool = true,
+        exportedAt: Date = .now,
         calendar: Calendar = .current
     ) async throws -> CookleDataArchivePackage {
         try await CookleDataArchiveService.archivePackage(
             from: context,
             includingPhotoData: includingPhotoData,
+            exportedAt: exportedAt,
             calendar: calendar
         )
     }
@@ -46,6 +48,17 @@ public enum DataMaintenanceOperations {
         try CookleDataArchiveService.validatedArchive(
             from: package,
             calendar: calendar
+        )
+    }
+
+    /// Checks the manifest before asking the coordinated reader for its declared photos.
+    nonisolated public static func validatedArchive(
+        manifestData: Data,
+        calendar: Calendar = .current,
+        readPhotos: ([String]) throws -> [CookleDataArchivePackage.PhotoFile]
+    ) throws -> CookleDataArchive {
+        try CookleDataArchivePackageCodec.validatedArchive(
+            manifestData: manifestData, calendar: calendar, limits: .standard, readPhotos: readPhotos
         )
     }
 

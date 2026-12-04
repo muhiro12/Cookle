@@ -162,8 +162,8 @@ public enum ModelContainerFactory {
                     "duration_ms": durationMilliseconds(
                         since: validationStartedAt
                     ).description,
-                    "error_type": String(describing: type(of: error)),
-                    "error": error.localizedDescription
+                    "error_domain": (error as NSError).domain,
+                    "error_code": (error as NSError).code.description
                 ]
                 .merging(metadata) { _, newValue in
                     newValue
