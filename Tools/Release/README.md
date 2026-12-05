@@ -88,23 +88,38 @@ swift package --package-path Tools/Release plugin \
 Confirm the version, attached build, review state, and release timing against
 App Store Connect. Read-only status does not prove write access.
 
-For a new Cookle version, first confirm that the exact version does not already
-exist. Then inspect the read-only creation plan:
+## Reuse or create the target version
+
+If the target version already exists, reuse it and preserve its configured
+release method and any scheduled date while updating notes or selecting a build.
+
+If the target version is absent, run `release-status` for Cookle's most
+recently released iOS version. Pass its release method explicitly when creating
+the new version. Apogee defaults to manual release when the flag is omitted.
+
+| Previous release method | Arguments for the new version |
+| --- | --- |
+| Manual | `--release-type MANUAL` |
+| Automatic after approval | `--release-type AFTER_APPROVAL` |
+| Scheduled | `--release-type SCHEDULED --earliest-release-date "$RELEASE_DATE"` |
+
+For scheduled release, ask the owner for the new date, time, and time zone.
+Set `RELEASE_DATE` to that future timestamp in ISO 8601 format with its UTC
+offset. For example, if the previous release was automatic after approval,
+inspect the creation plan with:
 
 ```sh
 export RELEASE_VERSION="ACTUAL_NEW_VERSION"
 swift package --package-path Tools/Release plugin \
   --allow-network-connections all apogee create-version \
   --app-id 6483363226 --platform IOS --version "$RELEASE_VERSION" \
-  --dry-run
+  --release-type AFTER_APPROVAL --dry-run
 ```
 
-After the plan and release decision are approved, replace `--dry-run` with
-`--apply`. Apogee creates only a manual-release version resource and verifies it
-by reading it back. It does not update metadata, attach a build, submit for
-review, or publish the version. If apply times out or verification fails, run
-`release-status` and inspect App Store Connect before retrying; creation is not
-automatically retried or rolled back.
+Once version preparation is approved, repeat the reviewed command with
+`--apply` in place of `--dry-run`. Read back the new version's release method
+and any scheduled date. If creation times out or verification fails, check
+`release-status` for the target version before retrying.
 
 Before changing metadata, save a fresh read-only snapshot to a new private file:
 
@@ -143,9 +158,26 @@ a nonzero exit status. Check the exit status, `schemaVersion`, result kind,
 command, mode, and target before consuming it. An apply can fail after a remote
 write, so empty standard output is never evidence that nothing changed.
 
-Build attachment and review submission are separate release decisions. Record
-the exact candidate commit, Cloud toolchain/build, tests, signed archive,
+## Select the build for review
+
+1. Review the changes and release risks from the last public release through
+   the exact candidate commit on `develop`. After an authorized push, confirm
+   that remote `develop` points to the recorded candidate SHA.
+2. Reuse an Xcode Cloud build for that SHA if available, or start one for it.
+   Confirm that tests and the signed archive succeeded and that App Store
+   Connect offers the resulting build for the target version.
+3. Attach that build to the target version. Read back the version, build
+   number, release method, any scheduled date, and review state. Record them
+   alongside the candidate SHA and Cloud build.
+4. If the candidate changes, review the updated release diff and risks,
+   refresh localized notes as needed, and repeat the build checks and
+   selection for the new SHA.
+
+Submit for review only after a separate decision. Record the Cloud toolchain,
 TestFlight checks, metadata, and remaining product gates before submission.
+
+## Other release operations
+
 Treat screenshot updates and version-setting writes as separate release
 decisions. Follow Apogee's dry-run, private recovery, and read-back requirements
 before applying them. Apogee uses Apple's App Asset Library for production
