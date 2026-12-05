@@ -22,7 +22,12 @@ struct SettingsRecipeSuggestionsSection: View {
 
     var body: some View {
         Section {
-            Picker("Recipe suggestions", selection: $storedMode) {
+            Picker(
+                "Recipe suggestions",
+                selection: notificationService.isAuthorizationGranted
+                    ? $storedMode
+                    : .constant(RecipeSuggestionNotificationMode.off.rawValue)
+            ) {
                 Text("Off").tag(RecipeSuggestionNotificationMode.off.rawValue)
                 Text("At a set time").tag(RecipeSuggestionNotificationMode.fixed.rawValue)
                 Text("Adaptive").tag(RecipeSuggestionNotificationMode.adaptive.rawValue)
@@ -47,7 +52,7 @@ struct SettingsRecipeSuggestionsSection: View {
         } footer: {
             VStack(alignment: .leading) {
                 Text(statusDescription)
-                if mode == .fixed {
+                if mode == .fixed, notificationService.isAuthorizationGranted {
                     Text("Cookle also learns meal times while you use fixed timing.")
                 }
                 if mode != .off, notificationService.isAuthorizationGranted {
@@ -71,13 +76,11 @@ struct SettingsRecipeSuggestionsSection: View {
     }
 
     @ViewBuilder private var fixedTimingControls: some View {
-        if mode == .fixed {
+        if mode == .fixed, notificationService.isAuthorizationGranted {
             DatePicker("Notify time", selection: fixedTime, displayedComponents: .hourAndMinute)
-                .disabled(!notificationService.isAuthorizationGranted)
             Button("Use adaptive timing") {
                 storedMode = RecipeSuggestionNotificationMode.adaptive.rawValue
             }
-            .disabled(!notificationService.isAuthorizationGranted)
         }
     }
 

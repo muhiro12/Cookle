@@ -8,11 +8,10 @@ struct AnnouncementNotificationToggle: View {
     private var isEnabled
 
     var body: some View {
-        Toggle("Notify About Announcements", isOn: $isEnabled)
-            .onChange(of: isEnabled) {
-                if isEnabled {
-                    Task { await notifications.requestSettingsAuthorizationIfNeeded() }
-                }
-            }
+        Toggle(
+            "Notify About Announcements",
+            isOn: notifications.isAuthorizationGranted ? $isEnabled : .constant(false)
+        )
+        .disabled(!notifications.isAuthorizationGranted)
     }
 }

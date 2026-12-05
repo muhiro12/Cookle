@@ -216,11 +216,13 @@ Cookle uses adaptive tab navigation.
 - Subscription and license screens are presented through MHPlatform runtime
   surfaces.
 - iCloud toggle shown only for subscribed users.
-- Announcement notifications default to on for all visible unread notices.
+- With iOS notification permission, announcement notifications default to on
+  for all visible unread notices. Without permission, both notification
+  controls show Off and preserve the user's choices for when permission returns.
 - Settings provides a shared action to request iOS notification permission or
   open system notification settings.
 - Recipe suggestion notification controls:
-  - choose Off, At a set time, or Adaptive independently of iOS permission
+  - choose Off, At a set time, or Adaptive when notifications are allowed
   - choose the hour and minute for fixed daily suggestions
   - send a test notification
   - preserve the selected mode while its controls are disabled

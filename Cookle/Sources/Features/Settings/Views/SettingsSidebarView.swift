@@ -17,6 +17,8 @@ struct SettingsSidebarView: View {
     private var isPresented
     @Environment(\.openURL)
     private var openURL
+    @Environment(\.scenePhase)
+    private var scenePhase
     @Environment(NotificationService.self)
     private var notificationService
     @Environment(CookleTipController.self)
@@ -65,7 +67,10 @@ struct SettingsSidebarView: View {
             } message: {
                 Text(model.errorMessage ?? "")
             }
-            .task {
+            .task(id: scenePhase) {
+                guard scenePhase == .active else {
+                    return
+                }
                 await model.prepareNotificationSettings(
                     settingsActionService: settingsActionService
                 )
