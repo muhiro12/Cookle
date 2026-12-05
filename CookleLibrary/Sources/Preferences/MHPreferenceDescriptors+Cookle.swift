@@ -3,6 +3,23 @@ import MHPlatformCore
 
 /// App-owned preference descriptors used by Cookle targets.
 public extension MHPreferenceDescriptors {
+    /// Whether this device may deliver important announcement notifications.
+    var importantAnnouncementNotifications: MHBoolPreferenceDescriptor {
+        .init(
+            storageKey: CookleUserDefaultsKeys.Standard.importantAnnouncementNotifications.rawValue,
+            defaultSelection: CooklePreferenceDomains.standard,
+            default: false
+        )
+    }
+
+    /// Announcement IDs already submitted for local delivery on this device.
+    var notifiedAnnouncementIDs: MHCodablePreferenceDescriptor<Set<String>> {
+        .init(
+            storageKey: CookleUserDefaultsKeys.Standard.notifiedAnnouncementIDs.rawValue,
+            defaultSelection: CooklePreferenceDomains.standard
+        )
+    }
+
     /// Published announcements whose bodies have appeared on this device.
     var readAnnouncementIDs: MHCodablePreferenceDescriptor<Set<String>> {
         .init(

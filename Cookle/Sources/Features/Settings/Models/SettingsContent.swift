@@ -6,6 +6,7 @@
 //
 
 enum SettingsContent: Hashable {
+    case announcement(String)
     case announcements
     case subscription
     case advanced

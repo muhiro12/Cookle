@@ -2,6 +2,8 @@ import Foundation
 
 /// Identifiers shared by notification producers and response adapters.
 public enum CookleNotificationIdentifiers {
+    /// Local delivery namespace for publisher-selected announcements.
+    public static let announcementIdentifierPrefix = "announcement."
     /// Prefix separating the suggestion name from its occurrence identifier.
     public static let suggestionIdentifierPrefix = "dailyRecipeSuggestion."
     /// Request identifier for the Settings preview notification.

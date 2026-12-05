@@ -68,6 +68,8 @@ extension CookleRoute: MHDeepLinkRoute {
             .init(pathComponents: ["settings"])
         case .settingsSubscription:
             .init(pathComponents: ["settings", "subscription"])
+        case let .settingsAnnouncement(id):
+            .init(pathComponents: ["settings", "announcements"], queryItems: [.init(name: "id", value: id)])
         case .settingsLicense:
             .init(pathComponents: ["settings", "license"])
         }
@@ -125,7 +127,7 @@ extension CookleRoute: MHDeepLinkRoute {
                 queryItems: queryItems
             )
         case "settings":
-            return Self.parseSettingsRoute(from: pathComponents)
+            return Self.parseSettingsRoute(from: pathComponents, queryItems: queryItems)
         default:
             return nil
         }
@@ -138,7 +140,7 @@ extension CookleRoute: MHDeepLinkRoute {
         return .home
     }
 
-    private static func parseSettingsRoute(from pathComponents: [String]) -> CookleRoute? {
+    private static func parseSettingsRoute(from pathComponents: [String], queryItems: [URLQueryItem]) -> CookleRoute? {
         guard pathComponents.count <= Self.settingsRouteComponentLimit else {
             return nil
         }
@@ -148,6 +150,11 @@ extension CookleRoute: MHDeepLinkRoute {
         switch pathComponents[Self.settingsSubrouteComponentIndex].lowercased() {
         case "subscription":
             return .settingsSubscription
+        case "announcements":
+            guard let id = queryItems.first(where: { $0.name == "id" })?.value, !id.isEmpty else {
+                return nil
+            }
+            return .settingsAnnouncement(id)
         case "license":
             return .settingsLicense
         default:

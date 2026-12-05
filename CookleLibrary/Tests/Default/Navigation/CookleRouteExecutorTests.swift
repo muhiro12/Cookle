@@ -8,6 +8,19 @@ import Testing
 struct CookleRouteExecutorTests {
     let context: ModelContext = makeTestContext()
 
+    @Test
+    func notificationURLResolvesToThePublishedAnnouncementID() throws {
+        let id = "important-recipe #1/2"
+        let url = CookleDeepLinkURLBuilder.preferredURL(for: .settingsAnnouncement(id))
+        let route = try #require(CookleRouteParser.parse(url: url))
+        let outcome = try CookleRouteExecutor.execute(route: route, context: context)
+        guard case .settingsAnnouncement(let resolvedID) = outcome else {
+            Issue.record("Expected an announcement destination.")
+            return
+        }
+        #expect(resolvedID == id)
+    }
+
     @Test("Resolves diary date route to diary detail")
     func executeResolvesDiaryDateRoute() throws {
         let calendar = Calendar.current
@@ -50,6 +63,7 @@ struct CookleRouteExecutorTests {
              .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncement,
              .settingsLicense,
              .tagCategory,
              .tagIngredient:
@@ -73,6 +87,7 @@ struct CookleRouteExecutorTests {
              .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncement,
              .settingsLicense,
              .tagCategory,
              .tagIngredient:
@@ -115,6 +130,7 @@ struct CookleRouteExecutorTests {
              .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncement,
              .settingsLicense,
              .tagCategory,
              .tagIngredient:
@@ -138,6 +154,7 @@ struct CookleRouteExecutorTests {
              .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncement,
              .settingsLicense,
              .tagCategory,
              .tagIngredient:
@@ -161,6 +178,7 @@ struct CookleRouteExecutorTests {
              .recipe,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncement,
              .settingsLicense,
              .tagCategory,
              .tagIngredient:
@@ -184,6 +202,7 @@ struct CookleRouteExecutorTests {
              .recipe,
              .search,
              .settings,
+             .settingsAnnouncement,
              .settingsLicense,
              .tagCategory,
              .tagIngredient:

@@ -68,9 +68,9 @@ extension NotificationService {
             }
             .store(in: &usageObservers)
         NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)
-            .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 MainActor.assumeIsolated {
+                    self?.scheduleAnnouncementDelivery()
                     self?.notificationOpenedThisForeground = false
                     self?.activationBeforeRecording = nil
                 }

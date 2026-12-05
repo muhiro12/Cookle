@@ -14,6 +14,12 @@ extension NotificationService: UNUserNotificationCenterDelegate {
             return []
         }
         let identifier = notification.request.identifier
+        let prefix = CookleNotificationIdentifiers.announcementIdentifierPrefix
+        if identifier.hasPrefix(prefix) {
+            let id = String(identifier.dropFirst(prefix.count))
+            await remoteConfiguration.announcements.releaseNotificationReservation(for: id)
+            return []
+        }
         let isSuggestion = CookleNotificationIdentifiers.isScheduledSuggestionIdentifier(identifier)
         if isSuggestion {
             let hasUsedMeal = await hasUsedCurrentMealToday()
@@ -41,7 +47,11 @@ extension NotificationService: UNUserNotificationCenterDelegate {
             if Self.opensApp(delivery.response) {
                 recordNotificationOpen(deliveredAt: delivery.response.notification.date)
             }
-            await handleNotificationResponse(delivery.response)
+            if Self.isAnnouncement(delivery.response) {
+                await openAnnouncement(delivery.response)
+            } else {
+                await handleNotificationResponse(delivery.response)
+            }
         }
     }
 

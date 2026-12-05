@@ -111,6 +111,7 @@ struct SettingsSidebarView: View {
                     }
                     .badge(unreadCount)
                     .tag(SettingsContent.announcements)
+                    AnnouncementNotificationToggle()
                 }
                 subscriptionSection
                 iCloudSection

@@ -39,6 +39,7 @@ struct CookleRouteExecutorLinkedResourceTests {
              .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncement,
              .settingsLicense,
              .tagCategory,
              .tagIngredient:
@@ -62,6 +63,7 @@ struct CookleRouteExecutorLinkedResourceTests {
              .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncement,
              .settingsLicense,
              .tagCategory,
              .tagIngredient:
@@ -101,6 +103,7 @@ struct CookleRouteExecutorLinkedResourceTests {
              .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncement,
              .settingsLicense,
              .tagIngredient:
             Issue.record("Expected .tagCategory outcome for category detail route.")
@@ -139,6 +142,7 @@ struct CookleRouteExecutorLinkedResourceTests {
              .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncement,
              .settingsLicense,
              .tagCategory:
             Issue.record("Expected .tagIngredient outcome for ingredient detail route.")
@@ -165,6 +169,7 @@ struct CookleRouteExecutorLinkedResourceTests {
              .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncement,
              .settingsLicense,
              .tagIngredient:
             Issue.record("Expected .tagCategory fallback outcome for invalid tag route.")

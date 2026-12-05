@@ -78,7 +78,10 @@ private extension SettingsNavigationView {
     var sidebarSelection: Binding<SettingsContent?> {
         .init(
             get: {
-                selection
+                if case .announcement = selection {
+                    return .announcements
+                }
+                return selection
             },
             set: { content in
                 selection = content
@@ -100,6 +103,8 @@ private extension SettingsNavigationView {
     @ViewBuilder
     func detailView(for selection: SettingsContent?) -> some View {
         switch selection {
+        case let .announcement(id):
+            RemoteAnnouncementsView(selectedID: id)
         case .announcements:
             RemoteAnnouncementsView()
         case .subscription:

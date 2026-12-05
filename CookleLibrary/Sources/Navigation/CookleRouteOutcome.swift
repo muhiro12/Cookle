@@ -20,4 +20,6 @@ public enum CookleRouteOutcome {
     case settingsSubscription
     /// Opens the license section inside settings.
     case settingsLicense
+    /// Opens the published announcement identified by its stable ID.
+    case settingsAnnouncement(String)
 }

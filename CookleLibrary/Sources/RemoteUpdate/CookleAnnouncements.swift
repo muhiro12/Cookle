@@ -19,12 +19,14 @@ public final class CookleAnnouncements {
     public let store = RemoteUpdateOperations.makeAnnouncementStore()
 
     private let preferences: MHPreferenceStore?
+    private var notifiedIDs: Set<String>
     private var readIDs: Set<String>
     @ObservationIgnored private var publishedIDs = Set<String>()
 
     /// Omit preferences for isolated environments.
     public init(preferences: MHPreferenceStore? = nil) {
         self.preferences = preferences
+        notifiedIDs = preferences?.codable(for: \.notifiedAnnouncementIDs) ?? []
         readIDs = preferences?.codable(for: \.readAnnouncementIDs) ?? []
     }
 
@@ -60,6 +62,34 @@ public final class CookleAnnouncements {
             return
         }
         persist(readIDs.union([id]))
+    }
+
+    /// Returns current notices eligible for a notification on this device.
+    public func notificationCandidates(in visible: [MHAnnouncement]) -> [MHAnnouncement] {
+        guard preferences?.bool(for: \.importantAnnouncementNotifications) == true else {
+            return []
+        }
+        return visible.filter { notice in
+            notice.id.hasPrefix("important-") && publishedIDs.contains(notice.id)
+                && !readIDs.contains(notice.id) && !notifiedIDs.contains(notice.id)
+        }
+    }
+
+    /// Reserves an eligible ID before the asynchronous system request to avoid duplicate delivery.
+    public func reserveNotification(for announcement: MHAnnouncement) -> Bool {
+        let id = announcement.id
+        guard !notificationCandidates(in: [announcement]).isEmpty else {
+            return false
+        }
+        notifiedIDs.insert(id)
+        preferences?.setCodable(notifiedIDs, for: \.notifiedAnnouncementIDs)
+        return true
+    }
+
+    /// A rejected system request can be retried on a later background transition.
+    public func releaseNotificationReservation(for id: String) {
+        notifiedIDs.remove(id)
+        preferences?.setCodable(notifiedIDs.isEmpty ? nil : notifiedIDs, for: \.notifiedAnnouncementIDs)
     }
 
     private func persist(_ ids: Set<String>) {

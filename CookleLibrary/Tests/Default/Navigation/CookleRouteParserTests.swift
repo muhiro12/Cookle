@@ -13,6 +13,7 @@ struct CookleRouteParserTests {
         ("cookle://photo?id=photo-id", .photoDetail("photo-id")),
         ("cookle://tag/category?id=category-id", .tagDetail(kind: .category, id: "category-id")),
         ("cookle://tag/ingredient", .tag(kind: .ingredient)),
+        ("cookle://settings/announcements?id=hello%20world", .settingsAnnouncement("hello world")),
         ("cookle://settings/subscription", .settingsSubscription),
         ("https://muhiro12.github.io/Cookle/recipe?id=recipe-id", .recipeDetail("recipe-id")),
         (
@@ -34,6 +35,7 @@ struct CookleRouteParserTests {
         "cookle://diary/2026-02-31",
         "cookle://recipe/extra?id=recipe-id",
         "cookle://recipe?id=",
+        "cookle://settings/announcements",
         "cookle://photo?id=",
         "cookle://tag/course?id=tag-id",
         "cookle://tag/category/extra?id=tag-id",

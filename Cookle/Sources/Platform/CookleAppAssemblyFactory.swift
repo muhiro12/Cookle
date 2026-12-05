@@ -210,6 +210,7 @@ private extension CookleAppAssemblyFactory {
         let notificationService = NotificationService(
             modelContainer: modelContainer,
             routeInbox: routePipeline.inbox,
+            remoteConfiguration: remoteConfigurationService,
             syncLogger: logging.logger(
                 category: "NotificationSync",
                 source: #fileID

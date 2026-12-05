@@ -324,6 +324,7 @@ Cookle uses adaptive tab navigation.
   - `settings`
   - `settings/subscription`
   - `settings/license`
+  - `settings/announcements?id=<announcementID>`
 - The same route parser and executor are used by:
   - `MHAppRoutePipeline`, which wires app `onOpenURL`, universal links,
     pending notification routes, and App Intent route handoff into one route
