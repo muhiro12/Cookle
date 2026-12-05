@@ -60,6 +60,9 @@ struct SettingsRecipeSuggestionsSection: View {
         } footer: {
             VStack(alignment: .leading) {
                 Text(statusDescription)
+                if mode == .fixed {
+                    Text("Cookle also learns meal times while you use fixed timing.")
+                }
                 if mode != .off, notificationService.isAuthorizationGranted {
                     nextSuggestionDescription
                 }
@@ -84,9 +87,6 @@ struct SettingsRecipeSuggestionsSection: View {
         if mode == .fixed {
             DatePicker("Notify time", selection: fixedTime, displayedComponents: .hourAndMinute)
                 .disabled(!notificationService.isAuthorizationGranted)
-            Text("Cookle also learns meal times while you use fixed timing.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
             Button("Use adaptive timing") {
                 storedMode = RecipeSuggestionNotificationMode.adaptive.rawValue
             }
