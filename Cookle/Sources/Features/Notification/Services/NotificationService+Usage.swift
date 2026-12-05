@@ -51,6 +51,21 @@ extension NotificationService {
     }
 
     func observeForegroundUsage() {
+        remoteConfiguration.onAnnouncementsUpdated = { [weak self] in
+            if let self, announcementDeparture != nil {
+                updateAnnouncementReminder(at: .now)
+            }
+        }
+        if UIApplication.shared.applicationState != .background {
+            handleAnnouncementTransition()
+        }
+        NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.handleAnnouncementTransition()
+                }
+            }
+            .store(in: &usageObservers)
         NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
@@ -70,7 +85,7 @@ extension NotificationService {
         NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)
             .sink { [weak self] _ in
                 MainActor.assumeIsolated {
-                    self?.scheduleAnnouncementDelivery()
+                    self?.handleAnnouncementTransition(backgroundedAt: .now)
                     self?.notificationOpenedThisForeground = false
                     self?.activationBeforeRecording = nil
                 }

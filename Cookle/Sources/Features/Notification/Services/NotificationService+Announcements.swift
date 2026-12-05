@@ -3,75 +3,137 @@ import UIKit
 import UserNotifications
 
 extension NotificationService {
+    nonisolated enum ReminderPayload {
+        static let ids = "announcementIDs"
+        static let deadline = "announcementDeadline"
+    }
+
     nonisolated static func isAnnouncement(_ response: UNNotificationResponse) -> Bool {
-        response.notification.request.identifier.hasPrefix(CookleNotificationIdentifiers.announcementIdentifierPrefix)
+        let identifier = response.notification.request.identifier
+        return identifier == CookleNotificationIdentifiers.announcementReminder
+            || identifier.hasPrefix(CookleNotificationIdentifiers.announcementIdentifierPrefix)
     }
 
     func openAnnouncement(_ response: UNNotificationResponse) async {
-        // Scene connection and notification-center callbacks can both describe the same tap.
+        let notification = response.notification
+        let occurrence = "\(notification.request.identifier):\(notification.date.timeIntervalSinceReferenceDate)"
         guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
-              openedAnnouncementRequestIDs.insert(response.notification.request.identifier).inserted else {
+              openedAnnouncementRequestIDs.insert(occurrence).inserted else {
             return
+        }
+        if let ids = notification.request.content.userInfo[ReminderPayload.ids] as? [String] {
+            remoteConfiguration.announcements.recordNotified(ids)
         }
         await handleNotificationResponse(response)
     }
 
-    func scheduleAnnouncementDelivery() {
+    func suppressForegroundReminder(deadline: Double?) {
         let announcements = remoteConfiguration.announcements
-        guard announcementDeliveryTask == nil,
-              !announcements.notificationCandidates(in: remoteConfiguration.visibleAnnouncements()).isEmpty else {
-            return
-        }
-        // Acquire execution time synchronously during UIKit's transition, before querying authorization.
-        announcementBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Announcements") {
-            self.announcementDeliveryTask?.cancel()
-            self.finishAnnouncementDelivery()
-        }
-        announcementDeliveryTask = Task {
-            await deliverUnreadAnnouncements()
-            if !Task.isCancelled {
-                finishAnnouncementDelivery()
-            }
+        if let pending = announcements.pendingReminder,
+           deadline == pending.deliveryDate.timeIntervalSinceReferenceDate {
+            announcements.reconcileReminder(at: .now, isPending: true, isAuthorized: false)
         }
     }
 
-    private func finishAnnouncementDelivery() {
+    func handleAnnouncementTransition(backgroundedAt departure: Date? = nil) {
+        announcementDeparture = departure.flatMap { date in
+            remoteConfiguration.announcements.reminderOnDeparture(
+                at: date,
+                visible: remoteConfiguration.visibleAnnouncements(at: date)
+            )
+        }
+        updateAnnouncementReminder(at: departure ?? .now)
+    }
+
+    func updateAnnouncementReminder(at transition: Date) {
+        let departure = announcementDeparture
+        let previous = announcementDeliveryTask
+        announcementRevision += 1
+        let revision = announcementRevision
+        if UIApplication.shared.applicationState == .background, announcementBackgroundTask == .invalid {
+            announcementBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Announcements") {
+                self.announcementDeliveryTask?.cancel()
+                self.endAnnouncementBackgroundTask()
+            }
+        }
+        // Serialize system requests across quick exits and returns, including an add already in flight.
+        announcementDeliveryTask = Task {
+            await previous?.value
+            defer {
+                if revision == announcementRevision {
+                    announcementDeliveryTask = nil
+                    endAnnouncementBackgroundTask()
+                }
+            }
+            await replaceAnnouncementReminder(departure: departure, transition: transition, revision: revision)
+        }
+    }
+
+    private func endAnnouncementBackgroundTask() {
         if announcementBackgroundTask != .invalid {
             UIApplication.shared.endBackgroundTask(announcementBackgroundTask)
             announcementBackgroundTask = .invalid
         }
-        announcementDeliveryTask = nil
     }
 
-    private func deliverUnreadAnnouncements() async {
+    private func replaceAnnouncementReminder(
+        departure: CookleAnnouncementReminder?,
+        transition: Date,
+        revision: Int
+    ) async {
+        let announcements = remoteConfiguration.announcements
+        let identifier = CookleNotificationIdentifiers.announcementReminder
         let settings = await notificationCenter.notificationSettings()
-        guard isAuthorizationGranted(settings.authorizationStatus) else {
+        let authorized = isAuthorizationGranted(settings.authorizationStatus)
+        let pending = await notificationCenter.pendingNotificationRequests()
+        let isPending = pending.contains { $0.identifier == identifier }
+        let delivered = await notificationCenter.deliveredNotifications()
+        for notification in delivered where notification.request.identifier == identifier {
+            if let ids = notification.request.content.userInfo[ReminderPayload.ids] as? [String] {
+                announcements.recordNotified(ids)
+            }
+        }
+        announcements.reconcileReminder(at: transition, isPending: isPending, isAuthorized: authorized)
+        notificationCenter.removePendingNotificationRequests(withIdentifiers: [identifier])
+        guard let departure, authorized, revision == announcementRevision, !Task.isCancelled,
+              UIApplication.shared.applicationState == .background else {
             return
         }
-        let announcements = remoteConfiguration.announcements
-        let ids = announcements.notificationCandidates(in: remoteConfiguration.visibleAnnouncements()).map(\.id)
-        for id in ids {
-            guard !Task.isCancelled, UIApplication.shared.applicationState == .background else {
-                return
-            }
-            // The feed, preference, or read state can change while the preceding request is in flight.
-            guard let notice = remoteConfiguration.visibleAnnouncements().first(where: { $0.id == id }),
-                  announcements.reserveNotification(for: notice) else {
-                continue
-            }
-            let content = UNMutableNotificationContent()
-            content.title = notice.title
-            content.body = notice.body
-            content.interruptionLevel = .passive
-            let url = CookleDeepLinkURLBuilder.preferredURL(for: .settingsAnnouncement(id))
-            content.userInfo = NotificationConstants.payloadCodec.encode(.init(routes: .init(defaultRouteURL: url)))
-            let identifier = CookleNotificationIdentifiers.announcementIdentifierPrefix + id
-            do {
-                try await notificationCenter.add(.init(identifier: identifier, content: content, trigger: nil))
-            } catch {
-                announcements.releaseNotificationReservation(for: id)
-                syncLogger.warning("announcement notification request failed")
-            }
+        let notices = announcements.reminderCandidates(
+            for: departure,
+            visibleAtDelivery: remoteConfiguration.visibleAnnouncements(at: departure.deliveryDate)
+        )
+        let reminder = CookleAnnouncementReminder(
+            ids: notices.map(\.id),
+            deliveryDate: departure.deliveryDate
+        )
+        let interval = reminder.deliveryDate.timeIntervalSinceNow
+        guard let first = notices.first, interval > 0 else {
+            return
         }
+        let content = reminderContent(reminder, first: first)
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
+        do {
+            try await notificationCenter.add(.init(identifier: identifier, content: content, trigger: trigger))
+            announcements.rememberScheduledReminder(reminder)
+        } catch {
+            syncLogger.warning("announcement reminder could not be scheduled")
+        }
+    }
+
+    private func reminderContent(
+        _ reminder: CookleAnnouncementReminder,
+        first: MHAnnouncement
+    ) -> UNMutableNotificationContent {
+        let content = UNMutableNotificationContent()
+        let single = reminder.ids.count == 1
+        content.title = single ? first.title : String(localized: "Announcements")
+        content.body = single ? first.body : String(localized: "You have unread announcements in Cookle.")
+        content.interruptionLevel = .passive
+        let url = CookleDeepLinkURLBuilder.preferredURL(for: reminder.route)
+        content.userInfo = NotificationConstants.payloadCodec.encode(.init(routes: .init(defaultRouteURL: url)))
+        content.userInfo[ReminderPayload.ids] = reminder.ids
+        content.userInfo[ReminderPayload.deadline] = reminder.deliveryDate.timeIntervalSinceReferenceDate
+        return content
     }
 }

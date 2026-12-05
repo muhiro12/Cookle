@@ -4,6 +4,8 @@ import Foundation
 public enum CookleNotificationIdentifiers {
     /// Local delivery namespace for announcements.
     public static let announcementIdentifierPrefix = "announcement."
+    /// A single replaceable slot, distinct from all legacy per-notice identifiers.
+    public static let announcementReminder = "unreadAnnouncementReminder"
     /// Prefix separating the suggestion name from its occurrence identifier.
     public static let suggestionIdentifierPrefix = "dailyRecipeSuggestion."
     /// Request identifier for the Settings preview notification.

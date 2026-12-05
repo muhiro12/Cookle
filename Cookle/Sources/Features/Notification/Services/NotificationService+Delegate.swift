@@ -1,3 +1,4 @@
+import MHPlatform
 import UserNotifications
 
 nonisolated private struct NotificationResponseDelivery: @unchecked Sendable {
@@ -14,6 +15,11 @@ extension NotificationService: UNUserNotificationCenterDelegate {
             return []
         }
         let identifier = notification.request.identifier
+        if identifier == CookleNotificationIdentifiers.announcementReminder {
+            let deadline = notification.request.content.userInfo[ReminderPayload.deadline] as? Double
+            await suppressForegroundReminder(deadline: deadline)
+            return []
+        }
         let prefix = CookleNotificationIdentifiers.announcementIdentifierPrefix
         if identifier.hasPrefix(prefix) {
             let id = String(identifier.dropFirst(prefix.count))
@@ -97,6 +103,13 @@ extension NotificationService {
         }
         return response.actionIdentifier == UNNotificationDefaultActionIdentifier
             || response.actionIdentifier == CookleNotificationIdentifiers.browseRecipesActionIdentifier
+    }
+
+    func registerNotificationCategories() {
+        MHNotificationOrchestrator.registerCategories(
+            [NotificationConstants.suggestionCategoryDescriptor],
+            center: notificationCenter
+        )
     }
 
     private func hasUsedCurrentMealToday() -> Bool {

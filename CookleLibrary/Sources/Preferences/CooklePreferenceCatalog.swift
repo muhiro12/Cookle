@@ -8,6 +8,7 @@ public enum CooklePreferenceCatalog {
         let descriptors = MHPreferenceDescriptors()
         return [
             descriptors.announcementNotifications,
+            descriptors.pendingAnnouncementReminder,
             descriptors.notifiedAnnouncementIDs,
             descriptors.readAnnouncementIDs,
             descriptors.isSubscribeOn,

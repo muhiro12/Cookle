@@ -270,6 +270,7 @@ Supported routes:
 - `settings/subscription`
 - `settings/notifications`
 - `settings/license`
+- `settings/announcements`
 - `settings/announcements?id=<announcementID>`
 
 Legacy widget URLs such as `cookle://widget/diary` are no longer supported.
@@ -320,9 +321,12 @@ Universal Links require Apple App Site Association (AASA) deployment for
   Announcement notifications are on by default and can be turned off independently
   of recipe suggestions. All visible unread notices are eligible once the user
   allows notifications in iOS. Keep the same ID when editing a notice.
-  When Cookle enters the background, it requests a quiet local notification once
-  per device for each eligible unread notice. Opening the notification shows
-  that notice while it is current. Only displaying its body marks it as read.
+  When the user leaves unread notices, Cookle schedules one quiet local reminder
+  for 23 hours after that departure. Returning to Cookle cancels the reservation.
+  Each departure starts a new interval for notices still eligible at delivery,
+  including the publication window and the 24-hour feed freshness limit.
+  Each ID is eligible for one reminder per device. Tapping opens the notice
+  for a single ID or the announcements list for multiple IDs.
   A device must first fetch the publication while Cookle is running.
   To publish or withdraw a notice after release, update the announcement
   section of `cookle/app.json` in MHAppConfig. Keep the update policy revision

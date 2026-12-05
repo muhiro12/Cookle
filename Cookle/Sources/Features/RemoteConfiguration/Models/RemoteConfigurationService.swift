@@ -10,7 +10,8 @@ final class RemoteConfigurationService {
 
     let announcements: CookleAnnouncements
     let updates: RemoteUpdateOperations
-    private let announcementTask: Task<Void, Never>?
+    @ObservationIgnored var onAnnouncementsUpdated: (() -> Void)?
+    @ObservationIgnored private var announcementTask: Task<Void, Never>?
     private let logger: MHLogger
 
     var isUpdateRequired: Bool {
@@ -25,20 +26,21 @@ final class RemoteConfigurationService {
         announcements = .init(preferences: responses == nil ? nil : .init())
         self.updates = updates
         self.logger = logger
-        announcementTask = responses.map { [announcements] responses in
-            Task {
+        announcementTask = responses.map { responses in
+            Task { [weak self] in
                 for await response in responses {
-                    announcements.receive(response)
+                    self?.announcements.receive(response)
+                    self?.onAnnouncementsUpdated?()
                 }
             }
         }
     }
 
-    func visibleAnnouncements() -> [MHAnnouncement] {
+    func visibleAnnouncements(at date: Date = .now) -> [MHAnnouncement] {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
         return announcements.store.visibleAnnouncements(
             installedVersion: version.flatMap(MHAppVersion.init),
-            at: .now,
+            at: date,
             appLanguage: Bundle.main.preferredLocalizations.first,
             preferredLanguages: Locale.preferredLanguages
         )

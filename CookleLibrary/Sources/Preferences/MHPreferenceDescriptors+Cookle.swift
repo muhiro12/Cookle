@@ -12,7 +12,15 @@ public extension MHPreferenceDescriptors {
         )
     }
 
-    /// Announcement IDs already submitted for local delivery on this device.
+    /// The accepted local request to reconcile when the app is next active.
+    var pendingAnnouncementReminder: MHCodablePreferenceDescriptor<CookleAnnouncementReminder> {
+        .init(
+            storageKey: CookleUserDefaultsKeys.Standard.pendingAnnouncementReminder.rawValue,
+            defaultSelection: CooklePreferenceDomains.standard
+        )
+    }
+
+    /// Announcements whose notification opportunity has been used on this device.
     var notifiedAnnouncementIDs: MHCodablePreferenceDescriptor<Set<String>> {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.notifiedAnnouncementIDs.rawValue,

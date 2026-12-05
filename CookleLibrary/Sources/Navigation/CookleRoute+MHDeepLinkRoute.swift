@@ -68,6 +68,8 @@ extension CookleRoute: MHDeepLinkRoute {
             .init(pathComponents: ["settings"])
         case .settingsSubscription:
             .init(pathComponents: ["settings", "subscription"])
+        case .settingsAnnouncements:
+            .init(pathComponents: ["settings", "announcements"])
         case let .settingsAnnouncement(id):
             .init(pathComponents: ["settings", "announcements"], queryItems: [.init(name: "id", value: id)])
         case .settingsNotifications:
@@ -153,7 +155,10 @@ extension CookleRoute: MHDeepLinkRoute {
         case "subscription":
             return .settingsSubscription
         case "announcements":
-            guard let id = queryItems.first(where: { $0.name == "id" })?.value, !id.isEmpty else {
+            guard let item = queryItems.first(where: { $0.name == "id" }) else {
+                return .settingsAnnouncements
+            }
+            guard let id = item.value, !id.isEmpty else {
                 return nil
             }
             return .settingsAnnouncement(id)

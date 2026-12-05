@@ -17423,6 +17423,40 @@
         }
       }
     },
+    "You have unread announcements in Cookle." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have unread announcements in Cookle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes avisos sin leer en Cookle."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez des annonces non lues dans Cookle."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookleに未読のお知らせがあります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookle 中有未读公告。"
+          }
+        }
+      }
+    },
     "You will lose any unsaved changes." : {
       "localizations" : {
         "en" : {

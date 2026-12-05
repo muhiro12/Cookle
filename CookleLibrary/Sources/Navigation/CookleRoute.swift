@@ -15,6 +15,8 @@ public enum CookleRoute: Equatable, Sendable {
     case settingsNotifications
     case settingsSubscription
     case settingsLicense
+    /// Opens the list of current announcements.
+    case settingsAnnouncements
     /// Opens the published announcement identified by its stable ID.
     case settingsAnnouncement(String)
 }

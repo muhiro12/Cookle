@@ -25,6 +25,8 @@ final class NotificationService: NSObject {
     private var isLifecycleSynchronizationPending = false
 
     var openedAnnouncementRequestIDs = Set<String>()
+    var announcementRevision = 0
+    var announcementDeparture: CookleAnnouncementReminder?
     var announcementDeliveryTask: Task<Void, Never>?
     var announcementBackgroundTask = UIBackgroundTaskIdentifier.invalid
 
@@ -242,13 +244,6 @@ extension NotificationService {
         @unknown default:
             return false
         }
-    }
-
-    func registerNotificationCategories() {
-        MHNotificationOrchestrator.registerCategories(
-            [NotificationConstants.suggestionCategoryDescriptor],
-            center: notificationCenter
-        )
     }
 
     func syncSuggestions() async {

@@ -145,29 +145,112 @@ struct RemoteAnnouncementStoreTests {
         let plan = try #require(visible.first { $0.id == "plan" })
         let general = try #require(visible.first { $0.id == "general" })
         #expect(announcements.notificationCandidates(in: visible) == visible)
-        #expect(announcements.reserveNotification(for: general))
+        announcements.recordNotified([general.id])
         preferences.set(false, for: \.announcementNotifications)
         let optedOut = CookleAnnouncements(preferences: MHPreferenceStore(userDefaults: defaults))
         optedOut.receive(response)
         #expect(optedOut.notificationCandidates(in: visible).isEmpty)
-        #expect(!optedOut.reserveNotification(for: plan))
         preferences.set(true, for: \.announcementNotifications)
-        #expect(announcements.reserveNotification(for: plan))
-        #expect(!announcements.reserveNotification(for: plan))
-        announcements.releaseNotificationReservation(for: plan.id)
-        #expect(announcements.reserveNotification(for: plan))
-        #expect(announcements.unreadCount(in: visible) == 2)
+        #expect(optedOut.notificationCandidates(in: visible) == [plan])
+        #expect(optedOut.unreadCount(in: visible) == 2)
+        optedOut.receive(.init(value: .missing, fetchedAt: fetchedAt))
+        #expect(optedOut.notificationCandidates(in: visible).isEmpty)
+        optedOut.receive(response)
+        optedOut.markAsRead(plan.id)
+        #expect(optedOut.notificationCandidates(in: visible).isEmpty)
+    }
 
-        let reopened = CookleAnnouncements(preferences: preferences)
+    @Test
+    func reminderRequiresVisibilityAtDepartureAndDelivery() throws {
+        let suite = "CookleReminderTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let announcements = CookleAnnouncements(preferences: .init(userDefaults: defaults))
+        announcements.receive(.init(value: .value(try decodeFeed()), fetchedAt: fetchedAt))
+        func eligible(after offset: TimeInterval) -> [String] {
+            func visible(at date: Date) -> [MHAnnouncement] {
+                announcements.store.visibleAnnouncements(
+                    installedVersion: MHAppVersion("4.4"), at: date, appLanguage: "ja"
+                )
+            }
+            let date = fetchedAt.addingTimeInterval(offset)
+            guard let departure = announcements.reminderOnDeparture(at: date, visible: visible(at: date)) else {
+                return []
+            }
+            let future = visible(at: departure.deliveryDate)
+            return announcements.reminderCandidates(for: departure, visibleAtDelivery: future).map(\.id)
+        }
+        #expect(CookleAnnouncementReminder.delay == 82_800)
+        #expect(eligible(after: -1).isEmpty)
+        #expect(eligible(after: 1) == ["general"])
+        #expect(eligible(after: 3_599) == ["general"])
+        #expect(eligible(after: 3_600).isEmpty)
+        let departure = CookleAnnouncementReminder(ids: ["general"], deliveryDate: fetchedAt.addingTimeInterval(82_800))
+        let newer = fetchedAt.addingTimeInterval(5)
+        announcements.receive(.init(value: .value(try decodeFeed()), fetchedAt: newer))
+        func updatedCandidates() -> [String] {
+            let visible = announcements.store.visibleAnnouncements(
+                installedVersion: nil, at: departure.deliveryDate, appLanguage: "en"
+            )
+            return announcements.reminderCandidates(for: departure, visibleAtDelivery: visible).map(\.id)
+        }
+        #expect(updatedCandidates() == ["general"])
+        announcements.receive(.init(value: .missing, fetchedAt: newer))
+        #expect(updatedCandidates().isEmpty)
+        announcements.receive(.init(value: .value(try decodeFeed()), fetchedAt: fetchedAt))
+        announcements.markAsRead("general")
+        #expect(eligible(after: 1).isEmpty)
+    }
+
+    @Test
+    func revisitsPostponeOneReminderUntilItsOpportunityIsUsed() throws {
+        let suite = "CookleReminderTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let prefs = MHPreferenceStore(userDefaults: defaults)
+        let feed = try decodeFeed()
+        let response = MHRemoteConfigResponse(value: MHRemoteConfigSection.value(feed), fetchedAt: fetchedAt)
+        let announcements = CookleAnnouncements(preferences: prefs)
+        announcements.receive(response)
+        let visible = announcements.store.visibleAnnouncements(installedVersion: nil, at: fetchedAt, appLanguage: "en")
+        for offset in 0..<10 {
+            let departure = fetchedAt.addingTimeInterval(Double(offset))
+            announcements.reconcileReminder(at: departure, isPending: true, isAuthorized: true)
+            #expect(announcements.pendingReminder == nil)
+            #expect(announcements.notificationCandidates(in: visible) == visible)
+            let next = CookleAnnouncementReminder(ids: ["general"], deliveryDate: departure.addingTimeInterval(82_800))
+            announcements.rememberScheduledReminder(next)
+            #expect(announcements.pendingReminder == next)
+        }
+        let reopened = CookleAnnouncements(preferences: prefs)
         reopened.receive(response)
+        let last = try #require(reopened.pendingReminder)
+        #expect(last.deliveryDate == fetchedAt.addingTimeInterval(82_809))
+        reopened.reconcileReminder(at: last.deliveryDate, isPending: false, isAuthorized: true)
         #expect(reopened.notificationCandidates(in: visible).isEmpty)
-        #expect(!reopened.reserveNotification(for: plan))
-        reopened.releaseNotificationReservation(for: plan.id)
-        reopened.receive(.init(value: .missing, fetchedAt: fetchedAt))
-        #expect(!reopened.reserveNotification(for: plan))
-        reopened.receive(response)
-        reopened.markAsRead(plan.id)
-        #expect(!reopened.reserveNotification(for: plan))
+        #expect(reopened.unreadCount(in: visible) == 1)
+    }
+
+    @Test(arguments: [(false, true, -1), (true, true, 1), (false, false, 1)])
+    func aCanceledOrBlockedReminderRemainsEligible(pending: Bool, authorized: Bool, offset: Int) throws {
+        let suite = "CookleReminderTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let prefs = MHPreferenceStore(userDefaults: defaults)
+        let announcements = CookleAnnouncements(preferences: prefs)
+        announcements.rememberScheduledReminder(.init(ids: ["general", "plan"], deliveryDate: fetchedAt))
+        let transition = fetchedAt.addingTimeInterval(Double(offset))
+        announcements.reconcileReminder(at: transition, isPending: pending, isAuthorized: authorized)
+        #expect(announcements.pendingReminder == nil)
+        #expect(prefs.codable(for: \.notifiedAnnouncementIDs) == nil)
+    }
+
+    @Test
+    func reminderRoutesDependOnTheNumberOfNotices() {
+        let group = CookleAnnouncementReminder(ids: ["general", "plan"], deliveryDate: fetchedAt)
+        let single = CookleAnnouncementReminder(ids: ["plan"], deliveryDate: fetchedAt)
+        #expect(group.route == .settingsAnnouncements)
+        #expect(single.route == .settingsAnnouncement("plan"))
     }
 
     private func decodeFeed() throws -> MHAnnouncementFeed {

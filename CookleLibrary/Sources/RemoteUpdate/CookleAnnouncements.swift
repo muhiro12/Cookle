@@ -23,6 +23,11 @@ public final class CookleAnnouncements {
     private var readIDs: Set<String>
     @ObservationIgnored private var publishedIDs = Set<String>()
 
+    /// The last accepted request kept across app launches.
+    public var pendingReminder: CookleAnnouncementReminder? {
+        preferences?.codable(for: \.pendingAnnouncementReminder)
+    }
+
     /// Omit preferences for isolated environments.
     public init(preferences: MHPreferenceStore? = nil) {
         self.preferences = preferences
@@ -74,18 +79,51 @@ public final class CookleAnnouncements {
         }
     }
 
-    /// Reserves an eligible ID before the asynchronous system request to avoid duplicate delivery.
-    public func reserveNotification(for announcement: MHAnnouncement) -> Bool {
-        let id = announcement.id
-        guard !notificationCandidates(in: [announcement]).isEmpty else {
-            return false
+    /// Only notices behind the badge when the user leaves can trigger this reminder.
+    public func reminderOnDeparture(at date: Date, visible: [MHAnnouncement]) -> CookleAnnouncementReminder? {
+        let ids = notificationCandidates(in: visible).map(\.id)
+        guard !ids.isEmpty else {
+            return nil
         }
-        notifiedIDs.insert(id)
-        preferences?.setCodable(notifiedIDs, for: \.notifiedAnnouncementIDs)
-        return true
+        return .init(ids: ids, deliveryDate: date.addingTimeInterval(CookleAnnouncementReminder.delay))
     }
 
-    /// A rejected system request can be retried on a later background transition.
+    /// Recheck the latest publication at the scheduled time, including its original fetch age.
+    public func reminderCandidates(
+        for departure: CookleAnnouncementReminder,
+        visibleAtDelivery: [MHAnnouncement]
+    ) -> [MHAnnouncement] {
+        let originalIDs = Set(departure.ids)
+        return notificationCandidates(in: visibleAtDelivery).filter { originalIDs.contains($0.id) }
+    }
+
+    /// Scheduling does not mark the notices read or notified.
+    public func rememberScheduledReminder(_ reminder: CookleAnnouncementReminder) {
+        preferences?.setCodable(reminder, for: \.pendingAnnouncementReminder)
+    }
+
+    /// A cleared notification is no longer in Notification Center. Once its deadline passed
+    /// and the OS no longer has it pending, consume that opportunity to avoid repeated nudges.
+    public func reconcileReminder(at transition: Date, isPending: Bool, isAuthorized: Bool) {
+        guard let reminder = pendingReminder else {
+            return
+        }
+        if !isPending, isAuthorized, transition >= reminder.deliveryDate {
+            recordNotified(reminder.ids)
+        }
+        preferences?.setCodable(nil, for: \.pendingAnnouncementReminder)
+    }
+
+    /// The system's delivered notification or its tap provides direct evidence.
+    public func recordNotified(_ ids: [String]) {
+        let updated = notifiedIDs.union(ids)
+        if updated != notifiedIDs {
+            notifiedIDs = updated
+            preferences?.setCodable(updated, for: \.notifiedAnnouncementIDs)
+        }
+    }
+
+    /// A legacy immediate request suppressed in the foreground may be retried.
     public func releaseNotificationReservation(for id: String) {
         notifiedIDs.remove(id)
         preferences?.setCodable(notifiedIDs.isEmpty ? nil : notifiedIDs, for: \.notifiedAnnouncementIDs)

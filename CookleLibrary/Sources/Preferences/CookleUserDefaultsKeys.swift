@@ -5,6 +5,7 @@ public enum CookleUserDefaultsKeys {
     /// Keys stored in the standard app domain.
     public enum Standard: String, CaseIterable, Sendable {
         case announcementNotifications = "R3aK8nTx"
+        case pendingAnnouncementReminder = "W2hM8sR4"
         case notifiedAnnouncementIDs = "U5xP2bQm"
         case readAnnouncementIDs = "C7uF3mQa"
         case isSubscribeOn = "qWeRty12"

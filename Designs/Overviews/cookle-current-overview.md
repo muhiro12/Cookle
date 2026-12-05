@@ -219,6 +219,8 @@ Cookle uses adaptive tab navigation.
 - With iOS notification permission, announcement notifications default to on
   for all visible unread notices. Without permission, both notification
   controls show Off and preserve the user's choices for when permission returns.
+- Returning to Cookle cancels its pending announcement reminder. Leaving with
+  eligible unread notices schedules one reminder for 23 hours later.
 - Settings > Notifications has a notification switch that reflects iOS authorization
   and whether either delivery category is enabled. Switching it on or off
   changes both categories. Individual controls are disabled while it is off.
@@ -333,6 +335,7 @@ Cookle uses adaptive tab navigation.
   - `settings/subscription`
   - `settings/notifications`
   - `settings/license`
+  - `settings/announcements`
   - `settings/announcements?id=<announcementID>`
 - The same route parser and executor are used by:
   - `MHAppRoutePipeline`, which wires app `onOpenURL`, universal links,
