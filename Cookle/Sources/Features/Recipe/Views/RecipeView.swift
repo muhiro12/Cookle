@@ -11,11 +11,14 @@ import SwiftData
 import SwiftUI
 
 struct RecipeView: View {
+    private static let readingColumnCount: CGFloat = 2
+
     var isMealPlanningSelection = false
 
     @Environment(\.dynamicTypeSize)
     private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .body) private var minimumReadingColumnWidth: CGFloat = 280
+    @ScaledMetric(relativeTo: .body)
+    private var minimumReadingColumnWidth: CGFloat = 280
     @State private var fitsReadingColumns = false
 
     @Environment(\.modelContext)
@@ -123,7 +126,7 @@ private extension RecipeView {
     }
 
     @ViewBuilder var recipeSections: some View {
-        let requiredWidth = 2 * minimumReadingColumnWidth + theme.spacing.section
+        let requiredWidth = minimumReadingColumnWidth * Self.readingColumnCount + theme.spacing.section
         if recipe.ingredientObjects?.isEmpty == false || !recipe.steps.isEmpty {
             directionsLayout {
                 RecipeIngredientsSection(presentation: .mhui, linksToIngredients: !isMealPlanningSelection)
