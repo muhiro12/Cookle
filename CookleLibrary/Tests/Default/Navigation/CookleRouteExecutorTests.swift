@@ -10,7 +10,7 @@ struct CookleRouteExecutorTests {
 
     @Test
     func notificationURLResolvesToThePublishedAnnouncementID() throws {
-        let id = "important-recipe #1/2"
+        let id = "recipe #1/2"
         let url = CookleDeepLinkURLBuilder.preferredURL(for: .settingsAnnouncement(id))
         let route = try #require(CookleRouteParser.parse(url: url))
         let outcome = try CookleRouteExecutor.execute(route: route, context: context)

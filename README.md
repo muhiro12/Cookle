@@ -316,9 +316,9 @@ Universal Links require Apple App Site Association (AASA) deployment for
   Visibility is checked every minute. Schedule notices for at least a full minute.
   The in-memory feed expires 24 hours after its original fetch. An empty, removed,
   or invalid section clears displayed notices on refresh.
-  Users can opt in to important announcement notifications independently of recipe
-  suggestions. For a new notice intended for notification, choose a stable ID
-  starting with `important-`. Keep existing IDs when editing a notice.
+  Announcement notifications are on by default and can be turned off independently
+  of recipe suggestions. All visible unread notices are eligible once the user
+  allows notifications in iOS. Keep the same ID when editing a notice.
   When Cookle enters the background, it requests a quiet local notification once
   per device for each eligible unread notice. Opening the notification shows
   that notice while it is current. Only displaying its body marks it as read.

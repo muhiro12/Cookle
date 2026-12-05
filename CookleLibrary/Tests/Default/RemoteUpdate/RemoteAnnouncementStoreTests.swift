@@ -128,25 +128,30 @@ struct RemoteAnnouncementStoreTests {
     }
 
     @Test
-    func importantNotificationsRequireOptInAndUnreadContentAndSurviveReopening() throws {
+    func allUnreadAnnouncementsAreEligibleByDefaultAndRespectSavedChoices() throws {
         let suite = "CookleNotificationTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer {
             defaults.removePersistentDomain(forName: suite)
         }
         let preferences = MHPreferenceStore(userDefaults: defaults)
-        let feed = try decodeFeed(planID: "important-plan")
+        let feed = try decodeFeed()
         let response = MHRemoteConfigResponse(value: MHRemoteConfigSection.value(feed), fetchedAt: fetchedAt)
         let announcements = CookleAnnouncements(preferences: preferences)
         announcements.receive(response)
         let visible = announcements.store.visibleAnnouncements(
             installedVersion: MHAppVersion("4.4"), at: fetchedAt.addingTimeInterval(1), appLanguage: "ja"
         )
-        let plan = try #require(visible.first { $0.id == "important-plan" })
+        let plan = try #require(visible.first { $0.id == "plan" })
         let general = try #require(visible.first { $0.id == "general" })
-        #expect(!announcements.reserveNotification(for: plan))
-        preferences.set(true, for: \.importantAnnouncementNotifications)
-        #expect(!announcements.reserveNotification(for: general))
+        #expect(announcements.notificationCandidates(in: visible) == visible)
+        #expect(announcements.reserveNotification(for: general))
+        preferences.set(false, for: \.announcementNotifications)
+        let optedOut = CookleAnnouncements(preferences: MHPreferenceStore(userDefaults: defaults))
+        optedOut.receive(response)
+        #expect(optedOut.notificationCandidates(in: visible).isEmpty)
+        #expect(!optedOut.reserveNotification(for: plan))
+        preferences.set(true, for: \.announcementNotifications)
         #expect(announcements.reserveNotification(for: plan))
         #expect(!announcements.reserveNotification(for: plan))
         announcements.releaseNotificationReservation(for: plan.id)
@@ -155,6 +160,7 @@ struct RemoteAnnouncementStoreTests {
 
         let reopened = CookleAnnouncements(preferences: preferences)
         reopened.receive(response)
+        #expect(reopened.notificationCandidates(in: visible).isEmpty)
         #expect(!reopened.reserveNotification(for: plan))
         reopened.releaseNotificationReservation(for: plan.id)
         reopened.receive(.init(value: .missing, fetchedAt: fetchedAt))
@@ -164,10 +170,10 @@ struct RemoteAnnouncementStoreTests {
         #expect(!reopened.reserveNotification(for: plan))
     }
 
-    private func decodeFeed(planID: String = "plan") throws -> MHAnnouncementFeed {
+    private func decodeFeed() throws -> MHAnnouncementFeed {
         let json = """
         {"schemaVersion":1,"defaultLanguage":"en","items":[
-          {"id":"\(planID)","startsAt":1001,"endsAt":1002,"minimumVersion":"4.4",
+          {"id":"plan","startsAt":1001,"endsAt":1002,"minimumVersion":"4.4",
            "localizations":{"en":{"title":"Monthly plan","body":"Plan update"},
                             "es":{"title":"Plan mensual","body":"Aviso"},
                             "es-MX":{"title":"Plan mensual en México","body":"Aviso"},

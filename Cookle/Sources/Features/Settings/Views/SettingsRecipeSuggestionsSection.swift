@@ -1,7 +1,6 @@
 import MHPlatform
 import SwiftUI
 import TipKit
-import UIKit
 
 struct SettingsRecipeSuggestionsSection: View {
     let model: SettingsScreenModel
@@ -11,8 +10,6 @@ struct SettingsRecipeSuggestionsSection: View {
     private var notificationService
     @Environment(SettingsActionService.self)
     private var settingsActionService
-    @Environment(\.openURL)
-    private var openURL
     @Environment(\.locale)
     private var locale
 
@@ -34,16 +31,6 @@ struct SettingsRecipeSuggestionsSection: View {
             .accessibilityIdentifier("recipe-suggestion-mode")
             .disabled(!notificationService.isAuthorizationGranted)
             .cooklePopoverTip(tip, arrowEdge: .top)
-
-            if notificationService.authorizationStatus == .notDetermined {
-                Button("Allow notifications") {
-                    Task {
-                        await notificationService.requestSettingsAuthorizationIfNeeded()
-                    }
-                }
-            } else if !notificationService.isAuthorizationGranted {
-                Button("Open Notification Settings", action: openNotificationSettings)
-            }
 
             fixedTimingControls
 
@@ -137,14 +124,6 @@ struct SettingsRecipeSuggestionsSection: View {
     private func applySettings() {
         Task {
             await model.applyNotificationSettings(settingsActionService: settingsActionService)
-        }
-    }
-
-    private func openNotificationSettings() {
-        if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
-            openURL(url)
-        } else if let url = URL(string: UIApplication.openSettingsURLString) {
-            openURL(url)
         }
     }
 }

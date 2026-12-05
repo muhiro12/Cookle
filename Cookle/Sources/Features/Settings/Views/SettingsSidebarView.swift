@@ -113,6 +113,7 @@ struct SettingsSidebarView: View {
                     .tag(SettingsContent.announcements)
                     AnnouncementNotificationToggle()
                 }
+                notificationAuthorizationSection
                 subscriptionSection
                 iCloudSection
                 notificationSection
@@ -132,6 +133,23 @@ struct SettingsSidebarView: View {
             }
             // A custom row background obscures the system's selected-row fill.
             .mhListChrome(.native, background: sidebarBackground)
+        }
+    }
+
+    @ViewBuilder private var notificationAuthorizationSection: some View {
+        if notificationService.authorizationStatus == .notDetermined {
+            Section {
+                Button("Allow notifications") {
+                    Task { await notificationService.requestSettingsAuthorizationIfNeeded() }
+                }
+            }
+        } else if !notificationService.isAuthorizationGranted,
+                  let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+            Section {
+                Button("Open Notification Settings") {
+                    openURL(url)
+                }
+            }
         }
     }
 

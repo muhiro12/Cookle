@@ -9960,36 +9960,36 @@
         }
       }
     },
-    "Notify About Important Announcements" : {
+    "Notify About Announcements" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notify About Important Announcements"
+            "value" : "Notify About Announcements"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notificar avisos importantes"
+            "value" : "Notificar avisos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recevoir les notifications des annonces importantes"
+            "value" : "Recevoir les notifications des annonces"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重要なお知らせを通知"
+            "value" : "お知らせを通知"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接收重要公告通知"
+            "value" : "接收公告通知"
           }
         }
       }

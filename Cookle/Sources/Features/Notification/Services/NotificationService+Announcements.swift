@@ -23,7 +23,7 @@ extension NotificationService {
             return
         }
         // Acquire execution time synchronously during UIKit's transition, before querying authorization.
-        announcementBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Important announcements") {
+        announcementBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Announcements") {
             self.announcementDeliveryTask?.cancel()
             self.finishAnnouncementDelivery()
         }
@@ -54,7 +54,7 @@ extension NotificationService {
             guard !Task.isCancelled, UIApplication.shared.applicationState == .background else {
                 return
             }
-            // The feed, opt-in, or read state can change while the preceding request is in flight.
+            // The feed, preference, or read state can change while the preceding request is in flight.
             guard let notice = remoteConfiguration.visibleAnnouncements().first(where: { $0.id == id }),
                   announcements.reserveNotification(for: notice) else {
                 continue

@@ -66,12 +66,11 @@ public final class CookleAnnouncements {
 
     /// Returns current notices eligible for a notification on this device.
     public func notificationCandidates(in visible: [MHAnnouncement]) -> [MHAnnouncement] {
-        guard preferences?.bool(for: \.importantAnnouncementNotifications) == true else {
+        guard preferences?.bool(for: \.announcementNotifications) == true else {
             return []
         }
         return visible.filter { notice in
-            notice.id.hasPrefix("important-") && publishedIDs.contains(notice.id)
-                && !readIDs.contains(notice.id) && !notifiedIDs.contains(notice.id)
+            publishedIDs.contains(notice.id) && !readIDs.contains(notice.id) && !notifiedIDs.contains(notice.id)
         }
     }
 

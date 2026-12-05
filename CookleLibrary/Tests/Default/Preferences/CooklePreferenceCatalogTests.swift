@@ -26,7 +26,7 @@ struct CooklePreferenceCatalogTests {
         let primitiveDescriptorKeys = CooklePreferenceCatalog.primitiveDescriptors.map(\.storageKey)
         let descriptors = MHPreferenceDescriptors()
         let expectedKeys = [
-            descriptors.importantAnnouncementNotifications.storageKey,
+            descriptors.announcementNotifications.storageKey,
             descriptors.notifiedAnnouncementIDs.storageKey,
             descriptors.readAnnouncementIDs.storageKey,
             descriptors.isSubscribeOn.storageKey,

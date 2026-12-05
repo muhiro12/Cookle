@@ -216,12 +216,14 @@ Cookle uses adaptive tab navigation.
 - Subscription and license screens are presented through MHPlatform runtime
   surfaces.
 - iCloud toggle shown only for subscribed users.
+- Announcement notifications default to on for all visible unread notices.
+- Settings provides a shared action to request iOS notification permission or
+  open system notification settings.
 - Recipe suggestion notification controls:
   - choose Off, At a set time, or Adaptive independently of iOS permission
   - choose the hour and minute for fixed daily suggestions
   - send a test notification
-  - request permission or open system notification settings when unavailable;
-    preserve the selected mode while its controls are disabled
+  - preserve the selected mode while its controls are disabled
 - Export all persisted cooking data to a `.cookle` data file (see the
   [export format](cookle-data-export-format.md)).
 - Import a validated data file. An empty library adds everything; otherwise
