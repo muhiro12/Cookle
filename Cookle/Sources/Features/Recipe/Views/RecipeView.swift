@@ -13,6 +13,11 @@ import SwiftUI
 struct RecipeView: View {
     var isMealPlanningSelection = false
 
+    @Environment(\.dynamicTypeSize)
+    private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var minimumReadingColumnWidth: CGFloat = 280
+    @State private var fitsReadingColumns = false
+
     @Environment(\.modelContext)
     private var context
     @State private var recordedRecipeID: PersistentIdentifier?
@@ -109,9 +114,28 @@ struct RecipeView: View {
 }
 
 private extension RecipeView {
+    var directionsLayout: AnyLayout {
+        if fitsReadingColumns, !dynamicTypeSize.isAccessibilitySize,
+           recipe.ingredientObjects?.isEmpty == false, !recipe.steps.isEmpty {
+            return AnyLayout(HStackLayout(alignment: .top, spacing: theme.spacing.section))
+        }
+        return AnyLayout(VStackLayout(alignment: .leading, spacing: theme.spacing.section))
+    }
+
     @ViewBuilder var recipeSections: some View {
-        RecipeIngredientsSection(presentation: .mhui, linksToIngredients: !isMealPlanningSelection)
-        RecipeStepsSection(presentation: .reading)
+        let requiredWidth = 2 * minimumReadingColumnWidth + theme.spacing.section
+        if recipe.ingredientObjects?.isEmpty == false || !recipe.steps.isEmpty {
+            directionsLayout {
+                RecipeIngredientsSection(presentation: .mhui, linksToIngredients: !isMealPlanningSelection)
+                RecipeStepsSection(presentation: .reading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: Bool.self) { geometry in
+                geometry.size.width >= requiredWidth
+            } action: { fits in
+                fitsReadingColumns = fits
+            }
+        }
         AdvertisementSection(.media)
         if !isMealPlanningSelection {
             RecipeCategoriesSection(presentation: .mhui)
