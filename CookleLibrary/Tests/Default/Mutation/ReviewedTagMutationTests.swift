@@ -66,6 +66,22 @@ struct ReviewedTagMutationTests {
     }
 
     @Test
+    func mergeReviewIncludesEveryAffectedRecipe() throws {
+        let kept = try CookleLibrary.Category.create(context: context, value: "Dinner")
+        let duplicate = try CookleLibrary.Category.create(context: context, value: "DINNER")
+        for name in ["Soup", "Curry", "Stew", "Pasta"] {
+            makeRecipe(name: name, categories: [duplicate])
+        }
+        makeRecipe(name: "Salad", categories: [kept])
+        try context.save()
+
+        let review = try TagOperations.mergeReview(context: context, keeping: kept)
+        #expect(review.keptValue == "Dinner")
+        #expect(review.matchingTagValues == ["DINNER"])
+        #expect(review.affectedRecipeNames == ["Curry", "Pasta", "Soup", "Stew"])
+    }
+
+    @Test
     func renaming_a_duplicate_without_changing_membership_invalidates_merge_review() throws {
         let kept = try CookleLibrary.Category.create(context: context, value: "Dinner")
         let duplicate = try CookleLibrary.Category.create(context: context, value: "dinner")

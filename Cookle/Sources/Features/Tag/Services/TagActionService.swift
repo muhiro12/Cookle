@@ -140,28 +140,25 @@ final class TagActionService {
         context: ModelContext,
         reviewed review: TagMergeReview<T>
     ) async throws -> ReviewedMutationResult<TagMergeReview<T>> {
-        guard let currentReview = try TagOperations.currentMergeReview(
-            for: review,
-            context: context
-        ) else {
-            return .targetMissing
-        }
-        guard currentReview.hasSameImpact(as: review) else {
-            return .changed(currentReview)
-        }
-
-        _ = try await run(
+        let outcome: MutationOutcome<ReviewedMutationResult<TagMergeReview<T>>> = try await run(
             name: review is TagMergeReview<Ingredient>
                 ? "mergeDuplicateIngredients"
                 : "mergeDuplicateCategories",
             context: context
         ) {
-            try Self.mergeDuplicatesWithOutcome(
-                context: context,
-                reviewed: review
-            )
+            do {
+                let merged = try Self.mergeDuplicatesWithOutcome(context: context, reviewed: review)
+                return .init(value: .applied, effects: merged.effects)
+            } catch ReviewedMutationError.targetMissing {
+                return .init(value: .targetMissing)
+            } catch ReviewedMutationError.impactChanged {
+                guard let current = try TagOperations.currentMergeReview(for: review, context: context) else {
+                    return .init(value: .targetMissing)
+                }
+                return .init(value: .changed(current))
+            }
         }
-        return .applied
+        return outcome.value
     }
 }
 

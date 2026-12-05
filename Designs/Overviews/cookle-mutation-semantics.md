@@ -255,9 +255,9 @@ Propagation is pinned by `OperationsMutationEffectPropagationTests`.
 ## 8) Reviewed deletion and tag merge
 
 Recipe deletion and tag deletion/merge now capture a value-type impact review
-through `RecipeOperations` or `TagOperations`. The app shows bounded examples
-of affected diary meal rows, recipe names, and duplicate tag values alongside
-the existing impact explanation. Recipe and tag deletion intents use the same
+through `RecipeOperations` or `TagOperations`. Deletion shows bounded examples
+of affected diary meal rows or recipe names. Tag merge lists the retained tag,
+all duplicates and every affected recipe before confirmation. Recipe and tag deletion intents use the same
 reviewed Operations contract. `[source confirmed]`
 
 Applying a reviewed mutation re-fetches its targets and compares affected

@@ -13,45 +13,49 @@ struct MergeDuplicateTagButton<T: Tag>: View {
     private var tags: [T]
 
     @State private var review: TagMergeReview<T>?
-    @State private var changedReview: TagMergeReview<T>?
+    @State private var changedReviewID: UUID?
+    @State private var isMerging = false
     @State private var errorMessage: String?
 
     var body: some View {
-        if duplicateCount > 1 {
-            Button {
-                reviewMerge()
-            } label: {
-                Label {
-                    Text("Merge duplicate \(tag.value)")
-                } icon: {
-                    Image(systemName: "arrow.triangle.merge")
-                        .accessibilityHidden(true)
+        Group {
+            if duplicateCount > 1 {
+                Button {
+                    reviewMerge()
+                } label: {
+                    Label("Merge duplicate \(tag.value)", systemImage: "arrow.triangle.merge")
                 }
             }
-            .confirmationDialog(
-                Text("Merge Duplicate Tags"),
-                isPresented: isReviewPresented,
-                presenting: review
-            ) { presentedReview in
-                Button("Merge into \(presentedReview.keptValue)") {
-                    merge(presentedReview)
+        }
+        .sheet(isPresented: isReviewPresented) {
+            if let review {
+                NavigationStack {
+                    TagMergeReviewView(
+                        review: review,
+                        impactChanged: changedReviewID != nil,
+                        isMerging: isMerging,
+                        cancel: { self.review = nil },
+                        confirm: { merge(review) }
+                    )
+                    .id(changedReviewID)
                 }
-                Button("Cancel", role: .cancel) {
-                    changedReview = nil
+                .interactiveDismissDisabled(isMerging)
+                .alert("Cannot Merge Tags", isPresented: isErrorPresented(inReview: true)) {
+                    Button("OK") {
+                        errorMessage = nil
+                        self.review = nil
+                    }
+                } message: {
+                    Text(errorMessage ?? "")
                 }
-            } message: { presentedReview in
-                Text(message(for: presentedReview))
             }
-            .alert(
-                Text("Cannot Merge Tags"),
-                isPresented: isErrorPresented
-            ) {
-                Button("OK", role: .cancel) {
-                    errorMessage = nil
-                }
-            } message: {
-                Text(errorMessage ?? "")
+        }
+        .alert("Cannot Merge Tags", isPresented: isErrorPresented(inReview: false)) {
+            Button("OK", role: .cancel) {
+                errorMessage = nil
             }
+        } message: {
+            Text(errorMessage ?? "")
         }
     }
 }
@@ -83,10 +87,10 @@ private extension MergeDuplicateTagButton {
         )
     }
 
-    var isErrorPresented: Binding<Bool> {
+    func isErrorPresented(inReview: Bool) -> Binding<Bool> {
         .init(
             get: {
-                errorMessage != nil
+                (review != nil) == inReview && errorMessage != nil
             },
             set: { isPresented in
                 if isPresented == false {
@@ -96,54 +100,9 @@ private extension MergeDuplicateTagButton {
         )
     }
 
-    func message(for presentedReview: TagMergeReview<T>) -> String {
-        let matchingTags = ReviewExampleCopy.list(
-            presentedReview.duplicateValueExamples,
-            totalCount: presentedReview.duplicateCount
-        )
-        var sections = [
-            impactMessage(for: presentedReview),
-            String(localized: "Matching tags: \(matchingTags).")
-        ]
-        if presentedReview.recipeCount > .zero {
-            let recipes = ReviewExampleCopy.list(
-                presentedReview.recipeNameExamples,
-                totalCount: presentedReview.recipeCount
-            )
-            sections.append(
-                String(localized: "Recipes: \(recipes).")
-            )
-        }
-        if presentedReview == changedReview {
-            sections.insert(
-                ReviewExampleCopy.changedNotice,
-                at: .zero
-            )
-        }
-        return sections.joined(separator: "\n\n")
-    }
-
-    func impactMessage(for presentedReview: TagMergeReview<T>) -> String {
-        if presentedReview.duplicateCount == 1 {
-            return String(
-                localized: """
-                This will reassign recipes from one matching tag to \(presentedReview.keptValue), \
-                then delete the duplicate tag.
-                """
-            )
-        }
-
-        return String(
-            localized: """
-            This will reassign recipes from \(presentedReview.duplicateCount) matching tags to \
-            \(presentedReview.keptValue), then delete the duplicate tags.
-            """
-        )
-    }
-
     func reviewMerge() {
         do {
-            changedReview = nil
+            changedReviewID = nil
             review = try TagOperations.mergeReview(
                 context: context,
                 keeping: tag
@@ -154,24 +113,29 @@ private extension MergeDuplicateTagButton {
     }
 
     func merge(_ reviewedMerge: TagMergeReview<T>) {
+        guard !isMerging else {
+            return
+        }
+        isMerging = true
         Task {
+            defer { isMerging = false }
             do {
                 switch try await tagActionService.mergeDuplicates(
                     context: context,
                     reviewed: reviewedMerge
                 ) {
                 case .applied:
-                    changedReview = nil
+                    review = nil
                 case .changed(let currentReview) where currentReview.hasDuplicates:
-                    changedReview = currentReview
+                    changedReviewID = UUID()
                     review = currentReview
                 case .changed:
-                    changedReview = nil
+                    changedReviewID = nil
                     errorMessage = String(
                         localized: "No matching tags remain to merge. Nothing was changed."
                     )
                 case .targetMissing:
-                    changedReview = nil
+                    changedReviewID = nil
                     errorMessage = ReviewExampleCopy.missingMessage(
                         for: reviewedMerge.keptValue
                     )

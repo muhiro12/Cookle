@@ -14,11 +14,20 @@ public struct TagMergeReview<T: Tag>: Equatable, Sendable {
     /// Number of duplicate tags the merge deletes.
     public let duplicateCount: Int
     /// A bounded set of the duplicate values in display order.
-    public let duplicateValueExamples: [String]
+    public var duplicateValueExamples: [String] {
+        Array(matchingTagValues.prefix(MutationReviewExamples.limit))
+    }
     /// Number of recipes moved from a duplicate to the kept tag.
     public let recipeCount: Int
     /// A bounded set of those recipes' names in display order.
-    public let recipeNameExamples: [String]
+    public var recipeNameExamples: [String] {
+        Array(affectedRecipeNames.prefix(MutationReviewExamples.limit))
+    }
+
+    /// Every duplicate tag's value, including separately stored tags with the same spelling.
+    public let matchingTagValues: [String]
+    /// Every recipe whose tag relationships will change, in display order.
+    public let affectedRecipeNames: [String]
 
     private let duplicateValues: [PersistentIdentifier: String]
     private let recipeNames: [PersistentIdentifier: String]
@@ -42,13 +51,13 @@ public struct TagMergeReview<T: Tag>: Equatable, Sendable {
         keptTagID = tag.persistentModelID
         keptValue = tag.value
         duplicateCount = uniqueDuplicates.count
-        duplicateValueExamples = MutationReviewExamples.names(
-            uniqueDuplicates.map(\.value)
-        )
+        matchingTagValues = uniqueDuplicates.map(\.value).sorted { lhs, rhs in
+            lhs.localizedStandardCompare(rhs) == .orderedAscending
+        }
         recipeCount = uniqueRecipes.count
-        recipeNameExamples = MutationReviewExamples.names(
-            uniqueRecipes.map(\.name)
-        )
+        affectedRecipeNames = uniqueRecipes.map(\.name).sorted { lhs, rhs in
+            lhs.localizedStandardCompare(rhs) == .orderedAscending
+        }
         duplicateValues = Dictionary(uniqueKeysWithValues: uniqueDuplicates.map { tag in
             (tag.persistentModelID, tag.value)
         })
