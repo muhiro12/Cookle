@@ -102,7 +102,7 @@ struct CookleApp: App {
     func rootView(appAssembly: CookleAppAssembly) -> some View {
         #if DEBUG
         if CookleCaptureConfiguration.isEnabled {
-            ContentView()
+            MainView()
                 .cooklePreviewAppAssembly(appAssembly)
         } else {
             liveRootView(appAssembly: appAssembly)
@@ -113,7 +113,7 @@ struct CookleApp: App {
     }
 
     func liveRootView(appAssembly: CookleAppAssembly) -> some View {
-        ContentView()
+        MainView()
             .id(ObjectIdentifier(appAssembly))
             .cookleAppAssembly(appAssembly)
     }

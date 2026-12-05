@@ -100,6 +100,8 @@ private extension SettingsNavigationView {
     @ViewBuilder
     func detailView(for selection: SettingsContent?) -> some View {
         switch selection {
+        case .announcements:
+            RemoteAnnouncementsView()
         case .subscription:
             StoreListView()
         case .advanced:

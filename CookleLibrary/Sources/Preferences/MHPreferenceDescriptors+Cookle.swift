@@ -3,6 +3,14 @@ import MHPlatformCore
 
 /// App-owned preference descriptors used by Cookle targets.
 public extension MHPreferenceDescriptors {
+    /// Published announcements whose bodies have appeared on this device.
+    var readAnnouncementIDs: MHCodablePreferenceDescriptor<Set<String>> {
+        .init(
+            storageKey: CookleUserDefaultsKeys.Standard.readAnnouncementIDs.rawValue,
+            defaultSelection: CooklePreferenceDomains.standard
+        )
+    }
+
     /// Subscription entitlement mirror stored in the standard app domain.
     var isSubscribeOn: MHBoolPreferenceDescriptor {
         .init(

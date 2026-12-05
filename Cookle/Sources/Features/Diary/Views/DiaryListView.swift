@@ -61,8 +61,12 @@ struct DiaryListView: View {
         .toolbar {
             if !isPresented {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Settings", systemImage: "gear") {
-                        navigationModel.isSettingsPresented = true
+                    ActiveAnnouncements { _, unreadCount in
+                        Button("Settings", systemImage: settingsSymbol(unreadCount: unreadCount)) {
+                            navigationModel.isSettingsPresented = true
+                        }
+                        .badge(unreadCount)
+                        .accessibilityHint(Text("Unread announcements: \(unreadCount)"), isEnabled: unreadCount > 0)
                     }
                 }
             }
@@ -116,6 +120,13 @@ private extension DiaryListView {
             historySections(on: currentDate)
         }
         .mhScreen(background: sidebarBackground)
+    }
+
+    func settingsSymbol(unreadCount: Int) -> String {
+        if #available(iOS 26, *) {
+            return "gear"
+        }
+        return unreadCount > 0 ? "gear.badge" : "gear"
     }
 
     func todayDiaries(on date: Date) -> [Diary] {

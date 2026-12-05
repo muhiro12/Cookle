@@ -6,6 +6,7 @@
 //
 
 enum SettingsContent: Hashable {
+    case announcements
     case subscription
     case advanced
     case license

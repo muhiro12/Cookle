@@ -26,6 +26,7 @@ struct CooklePreferenceCatalogTests {
         let primitiveDescriptorKeys = CooklePreferenceCatalog.primitiveDescriptors.map(\.storageKey)
         let descriptors = MHPreferenceDescriptors()
         let expectedKeys = [
+            descriptors.readAnnouncementIDs.storageKey,
             descriptors.isSubscribeOn.storageKey,
             descriptors.isICloudOn.storageKey,
             descriptors.isDailyRecipeSuggestionNotificationOn.storageKey,
@@ -50,6 +51,7 @@ struct CooklePreferenceCatalogTests {
     func primitiveDescriptors_keepExpectedDefaultSelections() {
         let descriptors = MHPreferenceDescriptors()
 
+        #expect(descriptors.readAnnouncementIDs.defaultSelection == .standard)
         #expect(descriptors.isSubscribeOn.defaultSelection == .standard)
         #expect(descriptors.isICloudOn.defaultSelection == .standard)
         #expect(descriptors.isDailyRecipeSuggestionNotificationOn.defaultSelection == .standard)

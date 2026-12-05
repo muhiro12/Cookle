@@ -7,6 +7,7 @@ public enum CooklePreferenceCatalog {
     public static var primitiveDescriptors: [any MHStorageDescriptorProtocol] {
         let descriptors = MHPreferenceDescriptors()
         return [
+            descriptors.readAnnouncementIDs,
             descriptors.isSubscribeOn,
             descriptors.isICloudOn,
             descriptors.isDailyRecipeSuggestionNotificationOn,

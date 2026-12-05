@@ -306,13 +306,15 @@ Universal Links require Apple App Site Association (AASA) deployment for
   foreground transitions restore and refresh the same controller used by the
   app and shortcuts. The first headless mutation also restores cached evidence.
 - Cookle also reads `features.announcements` from that request on launch and
-  foreground refresh. An active notice appears above the main tabs. Tap its
-  title to read all current notices in publication order. The app selects
-  plain text for its language and filters by the installed marketing version
-  and publication dates. While the app stays open, the banner and its detail
-  list recheck visibility every minute. Schedule notices for at least a full
-  minute. A fetched feed can be displayed for up to 24 hours in the current
-  app session. An empty, removed, or invalid section clears it on refresh.
+  foreground refresh. Settings > Announcements lists current notices in publication
+  order. The Diary settings button and the Announcements row show the unread count.
+  Displaying a notice's body marks its ID as read on this device. Published notices
+  remain available to reread. A validated publication removes withdrawn IDs from
+  read history. Failed requests, invalid sections and presentation filters preserve it.
+  Language, installed version and publication windows determine which notices appear.
+  Visibility is checked every minute. Schedule notices for at least a full minute.
+  The in-memory feed expires 24 hours after its original fetch. An empty, removed,
+  or invalid section clears displayed notices on refresh.
   To publish or withdraw a notice after release, update the announcement
   section of `cookle/app.json` in MHAppConfig. Keep the update policy revision
   when editing only notices. See the

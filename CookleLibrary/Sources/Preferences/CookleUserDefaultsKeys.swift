@@ -4,6 +4,7 @@ import Foundation
 public enum CookleUserDefaultsKeys {
     /// Keys stored in the standard app domain.
     public enum Standard: String, CaseIterable, Sendable {
+        case readAnnouncementIDs = "C7uF3mQa"
         case isSubscribeOn = "qWeRty12"
         case isICloudOn = "AO9Yo1cC"
         case isDailyRecipeSuggestionNotificationOn = "m9Pq2Ls4"

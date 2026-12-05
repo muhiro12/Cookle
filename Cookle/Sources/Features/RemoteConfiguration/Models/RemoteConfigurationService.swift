@@ -8,7 +8,7 @@ import Observation
 final class RemoteConfigurationService {
     typealias AnnouncementResponse = MHRemoteConfigResponse<MHRemoteConfigSection<MHAnnouncementFeed>>
 
-    let announcements = RemoteUpdateOperations.makeAnnouncementStore()
+    let announcements: CookleAnnouncements
     let updates: RemoteUpdateOperations
     private let announcementTask: Task<Void, Never>?
     private let logger: MHLogger
@@ -22,6 +22,7 @@ final class RemoteConfigurationService {
         logger: MHLogger,
         responses: AsyncStream<AnnouncementResponse>? = nil
     ) {
+        announcements = .init(preferences: responses == nil ? nil : .init())
         self.updates = updates
         self.logger = logger
         announcementTask = responses.map { [announcements] responses in

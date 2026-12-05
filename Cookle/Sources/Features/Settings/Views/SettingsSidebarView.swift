@@ -104,6 +104,12 @@ struct SettingsSidebarView: View {
 
     var settingsList: some View {
         List(selection: $content) {
+            Section {
+                ActiveAnnouncements { _, unreadCount in
+                    NavigationLink("Announcements", value: SettingsContent.announcements)
+                        .badge(unreadCount)
+                }
+            }
             subscriptionSection
             iCloudSection
             notificationSection

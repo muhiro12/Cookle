@@ -19,7 +19,7 @@ enum CookleRemoteUpdateConfiguration {
                 throw URLError(.badURL)
             }
             let (responses, continuation) = AsyncStream<RemoteConfigurationService.AnnouncementResponse>
-                .makeStream(bufferingPolicy: .bufferingNewest(1))
+                .makeStream()
             let controller = try MHRemoteUpdateController(
                 appStoreID: appStoreIdentifier,
                 configurationURL: configurationURL,

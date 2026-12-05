@@ -80,6 +80,53 @@ struct RemoteAnnouncementStoreTests {
         #expect(notices.first?.title == expected)
     }
 
+    @Test
+    func onlyDisplayedBodiesAreRememberedUntilWithdrawn() throws {
+        let suite = "CookleAnnouncementsTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer {
+            defaults.removePersistentDomain(forName: suite)
+        }
+        let preferences = MHPreferenceStore(userDefaults: defaults)
+        let feed = try decodeFeed()
+        let response = MHRemoteConfigResponse(value: MHRemoteConfigSection.value(feed), fetchedAt: fetchedAt)
+        let notices = feed.visibleAnnouncements(
+            installedVersion: MHAppVersion("4.4"), at: fetchedAt.addingTimeInterval(1), preferredLanguages: ["ja"]
+        )
+        let first = CookleAnnouncements(preferences: preferences)
+        first.receive(response)
+        #expect(first.unreadCount(in: notices) == 2)
+        first.markAsRead("plan")
+        #expect(first.unreadCount(in: notices) == 1)
+
+        let reopened = CookleAnnouncements(preferences: preferences)
+        // No successful fetch yet, then a malformed response.
+        #expect(reopened.unreadCount(in: notices) == 1)
+        reopened.receive(.init(value: .invalid(CocoaError(.coderReadCorrupt)), fetchedAt: fetchedAt))
+        reopened.receive(response)
+        let hiddenPlan = reopened.store.visibleAnnouncements(
+            installedVersion: MHAppVersion("4.3"), at: fetchedAt, appLanguage: "fr"
+        )
+        #expect(hiddenPlan.map(\.id) == ["general"])
+        #expect(reopened.unreadCount(in: hiddenPlan) == 1)
+        #expect(reopened.unreadCount(in: notices) == 1)
+        reopened.markAsRead("general")
+        #expect(reopened.unreadCount(in: notices) == 0)
+
+        let reduced = try JSONDecoder().decode(MHAnnouncementFeed.self, from: Data("""
+        {"schemaVersion":1,"defaultLanguage":"en","items":[
+          {"id":"general","localizations":{"en":{"title":"Updated","body":"Still published"}}}
+        ]}
+        """.utf8))
+        reopened.receive(.init(value: .value(reduced), fetchedAt: fetchedAt))
+        reopened.markAsRead("plan")
+        #expect(preferences.codable(for: \.readAnnouncementIDs) == ["general"])
+        reopened.receive(response)
+        #expect(reopened.unreadCount(in: notices) == 1)
+        reopened.receive(.init(value: .missing, fetchedAt: fetchedAt))
+        #expect(preferences.codable(for: \.readAnnouncementIDs) == nil)
+    }
+
     private func decodeFeed() throws -> MHAnnouncementFeed {
         let json = """
         {"schemaVersion":1,"defaultLanguage":"en","items":[
