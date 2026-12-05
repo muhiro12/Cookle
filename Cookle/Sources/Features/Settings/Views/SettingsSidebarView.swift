@@ -103,32 +103,35 @@ struct SettingsSidebarView: View {
     }
 
     var settingsList: some View {
-        List(selection: $content) {
-            Section {
-                ActiveAnnouncements { _, unreadCount in
-                    NavigationLink("Announcements", value: SettingsContent.announcements)
-                        .badge(unreadCount)
+        ActiveAnnouncements { _, unreadCount in
+            List(selection: $content) {
+                Section {
+                    NavigationLink(value: SettingsContent.announcements) {
+                        Text("Announcements")
+                    }
+                    .badge(unreadCount)
+                    .tag(SettingsContent.announcements)
                 }
-            }
-            subscriptionSection
-            iCloudSection
-            notificationSection
-            SettingsDataManagementSection(
-                model: model,
-                modelContainer: context.container,
-                settingsActionService: settingsActionService,
-                isICloudEnabled: context.container.isICloudSyncEnabled
-            )
-            generalSection
-            ShortcutsLinkSection(
-                tip: currentSettingsTip(
-                    for: shortcutsTip,
-                    isEligible: shouldShowShortcutsTip
+                subscriptionSection
+                iCloudSection
+                notificationSection
+                SettingsDataManagementSection(
+                    model: model,
+                    modelContainer: context.container,
+                    settingsActionService: settingsActionService,
+                    isICloudEnabled: context.container.isICloudSyncEnabled
                 )
-            )
+                generalSection
+                ShortcutsLinkSection(
+                    tip: currentSettingsTip(
+                        for: shortcutsTip,
+                        isEligible: shouldShowShortcutsTip
+                    )
+                )
+            }
+            // A custom row background obscures the system's selected-row fill.
+            .mhListChrome(.native, background: sidebarBackground)
         }
-        // A custom row background obscures the system's selected-row fill.
-        .mhListChrome(.native, background: sidebarBackground)
     }
 
     @ViewBuilder var subscriptionSection: some View {
