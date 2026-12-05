@@ -63,6 +63,14 @@ public extension MHPreferenceDescriptors {
         )
     }
 
+    /// Timing to restore when recipe suggestions are turned back on.
+    var lastEnabledRecipeSuggestionMode: MHStringPreferenceDescriptor {
+        .init(
+            storageKey: CookleUserDefaultsKeys.Standard.lastEnabledRecipeSuggestionMode.rawValue,
+            defaultSelection: CooklePreferenceDomains.suggestions
+        )
+    }
+
     /// Device-local adaptive observations, accepted times, and per-meal activity.
     var adaptiveRecipeSuggestionState: MHStringPreferenceDescriptor {
         .init(

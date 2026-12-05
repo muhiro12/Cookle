@@ -14,6 +14,7 @@ public enum CooklePreferenceCatalog {
             descriptors.isICloudOn,
             descriptors.isDailyRecipeSuggestionNotificationOn,
             descriptors.recipeSuggestionNotificationMode,
+            descriptors.lastEnabledRecipeSuggestionMode,
             descriptors.adaptiveRecipeSuggestionState,
             descriptors.dailyRecipeSuggestionHour,
             descriptors.dailyRecipeSuggestionMinute,

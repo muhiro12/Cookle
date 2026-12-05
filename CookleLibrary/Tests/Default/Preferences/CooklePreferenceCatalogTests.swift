@@ -33,6 +33,7 @@ struct CooklePreferenceCatalogTests {
             descriptors.isICloudOn.storageKey,
             descriptors.isDailyRecipeSuggestionNotificationOn.storageKey,
             descriptors.recipeSuggestionNotificationMode.storageKey,
+            descriptors.lastEnabledRecipeSuggestionMode.storageKey,
             descriptors.adaptiveRecipeSuggestionState.storageKey,
             descriptors.dailyRecipeSuggestionHour.storageKey,
             descriptors.dailyRecipeSuggestionMinute.storageKey,

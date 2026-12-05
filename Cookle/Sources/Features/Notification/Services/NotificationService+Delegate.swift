@@ -57,7 +57,7 @@ extension NotificationService: UNUserNotificationCenterDelegate {
 
     nonisolated func userNotificationCenter(_: UNUserNotificationCenter,
                                             openSettingsFor _: UNNotification?) {
-        let settingsURL = CookleDeepLinkURLBuilder.preferredURL(for: .settings)
+        let settingsURL = CookleDeepLinkURLBuilder.preferredURL(for: .settingsNotifications)
         Task { @MainActor in
             routeLogger.info(
                 "notification settings route requested",

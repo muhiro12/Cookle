@@ -219,8 +219,8 @@ Cookle uses adaptive tab navigation.
 - With iOS notification permission, announcement notifications default to on
   for all visible unread notices. Without permission, both notification
   controls show Off and preserve the user's choices for when permission returns.
-- Settings provides a shared action to request iOS notification permission or
-  open system notification settings.
+- Settings > Notifications shows iOS authorization and both delivery switches.
+  Turning recipe suggestions back on restores the last selected timing.
 - Recipe suggestion notification controls:
   - choose Off, At a set time, or Adaptive when notifications are allowed
   - choose the hour and minute for fixed daily suggestions
@@ -327,6 +327,7 @@ Cookle uses adaptive tab navigation.
   - `search?q=<query>`
   - `settings`
   - `settings/subscription`
+  - `settings/notifications`
   - `settings/license`
   - `settings/announcements?id=<announcementID>`
 - The same route parser and executor are used by:

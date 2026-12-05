@@ -3,7 +3,6 @@ import MHUI
 import SwiftData
 import SwiftUI
 import TipKit
-import UIKit
 
 struct SettingsSidebarView: View {
     private let model: SettingsScreenModel
@@ -17,10 +16,6 @@ struct SettingsSidebarView: View {
     private var isPresented
     @Environment(\.openURL)
     private var openURL
-    @Environment(\.scenePhase)
-    private var scenePhase
-    @Environment(NotificationService.self)
-    private var notificationService
     @Environment(CookleTipController.self)
     private var tipController
     @Environment(SettingsActionService.self)
@@ -57,25 +52,6 @@ struct SettingsSidebarView: View {
                 settingsActionService: settingsActionService,
                 isICloudEnabled: context.container.isICloudSyncEnabled
             )
-            .alert(
-                Text("Cannot Complete Settings Action"),
-                isPresented: isErrorPresentedBinding
-            ) {
-                Button("OK", role: .cancel) {
-                    model.errorMessage = nil
-                }
-            } message: {
-                Text(model.errorMessage ?? "")
-            }
-            .task(id: scenePhase) {
-                guard scenePhase == .active else {
-                    return
-                }
-                await model.prepareNotificationSettings(
-                    settingsActionService: settingsActionService
-                )
-                refreshTipEligibility()
-            }
             .task {
                 await model.observeDailySuggestionTipEligibility(
                     dailySuggestionTip
@@ -116,12 +92,10 @@ struct SettingsSidebarView: View {
                     }
                     .badge(unreadCount)
                     .tag(SettingsContent.announcements)
-                    AnnouncementNotificationToggle()
+                    notificationsLink
                 }
-                notificationAuthorizationSection
                 subscriptionSection
                 iCloudSection
-                notificationSection
                 SettingsDataManagementSection(
                     model: model,
                     modelContainer: context.container,
@@ -141,21 +115,14 @@ struct SettingsSidebarView: View {
         }
     }
 
-    @ViewBuilder private var notificationAuthorizationSection: some View {
-        if notificationService.authorizationStatus == .notDetermined {
-            Section {
-                Button("Allow notifications") {
-                    Task { await notificationService.requestSettingsAuthorizationIfNeeded() }
-                }
-            }
-        } else if !notificationService.isAuthorizationGranted,
-                  let url = URL(string: UIApplication.openNotificationSettingsURLString) {
-            Section {
-                Button("Open Notification Settings") {
-                    openURL(url)
-                }
-            }
+    private var notificationsLink: some View {
+        NavigationLink(value: SettingsContent.notifications) {
+            Text("Notifications")
         }
+        .cooklePopoverTip(
+            currentSettingsTip(for: dailySuggestionTip, isEligible: shouldShowDailySuggestionTip),
+            arrowEdge: .top
+        )
     }
 
     @ViewBuilder var subscriptionSection: some View {
@@ -187,16 +154,6 @@ struct SettingsSidebarView: View {
             isICloudConfigured: context.container.isICloudSyncEnabled
         )
         #endif
-    }
-
-    var notificationSection: some View {
-        SettingsRecipeSuggestionsSection(
-            model: model,
-            tip: currentSettingsTip(
-                for: dailySuggestionTip,
-                isEligible: shouldShowDailySuggestionTip
-            )
-        )
     }
 
     var generalSection: some View {
@@ -248,19 +205,6 @@ private extension SettingsSidebarView {
         shouldShowDailySuggestionTip == false
             && shouldShowSubscriptionTip == false
             && model.isShortcutsTipEligible
-    }
-
-    var isErrorPresentedBinding: Binding<Bool> {
-        .init(
-            get: {
-                model.errorMessage != nil
-            },
-            set: { isPresented in
-                if isPresented == false {
-                    model.errorMessage = nil
-                }
-            }
-        )
     }
 
     func refreshTipEligibility() {

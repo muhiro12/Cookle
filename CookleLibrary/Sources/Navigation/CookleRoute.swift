@@ -11,6 +11,8 @@ public enum CookleRoute: Equatable, Sendable {
     case tagDetail(kind: CookleTagRouteKind, id: String)
     case search(query: String?)
     case settings
+    /// Opens notification permission and delivery preferences.
+    case settingsNotifications
     case settingsSubscription
     case settingsLicense
     /// Opens the published announcement identified by its stable ID.

@@ -70,6 +70,8 @@ extension CookleRoute: MHDeepLinkRoute {
             .init(pathComponents: ["settings", "subscription"])
         case let .settingsAnnouncement(id):
             .init(pathComponents: ["settings", "announcements"], queryItems: [.init(name: "id", value: id)])
+        case .settingsNotifications:
+            .init(pathComponents: ["settings", "notifications"])
         case .settingsLicense:
             .init(pathComponents: ["settings", "license"])
         }
@@ -155,6 +157,8 @@ extension CookleRoute: MHDeepLinkRoute {
                 return nil
             }
             return .settingsAnnouncement(id)
+        case "notifications":
+            return .settingsNotifications
         case "license":
             return .settingsLicense
         default:

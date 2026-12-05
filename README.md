@@ -268,6 +268,7 @@ Supported routes:
 - `search?q=<query>`
 - `settings`
 - `settings/subscription`
+- `settings/notifications`
 - `settings/license`
 - `settings/announcements?id=<announcementID>`
 

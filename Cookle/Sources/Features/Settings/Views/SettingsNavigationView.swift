@@ -59,6 +59,16 @@ struct SettingsNavigationView: View {
         .onChange(of: appRuntime.premiumStatus) {
             completeSubscriptionIfNeeded()
         }
+        .alert(
+            Text("Cannot Complete Settings Action"),
+            isPresented: isErrorPresentedBinding
+        ) {
+            Button("OK", role: .cancel) {
+                model.errorMessage = nil
+            }
+        } message: {
+            Text(model.errorMessage ?? "")
+        }
         .dataImport(
             model: model,
             modelContainer: context.container,
@@ -75,6 +85,19 @@ struct SettingsNavigationView: View {
 }
 
 private extension SettingsNavigationView {
+    var isErrorPresentedBinding: Binding<Bool> {
+        .init(
+            get: {
+                model.errorMessage != nil
+            },
+            set: { isPresented in
+                if isPresented == false {
+                    model.errorMessage = nil
+                }
+            }
+        )
+    }
+
     var sidebarSelection: Binding<SettingsContent?> {
         .init(
             get: {
@@ -107,6 +130,8 @@ private extension SettingsNavigationView {
             RemoteAnnouncementsView(selectedID: id)
         case .announcements:
             RemoteAnnouncementsView()
+        case .notifications:
+            SettingsNotificationsView(model: model)
         case .subscription:
             StoreListView()
         case .advanced:

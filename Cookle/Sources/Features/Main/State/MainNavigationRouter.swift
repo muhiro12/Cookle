@@ -39,7 +39,7 @@ final class MainNavigationRouter {
             applyIngredientRoute(ingredient: ingredient)
         case .search(let query):
             applySearchRoute(query: query)
-        case .settings, .settingsSubscription, .settingsAnnouncement, .settingsLicense:
+        case .settings, .settingsNotifications, .settingsSubscription, .settingsAnnouncement, .settingsLicense:
             applySettingsRoute(destination: outcome.settingsContent)
         }
     }
@@ -141,6 +141,8 @@ private extension CookleRouteOutcome {
         switch self {
         case .settingsSubscription:
             .subscription
+        case .settingsNotifications:
+            .notifications
         case .settingsLicense:
             .license
         case .settingsAnnouncement(let id):
@@ -154,6 +156,7 @@ private extension CookleRouteOutcome {
         switch self {
         case .settings,
              .settingsAnnouncement,
+             .settingsNotifications,
              .settingsSubscription,
              .settingsLicense:
             return true
@@ -180,6 +183,7 @@ private extension CookleRouteOutcome {
              .search,
              .settings,
              .settingsAnnouncement,
+             .settingsNotifications,
              .settingsSubscription,
              .settingsLicense:
             return false

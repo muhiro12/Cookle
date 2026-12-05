@@ -1,10 +1,8 @@
 import MHPlatform
 import SwiftUI
-import TipKit
 
 struct SettingsRecipeSuggestionsSection: View {
     let model: SettingsScreenModel
-    let tip: (any Tip)?
 
     @Environment(NotificationService.self)
     private var notificationService
@@ -22,24 +20,19 @@ struct SettingsRecipeSuggestionsSection: View {
 
     var body: some View {
         Section {
-            Picker(
-                "Recipe suggestions",
-                selection: notificationService.isAuthorizationGranted
-                    ? $storedMode
-                    : .constant(RecipeSuggestionNotificationMode.off.rawValue)
-            ) {
-                Text("Off").tag(RecipeSuggestionNotificationMode.off.rawValue)
-                Text("At a set time").tag(RecipeSuggestionNotificationMode.fixed.rawValue)
-                Text("Adaptive").tag(RecipeSuggestionNotificationMode.adaptive.rawValue)
-            }
-            .pickerStyle(.menu)
-            .accessibilityIdentifier("recipe-suggestion-mode")
-            .disabled(!notificationService.isAuthorizationGranted)
-            .cooklePopoverTip(tip, arrowEdge: .top)
+            Toggle("Recipe suggestions", isOn: suggestionsEnabled)
+                .disabled(!notificationService.isAuthorizationGranted)
 
-            fixedTimingControls
-
-            if mode != .off, notificationService.isAuthorizationGranted {
+            if notificationService.isAuthorizationGranted, mode != .off {
+                Picker("Notification timing", selection: $storedMode) {
+                    Text("At a set time").tag(RecipeSuggestionNotificationMode.fixed.rawValue)
+                    Text("Adaptive").tag(RecipeSuggestionNotificationMode.adaptive.rawValue)
+                }
+                .pickerStyle(.menu)
+                .accessibilityIdentifier("recipe-suggestion-mode")
+                if mode == .fixed {
+                    DatePicker("Notify time", selection: fixedTime, displayedComponents: .hourAndMinute)
+                }
                 Button("Send test notification") {
                     Task {
                         await model.sendTestSuggestionNotification(notificationService: notificationService)
@@ -47,16 +40,16 @@ struct SettingsRecipeSuggestionsSection: View {
                 }
                 .disabled(model.isManageActionInProgress)
             }
-        } header: {
-            Text("Recipe Suggestion Notifications")
         } footer: {
-            VStack(alignment: .leading) {
-                Text(statusDescription)
-                if mode == .fixed, notificationService.isAuthorizationGranted {
-                    Text("Cookle also learns meal times while you use fixed timing.")
-                }
-                if mode != .off, notificationService.isAuthorizationGranted {
-                    nextSuggestionDescription
+            if notificationService.isAuthorizationGranted {
+                VStack(alignment: .leading) {
+                    Text(statusDescription)
+                    if mode == .fixed {
+                        Text("Cookle also learns meal times while you use fixed timing.")
+                    }
+                    if mode != .off {
+                        nextSuggestionDescription
+                    }
                 }
             }
         }
@@ -75,12 +68,11 @@ struct SettingsRecipeSuggestionsSection: View {
         }
     }
 
-    @ViewBuilder private var fixedTimingControls: some View {
-        if mode == .fixed, notificationService.isAuthorizationGranted {
-            DatePicker("Notify time", selection: fixedTime, displayedComponents: .hourAndMinute)
-            Button("Use adaptive timing") {
-                storedMode = RecipeSuggestionNotificationMode.adaptive.rawValue
-            }
+    private var suggestionsEnabled: Binding<Bool> {
+        .init {
+            notificationService.isAuthorizationGranted && mode != .off
+        } set: { isEnabled in
+            CooklePreferences.setRecipeSuggestionsEnabled(isEnabled)
         }
     }
 
@@ -99,12 +91,6 @@ struct SettingsRecipeSuggestionsSection: View {
     }
 
     private var statusDescription: String {
-        guard notificationService.isAuthorizationGranted else {
-            return String(localized: """
-                Allow notifications in iOS to change recipe suggestion settings. \
-                Your selected mode is kept.
-                """)
-        }
         switch mode {
         case .off:
             return String(localized: "Recipe suggestions are off. Cookle does not record meal times while Off.")
