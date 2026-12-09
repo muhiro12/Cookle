@@ -4,7 +4,7 @@ import SwiftUI
 @available(iOS 26.0, *)
 struct RecipeGenerationInputView: View {
     let style: RecipeGenerationInputStyle
-    @Binding var method: RecipeProcessingMethod
+    @Binding var method: RecipeProcessingMethod?
     @Binding var text: String
     let isLoading: Bool
     let requestsFocus: Bool
