@@ -39,8 +39,9 @@ extension RecipeService {
     static let fallbackServingSizePattern = #"""
         (?ix)
         (?: serves | servings | serving \s+ size | 人数 ) \s* [:：]? \s* \d+
-        | \b for \s* \d+ (?!\d|\s*\p{No}|\s*(?:\d+\s*)?[.,/⁄]\s*\d)
-        (?! \s* (?: (?: [-–—~〜～] | to | or ) \s* \d+ \s* )?
+        | \b for \s* \d+ (?!\d|\h*\p{No}|\h*(?:\d+\h*)?[.,/⁄]\h*\d)
+        (?! \s* (?: (?: [-–—~〜～] | to | or ) \s* \d+ \s*
+        | \d+ \s* [/⁄] \s* \d+ \s* | \p{No} \s* )?
         (?: min | hour | hr | h (?![a-z]) | sec | ° | degree ) )
         | \d+ \s* (?: servings? | people | persons? | 人分 | 人前 )
         """#
@@ -205,7 +206,8 @@ extension RecipeService {
             headings: stepSectionHeadings,
             joinsIndentedContinuations: true
         )
-        let sourceText = lines.joined(separator: " ").folding(options: .widthInsensitive, locale: nil)
+        // Keep line boundaries so an ingredient fraction is not part of a serving phrase.
+        let sourceText = text.folding(options: .widthInsensitive, locale: nil)
 
         return .init(
             name: fallbackName(from: lines),
