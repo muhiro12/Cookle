@@ -178,7 +178,17 @@ struct SettingsSidebarView: View {
                     model.errorMessage = error.localizedDescription
                 }
             }
+        } footer: {
+            Text("Version \(appVersion) (Build \(buildNumber))")
         }
+    }
+
+    private var appVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
+    }
+
+    private var buildNumber: String {
+        Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "—"
     }
 
     init(
