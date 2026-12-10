@@ -41,7 +41,7 @@ extension RecipeService {
         (?: serves | servings | serving \s+ size | 人数 ) \s* [:：]? \s* \d+
         | \b for \s* \d+ (?!\d|\h*\p{No}|\h*(?:\d+\h*)?[.,/⁄]\h*\d)
         (?! \s* (?: (?: [-–—~〜～] | to | or ) \s* \d+ \s*
-        | \d+ \s* [/⁄] \s* \d+ \s* | \p{No} \s* )?
+        | (?: \d+ \s* )? [.,/⁄] \s* \d+ \s* | \p{No} \s* )?
         (?: min | hour | hr | h (?![a-z]) | sec | ° | degree ) )
         | \d+ \s* (?: servings? | people | persons? | 人分 | 人前 )
         """#
