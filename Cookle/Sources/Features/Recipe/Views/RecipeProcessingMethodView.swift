@@ -11,7 +11,8 @@ struct RecipeProcessingMethodView: View {
     var body: some View {
         let availability = source.processingAvailability
         VStack(alignment: .leading) {
-            if availability.supportedMethods.count > 1 || method == nil {
+            if method != nil || availability.recommendedMethod != nil,
+               availability.supportedMethods.count > 1 || method == nil {
                 methodPicker(availability)
             }
             if method == .privateCloudCompute {
