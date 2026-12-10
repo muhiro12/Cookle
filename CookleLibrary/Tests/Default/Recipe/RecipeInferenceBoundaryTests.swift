@@ -4,7 +4,10 @@ import Testing
 
 @MainActor
 struct RecipeInferenceBoundaryTests {
-    @Test(arguments: ["1/2 cup lentils", "½ cup lentils", "１／２ cup lentils"])
+    @Test(arguments: [
+        "1/2 cup lentils", "½ cup lentils", "１／２ cup lentils", ".5 cup lentils",
+        "1/2 minced onion", "½ mint sprig"
+    ])
     func an_ingredient_fraction_on_the_next_line_does_not_obscure_servings(ingredient: String) {
         let source = "Soup for 2\n\(ingredient)"
         let result = RecipeInferenceOperations.groundedInference(
@@ -13,6 +16,13 @@ struct RecipeInferenceBoundaryTests {
         )
 
         #expect(result.servingSize == 2)
+    }
+
+    @Test(arguments: ["1/\n2", "1\n/2", "1.\n5"])
+    func a_wrapped_fractional_serving_count_is_not_truncated(quantity: String) {
+        let result = RecipeInferenceOperations.fallbackInference(from: "Soup for \(quantity)")
+
+        #expect(result.servingSize == .zero)
     }
 
     @Test(

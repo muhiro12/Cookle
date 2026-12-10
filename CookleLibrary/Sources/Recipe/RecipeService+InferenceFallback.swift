@@ -39,10 +39,12 @@ extension RecipeService {
     static let fallbackServingSizePattern = #"""
         (?ix)
         (?: serves | servings | serving \s+ size | 人数 ) \s* [:：]? \s* \d+
-        | \b for \s* \d+ (?!\d|\h*\p{No}|\h*(?:\d+\h*)?[.,/⁄]\h*\d)
+        | \b for \s* \d+ (?! \d | \h* \p{No} | \s* [/⁄] \s* \d
+        | \h* (?: \d+ \h* )? [.,/⁄] \s* \d )
         (?! \s* (?: (?: [-–—~〜～] | to | or ) \s* \d+ \s*
         | (?: \d+ \s* )? [.,/⁄] \s* \d+ \s* | \p{No} \s* )?
-        (?: min | hour | hr | h (?![a-z]) | sec | ° | degree ) )
+        (?: ° | (?: min(?:utes?|utos?|s)? | hours? | hrs? | h
+        | sec(?:onds?|ondes?|s)? | degrees? ) (?![a-z]) ) )
         | \d+ \s* (?: servings? | people | persons? | 人分 | 人前 )
         """#
 
