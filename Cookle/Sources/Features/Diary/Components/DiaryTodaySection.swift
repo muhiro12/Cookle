@@ -31,6 +31,7 @@ struct DiaryTodaySection: View {
                         .cookleButtonRowContent()
                 }
                 .buttonStyle(.plain)
+                .diaryRowContextMenu(for: diary)
             }
         }
         .mhSection(
