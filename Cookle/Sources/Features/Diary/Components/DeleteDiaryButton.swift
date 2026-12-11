@@ -13,15 +13,9 @@ struct DeleteDiaryButton: View {
     @State private var isErrorPresented = false
     @State private var errorMessage = ""
 
-    private let action: (() -> Void)?
-
     var body: some View {
         Button(role: .destructive) {
-            if let action {
-                action()
-            } else {
-                isPresented = true
-            }
+            isPresented = true
         } label: {
             Label {
                 Text("Delete")
@@ -63,10 +57,6 @@ struct DeleteDiaryButton: View {
         } message: {
             Text(errorMessage)
         }
-    }
-
-    init(action: (() -> Void)? = nil) {
-        self.action = action
     }
 }
 

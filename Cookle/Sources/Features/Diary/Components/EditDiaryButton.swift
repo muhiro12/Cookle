@@ -4,15 +4,9 @@ import SwiftUI
 struct EditDiaryButton: View {
     @State private var isPresented = false
 
-    private let action: (() -> Void)?
-
     var body: some View {
         Button {
-            if let action {
-                action()
-            } else {
-                isPresented = true
-            }
+            isPresented = true
         } label: {
             Label {
                 Text("Edit")
@@ -24,10 +18,6 @@ struct EditDiaryButton: View {
         .sheet(isPresented: $isPresented) {
             DiaryFormNavigationView()
         }
-    }
-
-    init(action: (() -> Void)? = nil) {
-        self.action = action
     }
 }
 

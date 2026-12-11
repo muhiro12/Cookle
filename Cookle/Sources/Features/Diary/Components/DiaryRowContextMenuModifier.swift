@@ -18,10 +18,10 @@ struct DiaryRowContextMenuModifier: ViewModifier {
         content
             .contentShape(Rectangle())
             .contextMenu {
-                EditDiaryButton {
+                Button("Edit", systemImage: "pencil.line") {
                     isEditPresented = true
                 }
-                DeleteDiaryButton {
+                Button("Delete", systemImage: "trash", role: .destructive) {
                     isDeletePresented = true
                 }
             }
