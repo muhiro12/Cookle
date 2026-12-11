@@ -2,6 +2,7 @@ import MHPlatform
 import MHUI
 import SwiftData
 import SwiftUI
+import TipKit
 
 struct SettingsSidebarView: View {
     private let model: SettingsScreenModel
@@ -66,7 +67,12 @@ struct SettingsSidebarView: View {
                     }
                     .badge(unreadCount)
                     .tag(SettingsContent.announcements)
-                    notificationsLink
+                    if shouldShowDailySuggestionTip {
+                        TipView(dailySuggestionTip)
+                    }
+                    NavigationLink(value: SettingsContent.notifications) {
+                        Text("Notifications")
+                    }
                 }
                 subscriptionSection
                 iCloudSection
@@ -86,26 +92,15 @@ struct SettingsSidebarView: View {
         }
     }
 
-    private var notificationsLink: some View {
-        NavigationLink(value: SettingsContent.notifications) {
-            Text("Notifications")
-        }
-        .cooklePopoverTip(
-            shouldShowDailySuggestionTip ? dailySuggestionTip : nil,
-            arrowEdge: .top
-        )
-    }
-
     @ViewBuilder var subscriptionSection: some View {
         if !isSubscribeOn {
             Section {
+                if shouldShowSubscriptionTip {
+                    TipView(subscriptionTip)
+                }
                 NavigationLink(value: SettingsContent.subscription) {
                     Text("Subscription")
                 }
-                .cooklePopoverTip(
-                    shouldShowSubscriptionTip ? subscriptionTip : nil,
-                    arrowEdge: .top
-                )
             }
         }
     }
