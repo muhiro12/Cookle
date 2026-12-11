@@ -5,14 +5,7 @@ struct DeletePhotoButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(role: .destructive, action: action) {
-            Label {
-                Text("Delete Photo")
-            } icon: {
-                Image(systemName: "trash")
-                    .accessibilityHidden(true)
-            }
-        }
+        Button("Delete Photo", systemImage: "trash", role: .destructive, action: action)
     }
 }
 
