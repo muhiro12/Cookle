@@ -50,6 +50,11 @@ def check_project(path, check):
                 errors.append("Cookle must use MHDesign through the MHUI re-export.")
         elif all_links & {"MHPlatform", "MHUI", "MHDesign"}:
             errors.append(f"{name} must not link MHPlatform, MHUI or MHDesign.")
+    share_targets = [target for target in targets if target["name"] == "ShareExtension"]
+    for target in share_targets:
+        all_links = {product["name"] for product in target["members"] + target["frameworks"]} | target["files"]
+        if all_links & {"MHPlatform", "MHAppRuntime", "MHAppRuntimeAds", "MHAppRuntimeDefaults"}:
+            errors.append("ShareExtension must link only extension-safe products, without app runtime or ads.")
     return errors
 
 

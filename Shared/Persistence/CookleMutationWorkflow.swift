@@ -1,5 +1,7 @@
+import CookleLibrary
 import Foundation
-import MHPlatform
+import MHMutationFlow
+import MHPlatformCore
 import SwiftData
 
 @MainActor
@@ -68,12 +70,32 @@ enum CookleMutationWorkflow {
 
     static func performMutation<Value>(
         updates: RemoteUpdateOperations,
+        context: ModelContext? = nil,
         operation: () throws -> Value
     ) async throws -> Value {
         do {
-            return try await updates.performMutation(operation)
+            return try await updates.performMutation {
+                try ShareRecipeStoreAccess.withAppWriteAccess(context: context, operation)
+            }
         } catch MHRemoteUpdateOperationError.updateRequired {
             throw MutationError.updateRequired
+        }
+    }
+
+    /// Commits only changes owned by this synchronous mutation. A fresh
+    /// extension writer uses this same save and rollback boundary.
+    static func saveChanges<Value>(
+        context: ModelContext?,
+        operation: () throws -> Value
+    ) throws -> Value {
+        try requireCleanContext(context)
+        do {
+            let outcome = try operation()
+            try context?.save()
+            return outcome
+        } catch {
+            context?.rollback()
+            throw error
         }
     }
 
@@ -88,20 +110,13 @@ enum CookleMutationWorkflow {
         let cancellationHandle = MHCancellationHandle()
         let mutation = MHMutation<MutationEffect>.mainActor(name: name) {
             do {
-                return try await performMutation(updates: updates) {
+                return try await performMutation(updates: updates, context: context) {
                     guard cancellationHandle.isCancelled == false else {
                         throw CancellationError()
                     }
-                    try requireCleanContext(context)
-                    do {
-                        let outcome = try operation()
-                        try context?.save()
-                        outcomeBox.store(outcome)
-                        return outcome.effects
-                    } catch {
-                        context?.rollback()
-                        throw error
-                    }
+                    let outcome = try saveChanges(context: context, operation: operation)
+                    outcomeBox.store(outcome)
+                    return outcome.effects
                 }
             } catch is CancellationError {
                 throw CancellationError()

@@ -97,7 +97,10 @@ final class SettingsActionService {
         selections: CookleDataImportSelections,
         modelContainer: ModelContainer
     ) async throws -> CookleDataImportSummary {
-        let summary = try await CookleMutationWorkflow.performMutation(updates: updates) {
+        let summary = try await CookleMutationWorkflow.performMutation(
+            updates: updates,
+            context: modelContainer.mainContext
+        ) {
             try CookleMutationWorkflow.requireCleanContext(modelContainer.mainContext)
             do {
                 return try DataMaintenanceOperations.importArchive(
@@ -145,7 +148,10 @@ final class SettingsActionService {
         review: CookleDataReplacementReview,
         modelContainer: ModelContainer
     ) async throws -> CookleDataReplacementSummary {
-        let summary = try await CookleMutationWorkflow.performMutation(updates: updates) {
+        let summary = try await CookleMutationWorkflow.performMutation(
+            updates: updates,
+            context: modelContainer.mainContext
+        ) {
             try CookleMutationWorkflow.requireCleanContext(modelContainer.mainContext)
             do {
                 return try DataMaintenanceOperations.replaceAllData(
@@ -165,7 +171,10 @@ final class SettingsActionService {
     }
 
     func deleteAllData(modelContainer: ModelContainer) async throws {
-        let mutationOutcome = try await CookleMutationWorkflow.performMutation(updates: updates) {
+        let mutationOutcome = try await CookleMutationWorkflow.performMutation(
+            updates: updates,
+            context: modelContainer.mainContext
+        ) {
             let context = modelContainer.mainContext
             try CookleMutationWorkflow.requireCleanContext(context)
             do {

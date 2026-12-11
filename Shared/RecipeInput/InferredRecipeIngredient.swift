@@ -5,6 +5,7 @@
 //  Created by Hiromu Nakano on 2025/06/17.
 //
 
+import CookleLibrary
 import FoundationModels
 
 /// Ingredient/amount pair inferred from text.

@@ -311,6 +311,9 @@ private extension CookleAppBootstrapModel {
         startupLogger: MHLogger
     ) {
         appAssembly = assembly
+        #if !DEBUG
+        assembly.services.remoteConfigurationService.registerShareWriter(container: assembly.modelContainer)
+        #endif
         #if DEBUG
         if !CookleCaptureConfiguration.isEnabled {
             CookleShortcuts.updateAppShortcutParameters()
