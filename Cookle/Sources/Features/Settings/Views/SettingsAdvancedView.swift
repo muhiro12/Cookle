@@ -8,6 +8,11 @@ struct SettingsAdvancedView: View {
         List {
             MHContainerContent {
                 Section {
+                    NavigationLink {
+                        CookleDiagnosticsView()
+                    } label: {
+                        Label("Diagnostics", systemImage: "stethoscope")
+                    }
                     Button {
                         isDebugPresented = true
                     } label: {

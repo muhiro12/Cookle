@@ -16,6 +16,8 @@ struct SettingsSidebarView: View {
     private var isPresented
     @Environment(CookleTipController.self)
     private var tipController
+    @Environment(CookleAppLogging.self)
+    private var logging
     @Environment(SettingsActionService.self)
     private var settingsActionService
 
@@ -39,7 +41,7 @@ struct SettingsSidebarView: View {
                 ToolbarItem {
                     if isPresented {
                         CloseButton {
-                            CookleAppLogging.settingsPresentation.notice("Settings close button activated")
+                            logging.recordSettings(.closeActivated)
                         }
                     }
                 }

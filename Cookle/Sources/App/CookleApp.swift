@@ -41,6 +41,7 @@ struct CookleApp: App {
             ) {
                 bootstrapModel.retryStartup()
             }
+            .environment(bootstrapModel.logging)
         }
     }
 

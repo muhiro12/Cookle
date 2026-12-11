@@ -3,6 +3,8 @@ import Observation
 @MainActor
 @Observable
 final class MainNavigationModel {
+    private let logging: CookleAppLogging
+
     var selectedTab = MainTab.diary
     var selectedDiary: Diary?
     var selectedDiaryRecipe: Recipe?
@@ -19,8 +21,12 @@ final class MainNavigationModel {
     var isSettingsPresented = false {
         didSet {
             if isSettingsPresented, !oldValue {
-                CookleAppLogging.settingsPresentation.notice("Settings presentation requested")
+                logging.recordSettings(.requested)
             }
         }
+    }
+
+    init(logging: CookleAppLogging) {
+        self.logging = logging
     }
 }

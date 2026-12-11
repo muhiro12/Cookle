@@ -18,7 +18,7 @@ final class CookleAppBootstrapModel {
     }
     private(set) var failureMessage: String?
 
-    private let logging: CookleAppLogging
+    let logging: CookleAppLogging
     private let liveStoreLoader = LiveStoreLoader()
     @ObservationIgnored private weak var notificationAppDelegate: CookleNotificationAppDelegate?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
@@ -39,7 +39,7 @@ final class CookleAppBootstrapModel {
         let startupLogger = makeLogger(
             category: "AppStartup"
         )
-        startupLogger.notice("app startup began")
+        logging.recordStartup()
 
         let startupStartedAt = Date.timeIntervalSinceReferenceDate
 
@@ -143,7 +143,7 @@ private extension CookleAppBootstrapModel {
         let startupLogger = makeLogger(
             category: "AppStartup"
         )
-        startupLogger.notice("app startup began")
+        logging.recordStartup()
 
         let startupStartedAt = Date.timeIntervalSinceReferenceDate
 

@@ -2,6 +2,8 @@ import MHPlatform
 import SwiftUI
 
 struct MainView: View {
+    @Environment(\.scenePhase)
+    private var scenePhase
     @Environment(RemoteConfigurationService.self)
     private var remoteConfigurationService
     @Environment(MainNavigationModel.self)
@@ -36,7 +38,12 @@ struct MainView: View {
             )
             .recipeFormPresentationHost()
             .onAppear {
-                CookleAppLogging.settingsPresentation.notice("Settings sheet appeared")
+                logging.recordSettings(.appeared)
+            }
+            .task(id: scenePhase) {
+                if scenePhase == .active {
+                    await logging.measureSettingsResponsiveness()
+                }
             }
         }
         // Keep unsaved recipe drafts above navigation containers so resizing
@@ -85,7 +92,7 @@ private extension MainView {
     }
 
     func settingsDidDismiss() {
-        CookleAppLogging.settingsPresentation.notice("Settings sheet dismissed")
+        logging.recordSettings(.dismissed)
     }
 
     func handleRouteParseFailureIfNeeded() {

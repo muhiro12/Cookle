@@ -446,7 +446,16 @@ rediscover and restore its destination. Report any restoration failure.
 
 ### Investigating Settings hangs on a test device
 
-On an iPhone set up for development, enable **Settings → Developer → Hang
+In TestFlight and App Store builds, open **Diaries → More → Diagnostics** or
+**Settings → Advanced → Diagnostics**. After an unexpected quit, open Diagnostics
+on the first relaunch to review and share the preceding session. Settings
+milestones, foreground main-actor delays observed after Settings appears, and
+warnings are recorded by default. Enable **Diagnostic Mode**
+before repeating a problem to capture more events. The attachment contains
+the previewed report, including the latest crash and hang stacks when supplied
+by MetricKit. Cookle keeps the report on the device until the user shares it.
+
+For an additional trace on an iPhone set up for development, enable **Settings → Developer → Hang
 Detection** before using a TestFlight or development build. If Cookle stops
 responding, open the hang notification and share the report. Note the build
 number, local time, and whether Settings was already visible when input stopped.

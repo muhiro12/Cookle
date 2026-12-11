@@ -39,6 +39,7 @@ enum CookleKnownStorageDescriptors {
     nonisolated static var preferenceLifecycleDescriptors: [any MHStorageDescriptorProtocol] {
         primitivePreferences
             + [
+                MHBoolPreferenceDescriptor.diagnosticMode,
                 DiaryFormSnapshot.preferenceDescriptor,
                 RecipeFormSnapshot.preferenceDescriptor,
                 CookleAppLogging.snapshotStorageDescriptors.current,
