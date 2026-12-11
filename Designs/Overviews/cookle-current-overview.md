@@ -102,8 +102,10 @@ Cookle uses adaptive tab navigation.
   reviewing quantities, heating, and storage instructions before cooking.
   Preferences are collected in a modal, and the generated draft is applied to
   the ordinary editor for explicit review and saving. Text import remains a
-  separate extraction flow. On iOS 27 the initial model is PCC for creation
-  and this device for extraction. Each screen owns its choice until dismissal.
+  separate extraction flow that starts on this device. New generation requests
+  prefer available PCC within quota, then an available on-device model.
+  If neither is usable, the form keeps the input until a method can be chosen.
+  Each screen owns its choice until dismissal.
 - Delete recipes from the detail screen, list context menus, or App Intents.
 - Show recipe detail with:
   - photo gallery

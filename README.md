@@ -51,11 +51,13 @@ starts from the previous released candidate.
   content.
 - Recipe import and creative draft generation can run on this device (iOS 26+)
   or through Apple's Private Cloud Compute (PCC, iOS 27+) on supported devices.
-  Import opens with this device selected. Generation opens with PCC selected
-  on iOS 27 and uses this device on iOS 26. Each form keeps the choice only
-  while open. Only submitting starts processing. PCC requires internet and
-  available quota. A failure keeps the input available for an explicit retry
-  or change of method.
+  Import opens with this device selected, including its deterministic fallback.
+  Generation prefers usable PCC, or the on-device model when it is usable.
+  Each form keeps the choice only while open. Supported but unavailable methods
+  remain visible with their reason and cannot be newly selected. If the chosen
+  method becomes unavailable, input and the selection stay intact until an
+  explicit change or retry after recovery. Only submitting starts processing.
+  PCC requires internet and available quota.
   The ordinary editor identifies the generation method until the draft is saved.
   Create or Update saves the reviewed draft. Manual entry remains available.
   Debug and Release builds declare the main app's PCC entitlement. Device
@@ -74,9 +76,12 @@ starts from the previous released candidate.
   its ingredients, steps and the action to add it to today’s diary.
   A named suggestion can open an editable request for just that dish. The toolbar
   also accepts a dish name directly.
-  New conversations start with PCC on iOS 27 when the model reports that it
-  is available and its quota has not been reached. Otherwise they start on
-  this device. The cook can change the method before sending. Sending with PCC shares the
+  New conversations prefer PCC on iOS 27 when the model is available and its
+  quota has not been reached, otherwise a usable on-device method. With no
+  usable method, Send is unavailable and the composer explains why. A change
+  in model availability does not silently switch destinations, erase entered
+  text, or reset the conversation. The cook can explicitly change to a usable
+  method before sending. Sending with PCC shares the
   conversation, new message and any selected library facts. Turning library
   access off excludes fresh records from the next request. Earlier replies
   remain part of the conversation. A new draft starts with the selected model

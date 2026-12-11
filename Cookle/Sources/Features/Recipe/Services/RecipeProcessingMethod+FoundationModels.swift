@@ -5,35 +5,35 @@ extension RecipeProcessingMethod {
     @available(iOS 27.0, *)
     private static let cloudModel = PrivateCloudComputeLanguageModel()
 
-    var isModelAvailable: Bool {
+    var modelAvailability: RecipeProcessingAvailability.Status {
         switch self {
         case .onDevice:
-            SystemLanguageModel.default.isAvailable
+            return SystemLanguageModel.default.availability == .available ? .available : .unavailable
         case .privateCloudCompute:
-            if #available(iOS 27.0, *) {
-                Self.cloudModel.isAvailable
-            } else {
-                false
+            guard #available(iOS 27.0, *) else {
+                return .unsupported
             }
+            guard Self.cloudModel.availability == .available else {
+                return .unavailable
+            }
+            let quota = Self.cloudModel.quotaUsage
+            if quota.isLimitReached {
+                return .quotaReached
+            }
+            if case .belowLimit(let usage) = quota.status, usage.isApproachingLimit {
+                return .quotaApproaching
+            }
+            return .available
         }
+    }
+
+    var isModelAvailable: Bool {
+        let availability = modelAvailability
+        return availability != .unsupported && availability != .unavailable
     }
 
     var unavailableReason: RecipeModelInferenceError? {
-        guard isModelAvailable else {
-            return self == .onDevice ? .unavailable : .cloudUnavailable
-        }
-        if #available(iOS 27.0, *), self == .privateCloudCompute, Self.cloudModel.quotaUsage.isLimitReached {
-            return .cloudQuotaLimitReached
-        }
-        return nil
-    }
-
-    var isApproachingLimit: Bool {
-        if #available(iOS 27.0, *), self == .privateCloudCompute,
-           case .belowLimit(let usage) = Self.cloudModel.quotaUsage.status {
-            return usage.isApproachingLimit
-        }
-        return false
+        modelAvailability.unavailableReason(for: self)
     }
 
     @available(iOS 27.0, *)
@@ -87,5 +87,19 @@ extension RecipeProcessingMethod {
             return .init(error: Self.classifiedCloudError(error))
         }
         return .init(error: error)
+    }
+}
+
+@available(iOS 26.0, *)
+extension RecipeProcessingAvailability.Status {
+    func unavailableReason(for method: RecipeProcessingMethod) -> RecipeModelInferenceError? {
+        switch self {
+        case .available, .quotaApproaching:
+            nil
+        case .unsupported, .unavailable:
+            method == .onDevice ? .unavailable : .cloudUnavailable
+        case .quotaReached:
+            .cloudQuotaLimitReached
+        }
     }
 }

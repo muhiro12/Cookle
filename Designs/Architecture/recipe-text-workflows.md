@@ -23,10 +23,14 @@ Manual entry remains available on the full supported OS baseline.
 
 Text review initially selects this device. On iOS 27 or later, the user
 can select Private Cloud Compute to process the reviewed text when creating
-the draft. Photo recognition remains local. If the on-device model is
-unavailable, its extraction path can use conservative deterministic rules.
-A failed request keeps the source for an explicit retry with either method.
-Reopening the review starts with the recommended method again.
+the draft if the model is available and its usage limit has not been reached.
+A supported but unavailable method remains visible with an explanation; the
+choice is not silently changed if availability changes. Photo recognition
+remains local. If the on-device model is unavailable, its extraction path
+can use conservative deterministic rules, so this device remains usable
+for extraction. A failed request keeps the source for an explicit retry
+with either usable method. Reopening the review starts with the recommended
+method again.
 The extraction follow-up below evaluates text fidelity independently of OCR.
 
 The open form owns the latest imported source text. Cancelling text assistance,
