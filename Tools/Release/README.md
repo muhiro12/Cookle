@@ -161,8 +161,9 @@ write, so empty standard output is never evidence that nothing changed.
 ## Select the build for review
 
 1. Review the changes and release risks from the last public release through
-   the exact candidate commit on `develop`. After an authorized push, confirm
-   that remote `develop` points to the recorded candidate SHA.
+   the exact candidate commit on `develop`, including the
+   [compatibility review](#compatibility-review). After an authorized push,
+   confirm that remote `develop` points to the recorded candidate SHA.
 2. Reuse an Xcode Cloud build for that SHA if available, or start one for it.
    Confirm that tests and the signed archive succeeded and that App Store
    Connect offers the resulting build for the target version.
@@ -175,6 +176,69 @@ write, so empty standard output is never evidence that nothing changed.
 
 Submit for review only after a separate decision. Record the Cloud toolchain,
 TestFlight checks, metadata, and remaining product gates before submission.
+
+## Compatibility review
+
+Start from the actual published source tag and the recorded candidate SHA. Use
+the full release diff and highlight changes that affect existing records,
+exports, saved Shortcuts, preferences, or links. Set `released` and
+`candidate` to those revisions before inspecting these contract paths:
+
+```sh
+git diff --name-status "$released" "$candidate" -- \
+  ':(glob)**/Intents/**' \
+  CookleLibrary/Sources/Persistence/ \
+  CookleLibrary/Sources/Preferences/ \
+  CookleLibrary/Sources/Navigation/ \
+  CookleLibrary/Sources/DataManagement/
+```
+
+Paths below are relative to `CookleLibrary/Sources/` unless stated otherwise.
+
+| Contract | Review first |
+| --- | --- |
+| Saved Shortcuts and App Intents | App and feature `Intents/` directories in app and Widget targets: identifiers, parameters, results, and effects. |
+| Existing stores | `Persistence/CookleSchemaV*.swift`, `CookleMigrationPlan.swift`, container setup, and migration code. |
+| Saved settings | `Preferences/`: keys, descriptors, domains, defaults, migration, and sync choices. |
+| Existing links | `Navigation/`: route encoding, parsing, execution, and persisted model identity. |
+| Portable files | `DataManagement/`: distinguish file representation, transfer decisions, and other maintenance as described below. |
+
+Within `DataManagement/`, consider these responsibilities separately:
+
+- **Format and supported readers:** `CookleDataArchive*` package, manifest,
+  schema/version and scope definitions, codecs, resource checks, and validation,
+  plus `CookleRecordsDocument.swift`. Check older files as well as new output.
+- **Transfer decisions:** `CookleDataImport*`, `CookleDataReplacement*`,
+  archive service restore/export implementations, and
+  `DataMaintenanceOperations.swift`. Review matching, reviewed selections,
+  replacement, diary references, and photo bytes, source, display order, and
+  unlinked assets. Records-only transfers must be reviewed separately from
+  complete backups, especially for existing photo placements.
+- **Other maintenance and diagnostics:** for example,
+  `DiagnosticRecordCounts.swift`, `DiagnosticOperations.swift`, and
+  `DevelopmentSampleOperations.swift`. A read-only count or diagnostic
+  presentation change need not be treated as a file format decision. Review
+  shared call sites and persisted effects before excluding a change.
+
+For evidence, inspect the relevant tests below `CookleLibrary/Tests/Default/`,
+including `DataManagement/ReleasedExportImportTests.swift`,
+`DataManagement/ArchivePhotoFidelityTests.swift`,
+`DataManagement/DiaryRecipeImportIdentityTests.swift`, the
+`Fixtures/Cookle-4.2.cookle` archive, and applicable persistence, preference,
+and navigation tests. Inspect the full diff for changes outside these paths,
+such as shared Recipe and Diary mutation behavior, model fields, external
+dependency updates, App Entities, and app or extension route handling.
+
+The published `4.4` to `4.5` diff, for example, leaves the package manifest
+type unchanged but changes photo preservation for records-only imports and
+diary review/application. It adds released-file and matching tests. In the
+`4.3` to `4.4` diff, the new diagnostic count helper can be examined apart
+from the added development sample insertion operation and preference changes.
+
+Record affected contracts, consequences for existing data and saved workflows,
+relevant verification, and remaining gaps in the release review. A successful
+decode or unchanged manifest does not by itself establish semantic fidelity.
+Unchanged paths do not establish compatibility outside the inventory.
 
 ## Other release operations
 
