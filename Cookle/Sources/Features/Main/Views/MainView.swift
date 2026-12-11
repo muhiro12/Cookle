@@ -30,11 +30,14 @@ struct MainView: View {
             ingredientRecipeSelection: $navigationModel.selectedIngredientRecipe,
             incomingSearchQuery: $navigationModel.incomingSearchQuery
         )
-        .sheet(isPresented: $navigationModel.isSettingsPresented) {
+        .sheet(isPresented: $navigationModel.isSettingsPresented, onDismiss: settingsDidDismiss) {
             SettingsNavigationView(
                 incomingSelection: $navigationModel.incomingSettingsSelection
             )
             .recipeFormPresentationHost()
+            .onAppear {
+                CookleAppLogging.settingsPresentation.notice("Settings sheet appeared")
+            }
         }
         // Keep unsaved recipe drafts above navigation containers so resizing
         // and destination changes preserve the active editor.
@@ -79,6 +82,10 @@ private extension MainView {
                 }
             }
         )
+    }
+
+    func settingsDidDismiss() {
+        CookleAppLogging.settingsPresentation.notice("Settings sheet dismissed")
     }
 
     func handleRouteParseFailureIfNeeded() {

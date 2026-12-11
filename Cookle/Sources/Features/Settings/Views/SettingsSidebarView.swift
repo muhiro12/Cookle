@@ -38,7 +38,9 @@ struct SettingsSidebarView: View {
             .toolbar {
                 ToolbarItem {
                     if isPresented {
-                        CloseButton()
+                        CloseButton {
+                            CookleAppLogging.settingsPresentation.notice("Settings close button activated")
+                        }
                     }
                 }
             }

@@ -16,5 +16,11 @@ final class MainNavigationModel {
     var selectedIngredientRecipe: Recipe?
     var incomingSearchQuery: String?
     var incomingSettingsSelection: SettingsContent?
-    var isSettingsPresented = false
+    var isSettingsPresented = false {
+        didSet {
+            if isSettingsPresented, !oldValue {
+                CookleAppLogging.settingsPresentation.notice("Settings presentation requested")
+            }
+        }
+    }
 }

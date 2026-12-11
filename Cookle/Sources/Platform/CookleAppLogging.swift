@@ -2,11 +2,13 @@ import CookleLibrary
 import Foundation
 import MHPlatform
 import Observation
+import OSLog
 
 @MainActor
 @Observable
 final class CookleAppLogging {
     nonisolated private static let subsystem = "com.muhiro12.Cookle"
+    nonisolated static let settingsPresentation = Logger(subsystem: subsystem, category: "SettingsPresentation")
     nonisolated static let snapshotStorageDescriptors = MHLogSnapshotStorageDescriptors(
         current: .init(
             storageKey: CookleUserDefaultsKeys.Standard.currentLogSnapshot.rawValue,
