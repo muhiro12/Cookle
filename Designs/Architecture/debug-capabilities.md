@@ -20,9 +20,18 @@ rolls back pending edits. Counts describe this device's saved records, not
 CloudKit convergence. Failures show a generic status-read error; record contents,
 identifiers, filesystem paths, and raw error messages are not displayed.
 
-Startup and migration failure logs record error domains and codes. Store
-relocation logs use file counts, so the retained history can identify a failed
-operation without including file paths or error descriptions.
+Diaries > More > Diagnostics, Settings > Advanced > Diagnostics, and the
+startup recovery screen offer the same support report. The in-app Diagnostic
+Mode switch uses MHPlatform's standard preference and is off by default.
+Warnings and Settings milestones are retained in both modes. Enabling the
+switch includes subsequent debug events and the horizontal size class of the
+presented Settings sheet when available. Each Settings milestone records the
+mode at the time it occurred.
+
+The report shows the previous and current sessions and any retained MetricKit
+crash or hang diagnostics. Cookle filters application events to approved
+technical fields before distribution logging. Sharing exports the text the
+user reviewed. See the [TestFlight diagnostic steps](../../README.md#investigating-settings-hangs-on-a-test-device).
 
 The raw log console, editable model inspectors, direct inspector deletion,
 subscription/ad previews, sample insertion, and TipKit test controls are compiled

@@ -80,6 +80,12 @@ nonisolated struct CookleDiagnosticReport: Transferable {
                 metadata[key] = value
             }
         }
+        if let mode = event.metadata["diagnostic_mode"], ["on", "off"].contains(mode) {
+            metadata["diagnostic_mode"] = mode
+            if mode == "on", let size = event.metadata["horizontal_size_class"], ["compact", "regular"].contains(size) {
+                metadata["horizontal_size_class"] = size
+            }
+        }
         return .init(
             level: event.level,
             subsystem: event.subsystem,

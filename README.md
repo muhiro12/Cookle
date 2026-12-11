@@ -451,7 +451,9 @@ In TestFlight and App Store builds, open **Diaries → More → Diagnostics** or
 on the first relaunch to review and share the preceding session. Settings
 milestones, foreground main-actor delays observed after Settings appears, and
 warnings are recorded by default. Enable **Diagnostic Mode**
-before repeating a problem to capture more events. The attachment contains
+before repeating a problem to capture more events. Each Settings milestone records
+the mode active at the time. With the mode enabled, the appearance event also
+records the sheet’s horizontal size class. The attachment contains
 the previewed report, including the latest crash and hang stacks when supplied
 by MetricKit. Cookle keeps the report on the device until the user shares it.
 

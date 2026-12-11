@@ -37,9 +37,6 @@ struct MainView: View {
                 incomingSelection: $navigationModel.incomingSettingsSelection
             )
             .recipeFormPresentationHost()
-            .onAppear {
-                logging.recordSettings(.appeared)
-            }
             .task(id: scenePhase) {
                 if scenePhase == .active {
                     await logging.measureSettingsResponsiveness()

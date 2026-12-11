@@ -3,6 +3,7 @@ import Foundation
 import MHPlatform
 import Observation
 import OSLog
+import SwiftUI
 
 @MainActor
 @Observable
@@ -88,8 +89,19 @@ final class CookleAppLogging {
         supportFactory?.runtimeState?.captureMinimumLevel = bootstrap.captureLevel
     }
 
-    func recordSettings(_ event: SettingsPresentationEvent) {
-        recordMilestone(category: "SettingsPresentation", message: event.rawValue)
+    func recordSettings(_ event: SettingsPresentationEvent, horizontalSizeClass: UserInterfaceSizeClass? = nil) {
+        var metadata = [String: String]()
+        if bootstrap.isDiagnosticModeEnabled, let horizontalSizeClass {
+            switch horizontalSizeClass {
+            case .compact:
+                metadata["horizontal_size_class"] = "compact"
+            case .regular:
+                metadata["horizontal_size_class"] = "regular"
+            @unknown default:
+                break
+            }
+        }
+        recordMilestone(category: "SettingsPresentation", message: event.rawValue, metadata: metadata)
     }
 
     func measureSettingsResponsiveness() async {
@@ -122,6 +134,8 @@ final class CookleAppLogging {
     }
 
     private func recordMilestone(category: String, message: String, metadata: [String: String] = [:]) {
+        var fields = metadata
+        fields["diagnostic_mode"] = bootstrap.isDiagnosticModeEnabled ? "on" : "off"
         if let supportLog {
             Logger(subsystem: Self.subsystem, category: category).notice("\(message, privacy: .public)")
             let event = MHLogEvent(
@@ -130,11 +144,11 @@ final class CookleAppLogging {
                 category: category,
                 message: message,
                 source: .init(file: #fileID, function: #function, line: #line),
-                metadata: metadata
+                metadata: fields
             )
             Task.detached { await supportLog.append(event) }
         } else {
-            logger(category: category).notice(message, metadata: metadata)
+            logger(category: category).notice(message, metadata: fields)
         }
     }
 
