@@ -21,6 +21,7 @@ struct PhotoView: View {
     @Binding private var recipe: Recipe?
 
     @State private var isPhotoDetailPresented = false
+    @State private var pendingPhotoDeletion: Photo?
 
     var body: some View {
         List(selection: $recipe) {
@@ -96,7 +97,12 @@ struct PhotoView: View {
         Section {
             SharePhotoButton(data: photo.data)
             DeletePhotoButton {
-                photoSelection = nil
+                pendingPhotoDeletion = photo
+            }
+            .photoDeleteConfirmation($pendingPhotoDeletion) { deletedID in
+                if photoSelection?.persistentModelID == deletedID {
+                    photoSelection = nil
+                }
             }
         }
     }
