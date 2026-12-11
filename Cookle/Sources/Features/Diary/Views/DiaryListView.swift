@@ -182,6 +182,7 @@ private extension DiaryListView {
                 .cookleButtonRowContent()
             }
             .buttonStyle(.plain)
+            .diaryRowContextMenu(for: row)
         }
     }
 }
