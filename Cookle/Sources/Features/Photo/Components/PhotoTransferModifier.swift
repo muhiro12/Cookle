@@ -6,6 +6,7 @@ private struct PhotoTransferModifier: ViewModifier {
     }
 
     let photo: Photo
+    let onDelete: (() -> Void)?
 
     func body(content: Content) -> some View {
         content
@@ -19,12 +20,18 @@ private struct PhotoTransferModifier: ViewModifier {
             }
             .contextMenu {
                 SharePhotoButton(data: photo.data)
+                if let onDelete {
+                    DeletePhotoButton(action: onDelete)
+                }
             }
     }
 }
 
 extension View {
-    func photoTransfer(_ photo: Photo) -> some View {
-        modifier(PhotoTransferModifier(photo: photo))
+    func photoTransfer(
+        _ photo: Photo,
+        onDelete: (() -> Void)? = nil
+    ) -> some View {
+        modifier(PhotoTransferModifier(photo: photo, onDelete: onDelete))
     }
 }
