@@ -74,7 +74,9 @@
     {
       "kind": "folder",
       "path": "ShareExtension",
-      "target-membership": [ "ShareExtension" ],
+      "target-membership": [
+        "ShareExtension",
+      ],
       "membership-exceptions": [
         {
           "target": "ShareExtension",
@@ -83,8 +85,7 @@
           ],
         },
       ],
-    },
-    {
+    }, {
       "kind": "group",
       "name": "Products",
       "children": [
@@ -193,6 +194,57 @@
         "TARGETED_DEVICE_FAMILY": "1,2",
       },
     }, {
+      "name": "ShareExtension",
+      "id": "7827180A2BD1486A8B69FCE8",
+      "product": "Products/ShareExtension.appex",
+      "product-type": "app-extension",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "package-product-members": [
+        {
+          "product-name": "CookleLibrary",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "MHPlatform",
+          "product-name": "MHMutationFlow",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "MHPlatform",
+          "product-name": "MHPlatformCore",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+      "build-settings": {
+        "APPLICATION_EXTENSION_API_ONLY": "YES",
+        "CODE_SIGN_ENTITLEMENTS": "ShareExtension/Configurations/ShareExtension.entitlements",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "ShareExtension/Configurations/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Cookle",
+        "IPHONEOS_DEPLOYMENT_TARGET": "18.0",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+          "@executable_path/../../Frameworks",
+        ],
+        "MARKETING_VERSION": "4.6",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.muhiro12.Cookle.ShareExtension",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "iphoneos",
+        "SKIP_INSTALL": "YES",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "6.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+        "VALIDATE_PRODUCT[config=Release]": "YES",
+      },
+    }, {
       "name": "Widgets",
       "id": "AD277E6E2E8449CC00B4AC19",
       "product": "Products/Widgets.appex",
@@ -230,57 +282,6 @@
         "SDKROOT": "iphoneos",
         "SKIP_INSTALL": "YES",
         "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
-        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
-        "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
-        "SWIFT_EMIT_LOC_STRINGS": "YES",
-        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
-        "SWIFT_VERSION": "6.0",
-        "TARGETED_DEVICE_FAMILY": "1,2",
-        "VALIDATE_PRODUCT[config=Release]": "YES",
-      },
-    }, {
-      "name": "ShareExtension",
-      "id": "7827180A2BD1486A8B69FCE8",
-      "product": "Products/ShareExtension.appex",
-      "product-type": "app-extension",
-      "build-phases": [
-        "compile-sources",
-        "frameworks",
-        "resources",
-      ],
-      "package-product-members": [
-        {
-          "product-name": "CookleLibrary",
-          "build-phase": { "build-phase": "frameworks" },
-        }, {
-          "package": "MHPlatform",
-          "product-name": "MHPlatformCore",
-          "build-phase": { "build-phase": "frameworks" },
-        }, {
-          "package": "MHPlatform",
-          "product-name": "MHMutationFlow",
-          "build-phase": { "build-phase": "frameworks" },
-        },
-      ],
-      "build-settings": {
-        "APPLICATION_EXTENSION_API_ONLY": "YES",
-        "CODE_SIGN_ENTITLEMENTS": "ShareExtension/Configurations/ShareExtension.entitlements",
-        "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "1",
-        "GENERATE_INFOPLIST_FILE": "YES",
-        "INFOPLIST_FILE": "ShareExtension/Configurations/Info.plist",
-        "INFOPLIST_KEY_CFBundleDisplayName": "Cookle",
-        "IPHONEOS_DEPLOYMENT_TARGET": "18.0",
-        "LD_RUNPATH_SEARCH_PATHS": [
-          "$(inherited)",
-          "@executable_path/Frameworks",
-          "@executable_path/../../Frameworks",
-        ],
-        "MARKETING_VERSION": "4.6",
-        "PRODUCT_BUNDLE_IDENTIFIER": "com.muhiro12.Cookle.ShareExtension",
-        "PRODUCT_NAME": "$(TARGET_NAME)",
-        "SDKROOT": "iphoneos",
-        "SKIP_INSTALL": "YES",
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
         "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
         "SWIFT_EMIT_LOC_STRINGS": "YES",
