@@ -6,11 +6,10 @@ final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         let items = extensionContext?.inputItems as? [NSExtensionItem] ?? []
-        let attachments = items.flatMap { $0.attachments ?? [] }
+        let item = items.count == 1 ? items.first : nil
+        let attachments = item?.attachments ?? []
         let provider = attachments.count == 1 ? attachments.first : nil
-        let attributedText = items.count == 1 && attachments.isEmpty
-            ? items.first?.attributedContentText?.string
-            : nil
+        let attributedText = attachments.isEmpty ? item?.attributedContentText?.string : nil
         let host = UIHostingController(
             rootView: ShareRecipeView(
                 provider: provider,

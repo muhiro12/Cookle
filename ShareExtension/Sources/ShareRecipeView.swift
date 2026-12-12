@@ -17,6 +17,11 @@ struct ShareRecipeView: View {
             }
         }
     }
+
+    private enum SourceState {
+        case loading, ready, failed
+    }
+
     private enum Limits {
         static let maximumInputBytes = 262_144
         static let cornerRadius: CGFloat = 12
@@ -29,7 +34,7 @@ struct ShareRecipeView: View {
     let complete: () -> Void
 
     @State private var source = ""
-    @State private var hasLoaded = false
+    @State private var sourceState = SourceState.loading
     @State private var isEditing = false
     @State private var isWorking = false
     @State private var isSaving = false
@@ -98,9 +103,9 @@ struct ShareRecipeView: View {
 
     private var sourceForm: some View {
         Form {
-            if !hasLoaded {
+            if sourceState == .loading {
                 ProgressView()
-            } else if !source.isEmpty {
+            } else if sourceState == .ready {
                 Section("Source Recipe Text") {
                     TextEditor(text: $source)
                         .frame(minHeight: Limits.sourceMinimumHeight)
@@ -108,11 +113,11 @@ struct ShareRecipeView: View {
                 }
                 Section {
                     Button("Create Draft", action: infer)
+                        .disabled(source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityIdentifier("SharedRecipeInfer")
                     Button("Enter Manually") { isEditing = true }
                         .accessibilityIdentifier("SharedRecipeManual")
                 }
-                .disabled(source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
     }
@@ -201,10 +206,9 @@ struct ShareRecipeView: View {
 
 private extension ShareRecipeView {
     func loadText() async {
-        guard !hasLoaded else {
+        guard sourceState == .loading else {
             return
         }
-        defer { hasLoaded = true }
         do {
             let text = try await receivedText()
             try Task.checkCancellation()
@@ -215,9 +219,11 @@ private extension ShareRecipeView {
                 throw ShareInputError.tooLong
             }
             source = text
+            sourceState = .ready
         } catch is CancellationError {
             return
         } catch {
+            sourceState = .failed
             errorMessage = CookleLibraryErrorCopy.description(for: error)
         }
     }
@@ -282,15 +288,15 @@ private extension ShareRecipeView {
         }
         isSaving = true
         task = Task {
-            defer { isSaving = false }
             do {
                 let validated = try RecipeFormOperations.makeDraft(input: draft.input)
                 try await ShareRecipeSaveOperations.create(draft: validated)
                 // A committed creation stays successful even if the host leaves.
                 complete()
             } catch is CancellationError {
-                return
+                isSaving = false
             } catch {
+                isSaving = false
                 errorMessage = CookleLibraryErrorCopy.description(for: error)
             }
         }
