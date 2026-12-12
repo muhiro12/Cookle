@@ -1,4 +1,5 @@
 import AppIntents
+import CookleLibrary
 import Foundation
 import MHPlatform
 import SwiftData
@@ -7,7 +8,9 @@ import SwiftUI
 @MainActor
 @Observable
 final class CookleAppBootstrapModel {
-    private enum StartupConstants {
+    nonisolated private enum StartupConstants {
+        static let storeTimeoutSeconds = 2
+        static let storeRetryMilliseconds = 50
         static let millisecondsPerSecond: TimeInterval = 1_000
     }
 
@@ -75,11 +78,12 @@ final class CookleAppBootstrapModel {
                 startupStartedAt: startupStartedAt,
                 startupLogger: startupLogger
             )
+        } catch ShareRecipeStoreAccess.Failure.busy {
+            loadTask = Task { [weak self] in
+                await self?.loadAssembly(isICloudOn: isICloudOn)
+            }
         } catch {
-            handleStartupFailure(
-                error,
-                startupLogger: startupLogger
-            )
+            handleStartupFailure(error, startupLogger: startupLogger)
         }
     }
 
@@ -104,12 +108,19 @@ private extension CookleAppBootstrapModel {
         func open(
             cloudKitDatabase: ModelConfiguration.CloudKitDatabase,
             logger: MHLogger
-        ) throws -> ModelContainer {
-            try Task.checkCancellation()
-            return try CookleAppAssemblyFactory.prepareLiveModelContainer(
-                cloudKitDatabase: cloudKitDatabase,
-                logger: logger
-            )
+        ) async throws -> ModelContainer {
+            let deadline = ContinuousClock.now + .seconds(StartupConstants.storeTimeoutSeconds)
+            while true {
+                try Task.checkCancellation()
+                do {
+                    return try CookleAppAssemblyFactory.prepareLiveModelContainer(
+                        cloudKitDatabase: cloudKitDatabase,
+                        logger: logger
+                    )
+                } catch ShareRecipeStoreAccess.Failure.busy where ContinuousClock.now < deadline {
+                    try await Task.sleep(for: .milliseconds(StartupConstants.storeRetryMilliseconds))
+                }
+            }
         }
     }
 
@@ -311,6 +322,9 @@ private extension CookleAppBootstrapModel {
         startupLogger: MHLogger
     ) {
         appAssembly = assembly
+        #if !DEBUG
+        assembly.services.remoteConfigurationService.registerShareWriter(container: assembly.modelContainer)
+        #endif
         #if DEBUG
         if !CookleCaptureConfiguration.isEnabled {
             CookleShortcuts.updateAppShortcutParameters()
@@ -372,7 +386,10 @@ private extension CookleAppBootstrapModel {
         // A registration that captures the container keeps its CloudKit stack
         // alive even while the scene no longer uses it.
         AppDependencyManager.shared.add { @MainActor [weak self] () async throws -> Value in
-            guard let self, let appAssembly else {
+            if self?.appAssembly == nil {
+                await self?.loadTask?.value
+            }
+            guard let appAssembly = self?.appAssembly else {
                 throw CookleMutationWorkflow.MutationError.storeUnavailable
             }
             return value(appAssembly)

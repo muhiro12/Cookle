@@ -70,12 +70,27 @@
       ],
     },
     { "kind": "folder", "path": "Watch", "target-membership": [ "Watch" ] },
+    { "kind": "folder", "path": "Shared", "target-membership": [ "Cookle", "ShareExtension" ] },
+    {
+      "kind": "folder",
+      "path": "ShareExtension",
+      "target-membership": [ "ShareExtension" ],
+      "membership-exceptions": [
+        {
+          "target": "ShareExtension",
+          "exclusions": [
+            "Configurations/Info.plist",
+          ],
+        },
+      ],
+    },
     {
       "kind": "group",
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/Cookle.app", "id": "AD8C8E682BFABEE200872BF2", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/Widgets.appex", "id": "AD277E6F2E8449CC00B4AC19", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Cookle/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
+        { "path": "<PRODUCTS>/ShareExtension.appex", "id": "9CF0CBF6881E4C52A43B0E2B", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Cookle/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
         { "path": "<PRODUCTS>/Watch.app", "id": "ADB8C61C2F9293B500C59D93", "type": "wrapper.application", "index": false, "target-membership": [ { "build-phase": "Cookle/copy/Embed Watch Content", "header-preservation": "remove-on-copy" } ] },
       ],
     }, {
@@ -96,6 +111,7 @@
       "dependencies": [
         "Widgets",
         "Watch",
+        "ShareExtension",
       ],
       "build-phases": [
         "compile-sources",
@@ -218,6 +234,56 @@
         "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
         "SWIFT_EMIT_LOC_STRINGS": "YES",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "6.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+        "VALIDATE_PRODUCT[config=Release]": "YES",
+      },
+    }, {
+      "name": "ShareExtension",
+      "id": "7827180A2BD1486A8B69FCE8",
+      "product": "Products/ShareExtension.appex",
+      "product-type": "app-extension",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "package-product-members": [
+        {
+          "product-name": "CookleLibrary",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "MHPlatform",
+          "product-name": "MHPlatformCore",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "MHPlatform",
+          "product-name": "MHMutationFlow",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+      "build-settings": {
+        "APPLICATION_EXTENSION_API_ONLY": "YES",
+        "CODE_SIGN_ENTITLEMENTS": "ShareExtension/Configurations/ShareExtension.entitlements",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "ShareExtension/Configurations/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Cookle",
+        "IPHONEOS_DEPLOYMENT_TARGET": "18.0",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+          "@executable_path/../../Frameworks",
+        ],
+        "MARKETING_VERSION": "4.6",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.muhiro12.Cookle.ShareExtension",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "iphoneos",
+        "SKIP_INSTALL": "YES",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
         "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "1,2",
         "VALIDATE_PRODUCT[config=Release]": "YES",
