@@ -16,7 +16,8 @@ enum ShareRecipeSaveOperations {
         let installation = try ShareRecipeStoreAccess.installationIdentity(bundle: appBundle)
         let access = try ShareRecipeStoreAccess.production()
         let authorization = try access.extensionAuthorization(installation: installation)
-        let controller = try SharedRemoteUpdateStorage.production().retainedController(appBundle: appBundle)
+        let storage = try SharedRemoteUpdateStorage.production(appBundle: appBundle)
+        let controller = try storage.retainedController(appBundle: appBundle)
         // Refuse unreadable policy rather than treating a failed cache read as
         // ordinary offline unavailability in this separate process.
         try await controller.restore()
@@ -28,8 +29,9 @@ enum ShareRecipeSaveOperations {
             }
             return try access.withExtensionWriter(
                 installation: installation,
-                authorization: authorization
+                authorization: authorization.generation
             ) { context in
+                try storage.validateMirror(digest: authorization.policyDigest)
                 let outcome = try CookleMutationWorkflow.saveChanges(context: context) {
                     try RecipeFormOperations.createWithOutcome(context: context, draft: draft)
                 }

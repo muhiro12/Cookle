@@ -26,6 +26,7 @@ public struct ShareRecipeStoreAccess {
         let schema: String
         let fileNumber: UInt64
         let authorization: UUID
+        let policyDigest: Data?
     }
 
     let storeURL: URL
@@ -138,7 +139,7 @@ public struct ShareRecipeStoreAccess {
 
     /// App-only readiness is published after the store and shared update
     /// evidence controller are both installed successfully.
-    public func markReady(installation: String, container: ModelContainer) throws {
+    public func markReady(installation: String, container: ModelContainer, policyDigest: Data?) throws {
         try withExclusiveAccess {
             guard container.configurations.count == 1,
                   container.configurations.first?.url.standardizedFileURL == storeURL.standardizedFileURL else {
@@ -148,16 +149,18 @@ public struct ShareRecipeStoreAccess {
                 installation: installation,
                 schema: currentSchema,
                 fileNumber: try currentFileNumber(),
-                authorization: .init()
+                authorization: .init(),
+                policyDigest: policyDigest
             )
             try JSONEncoder().encode(readiness).write(to: readinessURL, options: .atomic)
         }
     }
 
     /// Captures the readiness generation before the asynchronous policy check.
-    public func extensionAuthorization(installation: String) throws -> UUID {
+    public func extensionAuthorization(installation: String) throws -> (generation: UUID, policyDigest: Data?) {
         try withExclusiveAccess {
-            try readiness(installation: installation).authorization
+            let recorded = try readiness(installation: installation)
+            return (recorded.authorization, recorded.policyDigest)
         }
     }
 

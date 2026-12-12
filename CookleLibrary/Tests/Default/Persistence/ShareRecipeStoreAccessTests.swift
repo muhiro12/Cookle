@@ -22,22 +22,22 @@ struct ShareRecipeStoreAccessTests {
         #expect(throws: ShareRecipeStoreAccess.Failure.notPrepared) {
             _ = try access.extensionAuthorization(installation: "build1")
         }
-        try access.markReady(installation: "build1", container: container)
+        try access.markReady(installation: "build1", container: container, policyDigest: nil)
         #expect(throws: ShareRecipeStoreAccess.Failure.notPrepared) {
             _ = try access.extensionAuthorization(installation: "build2")
         }
         let stale = try access.extensionAuthorization(installation: "build1")
-        try access.markReady(installation: "build1", container: container)
+        try access.markReady(installation: "build1", container: container, policyDigest: nil)
         let authorization = try access.extensionAuthorization(installation: "build1")
-        #expect(stale != authorization)
+        #expect(stale.generation != authorization.generation)
         #expect(throws: ShareRecipeStoreAccess.Failure.notPrepared) {
-            try access.withExtensionWriter(installation: "build1", authorization: stale) { _ in
+            try access.withExtensionWriter(installation: "build1", authorization: stale.generation) { _ in
                 Issue.record("Stale policy evaluation opened")
             }
         }
         #expect(throws: ShareRecipeStoreAccess.Failure.busy) {
             try access.withExclusiveAccess {
-                try access.withExtensionWriter(installation: "build1", authorization: authorization) { _ in
+                try access.withExtensionWriter(installation: "build1", authorization: authorization.generation) { _ in
                     Issue.record("Overlapping writer acquired the lock")
                 }
             }
@@ -49,12 +49,22 @@ struct ShareRecipeStoreAccessTests {
         let fixture = makeFixture()
         defer { try? FileManager.default.removeItem(at: fixture.root) }
         let access = fixture.access
+        try seedReleasedRecipe(at: access.storeURL)
+        #expect(throws: ShareRecipeStoreAccess.Failure.notPrepared) {
+            _ = try access.extensionAuthorization(installation: "build1")
+        }
         let container = try access.prepareAppStore {
             try ModelContainerFactory.makeModelContainer(url: access.storeURL)
         }
-        try access.markReady(installation: "build1", container: container)
+        let owner = container.mainContext
+        let category = try CookleLibrary.Category.create(context: owner, value: "Meal")
+        try owner.save()
+        let tagReview = TagOperations.deletionReview(for: category)
+        let archive = try CookleDataArchiveService.makeArchive(context: owner)
+        let replacement = try DataMaintenanceOperations.replacementReview(for: archive, context: owner)
+        try access.markReady(installation: "build1", container: container, policyDigest: nil)
         let authorization = try access.extensionAuthorization(installation: "build1")
-        try access.withExtensionWriter(installation: "build1", authorization: authorization) { context in
+        try access.withExtensionWriter(installation: "build1", authorization: authorization.generation) { context in
             let draft = try RecipeFormOperations.makeDraft(
                 input: .init(
                     name: "Synthetic recipe",
@@ -70,49 +80,69 @@ struct ShareRecipeStoreAccessTests {
             _ = try RecipeFormOperations.createWithOutcome(context: context, draft: draft)
             try context.save()
         }
-        let fresh = ModelContext(container)
-        #expect(try fresh.fetchCount(FetchDescriptor<Recipe>()) == 1)
+        #expect(throws: CookleDataImportError.replacementReviewChanged) {
+            try DataMaintenanceOperations.replaceAllData(with: archive, review: replacement, context: owner)
+        }
+        #expect(throws: ReviewedMutationError.impactChanged) {
+            try TagOperations.deleteWithOutcome(context: owner, reviewed: tagReview)
+        }
+        let reopened = try ModelContainerFactory.makeModelContainer(url: access.storeURL)
+        let names = try reopened.mainContext.fetch(.recipes(.all)).map(\.name).sorted()
+        #expect(names == ["Existing recipe", "Synthetic recipe"])
 
         // Failed or interrupted owner preparation must never leave readiness valid.
         try access.prepareAppStore {
             // Simulates an owner preparation attempt with no subsequent readiness publication.
         }
         #expect(throws: ShareRecipeStoreAccess.Failure.notPrepared) {
-            try access.withExtensionWriter(installation: "build1", authorization: authorization) { _ in
+            try access.withExtensionWriter(installation: "build1", authorization: authorization.generation) { _ in
                 Issue.record("Invalidated marker opened")
             }
         }
     }
 
     @Test
-    func preparesAnEmptyEvidenceDirectoryWhenNoLegacyCacheExists() throws {
+    func mirrorsCurrentEvidenceWithoutChangingTheAppStore() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
+        let app = root.appendingPathComponent("app")
         let shared = root.appendingPathComponent("shared")
-        let storage = SharedRemoteUpdateStorage(destination: shared, legacy: root.appendingPathComponent("legacy"))
-        #expect(try storage.prepare() == shared)
-        #expect(try storage.readyDirectory() == shared)
-        #expect(!FileManager.default.fileExists(atPath: shared.appendingPathComponent("snapshot.json").path))
+        let storage = SharedRemoteUpdateStorage(destination: shared, source: app, appIdentifier: "test.cookle")
+        let path = "test.cookle/6483363226/jp/snapshot.json"
+        let original = app.appendingPathComponent(path)
+        let mirror = shared.appendingPathComponent(path)
+        #expect(try storage.refreshMirror() == nil)
+        try storage.validateMirror(digest: nil)
+        try FileManager.default.createDirectory(
+            at: original.deletingLastPathComponent(), withIntermediateDirectories: true
+        )
+        try Data("synthetic-policy".utf8).write(to: original)
+        let digest = try #require(try storage.refreshMirror())
+        try storage.validateMirror(digest: digest)
+        #expect(try Data(contentsOf: mirror) == Data(contentsOf: original))
+        try Data("newer-policy".utf8).write(to: original)
+        let newer = try #require(try storage.refreshMirror())
+        #expect(digest != newer)
+        #expect(throws: ShareRecipeStoreAccess.Failure.notPrepared) { try storage.validateMirror(digest: digest) }
+        try FileManager.default.removeItem(at: mirror)
+        #expect(throws: ShareRecipeStoreAccess.Failure.notPrepared) { try storage.validateMirror(digest: newer) }
+        #expect(try Data(contentsOf: original) == Data("newer-policy".utf8))
+        _ = try storage.refreshMirror()
+        try FileManager.default.removeItem(at: original)
+        #expect(try storage.refreshMirror() == nil)
+        try storage.validateMirror(digest: nil)
     }
 
-    @Test
-    func preservesPriorRemoteUpdateEvidenceAndNeverReimportsIt() throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: root) }
-        let legacy = root.appendingPathComponent("legacy")
-        let shared = root.appendingPathComponent("shared")
-        try FileManager.default.createDirectory(at: legacy, withIntermediateDirectories: true)
-        let old = legacy.appendingPathComponent("snapshot.json")
-        try Data("prior-required-update".utf8).write(to: old)
-        let storage = SharedRemoteUpdateStorage(destination: shared, legacy: legacy)
-        #expect(throws: ShareRecipeStoreAccess.Failure.notPrepared) { try storage.readyDirectory() }
-        #expect(try storage.prepare() == shared)
-        let current = shared.appendingPathComponent("snapshot.json")
-        #expect(try Data(contentsOf: current) == Data(contentsOf: old))
-        try Data("newer-revision".utf8).write(to: current)
-        #expect(try storage.prepare() == shared)
-        #expect(try Data(contentsOf: current) == Data("newer-revision".utf8))
-        #expect(try Data(contentsOf: old) == Data("prior-required-update".utf8))
+    private func seedReleasedRecipe(at url: URL) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let legacy = try ModelContainer(
+            for: Schema(ReleasedSchemaV0.models),
+            configurations: .init(url: url, cloudKitDatabase: .none)
+        )
+        let prior = ReleasedSchemaV0.Recipe()
+        legacy.mainContext.insert(prior)
+        prior.name = "Existing recipe"
+        try legacy.mainContext.save()
     }
 
     private func makeFixture() -> (root: URL, access: ShareRecipeStoreAccess) {

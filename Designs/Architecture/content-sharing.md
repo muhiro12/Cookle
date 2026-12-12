@@ -69,11 +69,13 @@ The containing app alone opens or migrates the canonical store and owns
 CloudKit mirroring. It publishes an App Group readiness generation for the
 current build, schema, and store identity. The extension never creates a
 missing store, supplies a migration plan, or obtains a CloudKit entitlement.
-It checks the app's retained update evidence with the app identity and the
-same evidence directory. The app imports the existing cache without renewing
-its timestamps; a failed transfer keeps the app's original cache and disables
-extension writes. The app pauses extension writes while policy refresh can
-change the retained evidence. If the latest result is not independently
+The extension checks update requirements using the containing app's identity.
+The app retains its existing private policy cache. It copies the current
+opaque snapshot to the group directory and binds its digest, or its absence,
+to the readiness generation. Reading the mirror preserves the original
+observation times. A failed copy or validation disables extension writes.
+The app pauses extension writes while policy refresh can change the retained
+evidence. If the latest result is not independently
 restorable from disk, extension writes remain unavailable. Readiness changes
 invalidate an authorization obtained before the asynchronous update check.
 

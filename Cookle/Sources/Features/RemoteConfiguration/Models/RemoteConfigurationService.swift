@@ -11,7 +11,7 @@ final class RemoteConfigurationService {
 
     let announcements: CookleAnnouncements
     let updates: RemoteUpdateOperations
-    let usesSharedUpdateStorage: Bool
+    private let supportsShareWriter: Bool
     @ObservationIgnored var onAnnouncementsUpdated: (() -> Void)?
     @ObservationIgnored private var announcementTask: Task<Void, Never>?
     private let logger: MHLogger
@@ -26,11 +26,11 @@ final class RemoteConfigurationService {
         updates: RemoteUpdateOperations,
         logger: MHLogger,
         responses: AsyncStream<AnnouncementResponse>? = nil,
-        usesSharedUpdateStorage: Bool = false
+        supportsShareWriter: Bool = false
     ) {
         announcements = .init(preferences: responses == nil ? nil : .init())
         self.updates = updates
-        self.usesSharedUpdateStorage = usesSharedUpdateStorage
+        self.supportsShareWriter = supportsShareWriter
         self.logger = logger
         announcementTask = responses.map { responses in
             Task { [weak self] in
@@ -53,13 +53,13 @@ final class RemoteConfigurationService {
     }
 
     func registerShareWriter(container: ModelContainer) {
-        guard usesSharedUpdateStorage else {
+        guard supportsShareWriter else {
             return
         }
         do {
             let writer = try ShareWriter(container: container)
             shareWriter = writer
-            try writer.publishReadiness()
+            try writer.publishInitialReadiness()
         } catch {
             logger.warning("The shared recipe writer is not ready")
         }
@@ -122,7 +122,6 @@ final class RemoteConfigurationService {
 private extension RemoteConfigurationService {
     enum ShareWriterRetry {
         private static let milliseconds = 25
-        static let limit = 8
         static let wait: Duration = .milliseconds(milliseconds)
     }
 
@@ -137,14 +136,17 @@ private extension RemoteConfigurationService {
             installation = try ShareRecipeStoreAccess.installationIdentity(bundle: .main)
         }
 
-        func publishReadiness() throws {
-            try access.markReady(installation: installation, container: container)
+        func publishInitialReadiness() throws {
+            let storage = try SharedRemoteUpdateStorage.production(appBundle: .main)
+            let digest = try storage.refreshMirror()
+            try access.markReady(installation: installation, container: container, policyDigest: digest)
         }
 
         func suspend() async throws {
             // A save holds the lock only around the synchronous transaction.
-            // Don't delay either process indefinitely if the other is suspended.
-            for _ in 0..<ShareWriterRetry.limit {
+            // Wait asynchronously so a short collision cannot skip this refresh.
+            while true {
+                try Task.checkCancellation()
                 do {
                     try access.invalidateReadiness()
                     return
@@ -152,11 +154,12 @@ private extension RemoteConfigurationService {
                     try await Task.sleep(for: ShareWriterRetry.wait)
                 }
             }
-            try access.invalidateReadiness()
         }
 
         func resume(ifMatching current: MHRemoteUpdateEvaluation) async throws {
-            let controller = try SharedRemoteUpdateStorage.production().retainedController(appBundle: .main)
+            let storage = try SharedRemoteUpdateStorage.production(appBundle: .main)
+            let digest = try storage.refreshMirror()
+            let controller = try storage.retainedController(appBundle: .main)
             try await controller.restore()
             let retained = await controller.evaluation()
             guard current.revision == retained.revision,
@@ -166,7 +169,7 @@ private extension RemoteConfigurationService {
                 throw ShareRecipeStoreAccess.Failure.notPrepared
             }
             try Task.checkCancellation()
-            try publishReadiness()
+            try access.markReady(installation: installation, container: container, policyDigest: digest)
         }
     }
 }

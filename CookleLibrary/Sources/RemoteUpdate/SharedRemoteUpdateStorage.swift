@@ -1,10 +1,10 @@
 #if os(iOS)
+import CryptoKit
 import Foundation
 import MHPlatformCore
 
-/// Keeps the app and its share writer on one MHPlatform evidence directory.
-/// The first app launch transfers the existing retained cache without
-/// reinterpreting a local disk read as a fresh policy response.
+/// Mirrors the containing app's retained policy for read-only extension use.
+/// MHPlatform still owns the app-private store and validates the opaque snapshot.
 public struct SharedRemoteUpdateStorage {
     /// Cookle’s public App Store identifier.
     public static let appStoreID = 6_483_363_226
@@ -14,61 +14,66 @@ public struct SharedRemoteUpdateStorage {
     public static let storefront = "jp"
 
     private let destination: URL
-    private let legacy: URL
+    private let source: URL
+    private let relativeSnapshotPath: String
 
-    private var completionMarker: URL {
-        destination.appendingPathComponent(".cookle-shared-policy-v1")
-    }
-
-    init(destination: URL, legacy: URL) {
+    init(destination: URL, source: URL, appIdentifier: String) {
         self.destination = destination
-        self.legacy = legacy
+        self.source = source
+        // MHPlatform's standard controller scopes its cache by app, Store ID and storefront.
+        relativeSnapshotPath = "\(appIdentifier)/\(Self.appStoreID)/\(Self.storefront)/snapshot.json"
     }
 
-    /// Resolves the main app and App Group evidence directories.
-    public static func production() throws -> Self {
+    /// Resolves the containing app's evidence file and its extension mirror.
+    public static func production(appBundle: Bundle) throws -> Self {
+        guard let identifier = appBundle.bundleIdentifier else {
+            throw ShareRecipeStoreAccess.Failure.unavailable
+        }
         let access = try ShareRecipeStoreAccess.production()
         return .init(
             destination: access.coordinationURL.appendingPathComponent("MHRemoteUpdate", isDirectory: true),
-            legacy: URL.applicationSupportDirectory.appendingPathComponent("MHRemoteUpdate", isDirectory: true)
+            source: URL.applicationSupportDirectory.appendingPathComponent("MHRemoteUpdate", isDirectory: true),
+            appIdentifier: identifier
         )
     }
 
-    /// App-only; call before constructing a shared controller. If preparation
-    /// fails, the app retains its old controller location and sharing stays off.
-    public func prepareInApp() throws -> URL {
-        let access = try ShareRecipeStoreAccess.production()
-        return try access.withExclusiveAccess {
-            try prepare()
-        }
-    }
-
-    func prepare() throws -> URL {
-        let manager = FileManager.default
-        if manager.fileExists(atPath: destination.path) {
-            return try readyDirectory()
-        }
-
-        let parent = destination.deletingLastPathComponent()
-        try manager.createDirectory(at: parent, withIntermediateDirectories: true)
-        let staging = parent.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        defer { try? manager.removeItem(at: staging) }
+    /// App only. Call with extension writes suspended. An absent source clears a prior mirror.
+    public func refreshMirror() throws -> Data? {
+        let sourceFile = source.appendingPathComponent(relativeSnapshotPath)
+        let mirror = destination.appendingPathComponent(relativeSnapshotPath)
+        let data: Data
         do {
-            // Preserve the opaque MHPlatform 1.25 cache tree and timestamps.
-            try manager.copyItem(at: legacy, to: staging)
+            data = try Data(contentsOf: sourceFile)
         } catch {
             guard ShareRecipeStoreAccess.isMissing(error) else {
                 throw error
             }
-            // No prior retained evidence.
-            try manager.createDirectory(at: staging, withIntermediateDirectories: false)
+            do {
+                try FileManager.default.removeItem(at: mirror)
+            } catch {
+                guard ShareRecipeStoreAccess.isMissing(error) else { throw error }
+            }
+            return nil
         }
-        try Data("1".utf8).write(
-            to: staging.appendingPathComponent(completionMarker.lastPathComponent),
-            options: .atomic
+        try FileManager.default.createDirectory(
+            at: mirror.deletingLastPathComponent(), withIntermediateDirectories: true
         )
-        try manager.moveItem(at: staging, to: destination)
-        return try readyDirectory()
+        try data.write(to: mirror, options: .atomic)
+        return Data(SHA256.hash(data: data))
+    }
+
+    /// A missing or changed published snapshot cannot become permission to edit offline.
+    public func validateMirror(digest: Data?) throws {
+        do {
+            let data = try Data(contentsOf: destination.appendingPathComponent(relativeSnapshotPath))
+            guard Data(SHA256.hash(data: data)) == digest else {
+                throw ShareRecipeStoreAccess.Failure.notPrepared
+            }
+        } catch {
+            guard digest == nil, ShareRecipeStoreAccess.isMissing(error) else {
+                throw ShareRecipeStoreAccess.Failure.notPrepared
+            }
+        }
     }
 
     /// Builds a read-only-in-use controller for the app's evidence. Callers
@@ -82,16 +87,8 @@ public struct SharedRemoteUpdateStorage {
             configurationURL: endpoint,
             storefront: Self.storefront,
             bundle: appBundle,
-            storageDirectory: readyDirectory()
+            storageDirectory: destination
         )
-    }
-
-    /// The extension never reads a process-local cache or prepares a new one.
-    public func readyDirectory() throws -> URL {
-        guard (try? Data(contentsOf: completionMarker)) == Data("1".utf8) else {
-            throw ShareRecipeStoreAccess.Failure.notPrepared
-        }
-        return destination
     }
 }
 #endif

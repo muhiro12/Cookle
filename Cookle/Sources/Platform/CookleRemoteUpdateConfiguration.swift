@@ -18,15 +18,10 @@ enum CookleRemoteUpdateConfiguration {
             }
             let (responses, continuation) = AsyncStream<RemoteConfigurationService.AnnouncementResponse>
                 .makeStream()
-            // Keep the current app's retained update policy when introducing
-            // the shared writer. If the handoff fails, preserve the original
-            // app-only evidence directory and do not activate sharing.
-            let sharedDirectory = try? SharedRemoteUpdateStorage.production().prepareInApp()
             let controller = try MHRemoteUpdateController(
                 appStoreID: SharedRemoteUpdateStorage.appStoreID,
                 configurationURL: configurationURL,
-                storefront: SharedRemoteUpdateStorage.storefront,
-                storageDirectory: sharedDirectory
+                storefront: SharedRemoteUpdateStorage.storefront
             ) { response in
                 continuation.yield(response)
             }
@@ -34,7 +29,7 @@ enum CookleRemoteUpdateConfiguration {
                 updates: .init(controller: controller),
                 logger: logger,
                 responses: responses,
-                usesSharedUpdateStorage: sharedDirectory != nil
+                supportsShareWriter: true
             )
         } catch {
             logger.error(
