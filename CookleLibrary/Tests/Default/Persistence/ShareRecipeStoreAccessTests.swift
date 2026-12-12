@@ -8,9 +8,7 @@ import Testing
 struct ShareRecipeStoreAccessTests {
     @Test
     func refusesMissingStoreAndUnpreparedBuild() throws {
-        let fixture = makeFixture()
-        defer { try? FileManager.default.removeItem(at: fixture.root) }
-        let access = fixture.access
+        let access = try makeStoreAccess()
         #expect(throws: ShareRecipeStoreAccess.Failure.notPrepared) {
             _ = try access.extensionAuthorization(installation: "build1")
         }
@@ -46,9 +44,7 @@ struct ShareRecipeStoreAccessTests {
 
     @Test
     func savesAfterOwnerPreparesAndRefusesAfterInvalidation() throws {
-        let fixture = makeFixture()
-        defer { try? FileManager.default.removeItem(at: fixture.root) }
-        let access = fixture.access
+        let access = try makeStoreAccess()
         try seedReleasedRecipe(at: access.storeURL)
         #expect(throws: ShareRecipeStoreAccess.Failure.notPrepared) {
             _ = try access.extensionAuthorization(installation: "build1")
@@ -134,7 +130,6 @@ struct ShareRecipeStoreAccessTests {
     }
 
     private func seedReleasedRecipe(at url: URL) throws {
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         let legacy = try ModelContainer(
             for: Schema(ReleasedSchemaV0.models),
             configurations: .init(url: url, cloudKitDatabase: .none)
@@ -145,14 +140,11 @@ struct ShareRecipeStoreAccessTests {
         try legacy.mainContext.save()
     }
 
-    private func makeFixture() -> (root: URL, access: ShareRecipeStoreAccess) {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        return (
-            root,
-            ShareRecipeStoreAccess(
-                storeURL: root.appendingPathComponent("local.store"),
-                coordinationURL: root.appendingPathComponent("coordination")
-            )
+    private func makeStoreAccess() throws -> ShareRecipeStoreAccess {
+        let root = try persistentTestDirectory(fileManager: .default)
+        return .init(
+            storeURL: root.appendingPathComponent("local.store"),
+            coordinationURL: root.appendingPathComponent("coordination")
         )
     }
 }
