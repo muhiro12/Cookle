@@ -1,5 +1,6 @@
 import CookleLibrary
 import Foundation
+import MHRemoteUpdate
 import WidgetKit
 
 /// Save only an explicitly reviewed recipe into the app's prepared local DB.
