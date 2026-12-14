@@ -1,7 +1,8 @@
 import Foundation
 
 enum CookingDurationText {
-    private static let minuteUnit = #"(?:minutes?\b|minutos?\b|mins?\b\.?|分(?:鐘|钟)?)"#
+    // Japanese 分の fractions belong to a quantity, not a duration.
+    private static let minuteUnit = #"(?:minutes?\b|minutos?\b|mins?\b\.?|分(?:鐘|钟)?(?!\s*の\s*\d))"#
     private static let otherUnit = #"""
         (?:(?: hours? | heures? | horas? | seconds? | secondes? | segundos? ) (?![a-z])
         | (?: hrs? | h | secs? | s ) (?![a-z]) \.?
@@ -15,7 +16,8 @@ enum CookingDurationText {
         | \d+ \s* \#(otherUnit) \s* \#(durationSeparator)? \s* \d+ \s* \#(minuteUnit)
         | \d+ \s* \#(minuteUnit) \s* \#(durationSeparator)? \s* \d+ \s* \#(otherUnit)
         | \d+ \s* \#(minuteUnit) \s+ (?: and \s+ a \s+ half | et \s+ demie? | y \s+ medi[oa] ) \b
-        | \d+ \s* 分 \s* (?: の \s* \d+ | 半 )
+        | \d+ \s* 分 \s* 半
+        | \d+ \s* 分 \s* の \s* \d+ \s* \#(minuteUnit)
         """#
 
     static func containsAmbiguousMinutes(in text: String) -> Bool {

@@ -89,7 +89,7 @@ private extension CookleAppAssemblyFactory {
         recordsNotificationUsage: Bool = false,
         adsConsent: MHAdsConsentConfiguration? = nil
     ) -> CookleAppAssembly {
-        let navigationModel = MainNavigationModel()
+        let navigationModel = MainNavigationModel(logging: logging)
         let watchRecipeSyncService = makeWatchRecipeSyncService(
             modelContext: modelContainer.mainContext,
             isIsolated: isolatesPlatformServices

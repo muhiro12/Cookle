@@ -6,6 +6,8 @@ struct SettingsNavigationView: View {
     @Environment(\.horizontalSizeClass)
     private var horizontalSizeClass
 
+    @Environment(CookleAppLogging.self)
+    private var logging
     @Environment(MHAppRuntime.self)
     private var appRuntime
     @Environment(\.modelContext)
@@ -37,6 +39,9 @@ struct SettingsNavigationView: View {
             .cookleSplitSidebar(isExpanded: horizontalSizeClass == .regular)
         } detail: {
             detailView(for: selection)
+        }
+        .onAppear {
+            logging.recordSettings(.appeared, horizontalSizeClass: horizontalSizeClass)
         }
         .task {
             applyInitialCompactColumnIfNeeded()

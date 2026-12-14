@@ -4,8 +4,6 @@ import MHPlatform
 
 @MainActor
 enum CookleRemoteUpdateConfiguration {
-    private static let appStoreIdentifier = 6_483_363_226
-
     static func makeService(isIsolated: Bool, logger: MHLogger) -> RemoteConfigurationService {
         guard isIsolated == false,
               Bundle.main.bundleIdentifier?.contains("playgrounds") == false,
@@ -14,20 +12,25 @@ enum CookleRemoteUpdateConfiguration {
         }
         do {
             guard let configurationURL = URL(
-                string: "https://raw.githubusercontent.com/muhiro12/MHAppConfig/main/cookle/app.json"
+                string: SharedRemoteUpdateStorage.configurationURL
             ) else {
                 throw URLError(.badURL)
             }
             let (responses, continuation) = AsyncStream<RemoteConfigurationService.AnnouncementResponse>
                 .makeStream()
             let controller = try MHRemoteUpdateController(
-                appStoreID: appStoreIdentifier,
+                appStoreID: SharedRemoteUpdateStorage.appStoreID,
                 configurationURL: configurationURL,
-                storefront: "jp"
+                storefront: SharedRemoteUpdateStorage.storefront
             ) { response in
                 continuation.yield(response)
             }
-            return .init(updates: .init(controller: controller), logger: logger, responses: responses)
+            return .init(
+                updates: .init(controller: controller),
+                logger: logger,
+                responses: responses,
+                supportsShareWriter: true
+            )
         } catch {
             logger.error(
                 "remote update configuration failed",

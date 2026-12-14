@@ -20,6 +20,16 @@ import Foundation
 ///   error and can call this directly from their own `catch`.
 nonisolated enum CookleLibraryErrorCopy {
     static func description(for error: any Error) -> String {
+        if let sharing = error as? ShareRecipeStoreAccess.Failure {
+            switch sharing {
+            case .unavailable:
+                return String(localized: "Cookle’s shared store is unavailable.")
+            case .notPrepared:
+                return String(localized: "Open Cookle first to prepare its library, then try again.")
+            case .busy:
+                return String(localized: "Another Cookle operation is in progress. Try again.")
+            }
+        }
         if let conflict = error as? DiaryDayConflictError {
             return description(for: conflict)
         }

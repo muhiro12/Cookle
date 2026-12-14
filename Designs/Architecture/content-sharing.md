@@ -21,6 +21,7 @@ and the visible share action remain available without dragging.
 | Reference to an existing recipe | Share Recipe Link using the existing URL builder |
 | Portable library data | Existing `.cookle` export and reviewed import |
 | Create a recipe from outside text or photos | Existing text/OCR assistance and unsaved recipe form |
+| Receive a single text selection | Cookle Share Extension, editable Recipe draft, explicit Create |
 
 Readable content follows [recipe text workflows](recipe-text-workflows.md).
 Sharing a recipe link does not transfer its stored recipe or photo data.
@@ -48,11 +49,52 @@ export's responsibility.
 ## Deferred candidates
 
 Recipe-to-diary drops would need a demonstrated advantage over existing selection
-and Add to Today actions, while retaining meal selection and review. Incoming
-image/text/file drops would add entry points to existing review workflows;
-they are not needed to complete this outgoing-photo journey. Recipe-link dragging
+and Add to Today actions, while retaining meal selection and review. Incoming image and file drops would add entry points to existing review
+workflows; they are separate from text share-sheet intake. Recipe-link dragging
 is also deferred: readable content sharing already serves recipients who do not
-have the original record. No new Share Extension is introduced.
+have the original record.
+
+## Receive recipe text
+
+The system share sheet offers Cookle for ordinary text. The extension loads one
+text selection, not a URL, photo, file or batch. Input stays in the current
+extension session and is shown before parsing. Create Draft uses the existing
+on-device source-grounded inference with its deterministic fallback; Enter
+Manually and cancel remain available. No text is sent to PCC, fetched from the
+web, or added to Diary. Fields can be edited and reordered before Create. The
+canonical Recipe validation and mutation use the reviewed input, not the
+unreviewed extraction or source text.
+
+The containing app alone opens or migrates the canonical store and owns
+CloudKit mirroring. It publishes an App Group readiness generation for the
+current build, schema, and store identity. The extension never creates a
+missing store, supplies a migration plan, or obtains a CloudKit entitlement.
+The extension checks update requirements using the containing app's identity.
+The app retains its existing private policy cache. It copies the current
+opaque snapshot to the group directory and binds its digest, or its absence,
+to the readiness generation. Reading the mirror preserves the original
+observation times. A failed copy or validation disables extension writes.
+The app pauses extension writes while policy refresh can change the retained
+evidence. If the latest result is not independently
+restorable from disk, extension writes remain unavailable. Readiness changes
+invalidate an authorization obtained before the asynchronous update check.
+
+The app's canonical mutations and the separate writer use a nonblocking
+App Group lock for their synchronous store operations, including owner setup,
+archive import, and reset. The extension checks readiness again under that
+lock and uses a fresh, non-autosaving, local-only context. A failed write
+rolls back. Repeated Create taps in the same session cannot start another
+write. A committed recipe reloads its widgets, and existing app foreground
+refreshes handle notifications, Spotlight, and Watch. Unsupported or
+unprepared cases leave the draft available with an error. There is no
+shortcut setup, automatic save, background intake queue, force-open, ad,
+purchase, or review prompt.
+
+A fresh install or new build must launch Cookle once to prepare the store.
+The separate DEBUG sample store remains isolated and is not a target of
+this writer. Direct write qualification must distinguish local simulator
+evidence from actual CloudKit export, signed device packaging, and concurrent
+or upgraded-store behavior.
 
 ## Verification boundary
 

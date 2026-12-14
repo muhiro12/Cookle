@@ -55,9 +55,9 @@ if [[ -n "$matches" ]]; then
   errors+=("App Intent implementations must not import MHUI or MHDesign.")
 fi
 
-matches=$(ci_task_rg -nP '^\s*(?:@preconcurrency\s+)?import\s+MHPlatform\s*$' CookleLibrary/Sources CookleLibrary/Tests Widgets Watch)
+matches=$(ci_task_rg -nP '^\s*(?:@preconcurrency\s+)?import\s+MHPlatform\s*$' CookleLibrary/Sources CookleLibrary/Tests Widgets Watch Shared ShareExtension/Sources)
 if [[ -n "$matches" ]]; then
-  errors+=("CookleLibrary, Widgets and Watch must not import the full MHPlatform umbrella.")
+  errors+=("CookleLibrary and extension-safe targets must not import the full MHPlatform umbrella.")
 fi
 
 matches=$(ci_task_rg -n 'name:\s*"MHPlatform",\s*package:\s*"MHPlatform"' "$package_manifest")

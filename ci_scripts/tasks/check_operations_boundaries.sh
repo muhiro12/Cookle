@@ -9,7 +9,7 @@ ci_task_enter_repository "${BASH_SOURCE[0]}"
 internal_collaborator_pattern='(RecipeService|RecipeFormService|RecipeTopReturnTargetService|DailyRecipeSuggestionService|RecipeBlurbService|RecipeImageConceptService|DiaryService|DiaryTopSuggestionService|TagService|PhotoService|DataResetService|CookleDataArchiveService|DetachedObjectCleanupService)'
 
 collaborator_matches=$(ci_task_rg --line-number -g '*.swift' "\b${internal_collaborator_pattern}\b" \
-  Cookle/Sources Widgets/Sources Watch/Sources)
+  Cookle/Sources Widgets/Sources Watch/Sources Shared ShareExtension/Sources)
 
 if [[ -n "$collaborator_matches" ]]; then
   echo "Operations boundary check failed." >&2

@@ -449,6 +449,33 @@ rediscover and restore its destination. Report any restoration failure.
 - For changes to a static boundary, run the
   [repository checks](#continuous-integration).
 
+### Investigating Settings hangs on a test device
+
+In TestFlight and App Store builds, open **Diaries → More → Diagnostics** or
+**Settings → Advanced → Diagnostics**. After an unexpected quit, open Diagnostics
+on the first relaunch to review and share the preceding session. Settings
+milestones, foreground main-actor delays observed after Settings appears, and
+warnings are recorded by default. Enable **Diagnostic Mode**
+before repeating a problem to capture more events. Each Settings milestone records
+the mode active at the time. With the mode enabled, the appearance event also
+records the sheet’s horizontal size class. The attachment contains
+the previewed report, including the latest crash and hang stacks when supplied
+by MetricKit. Cookle keeps the report on the device until the user shares it.
+
+For an additional trace on an iPhone set up for development, enable **Settings → Developer → Hang
+Detection** before using a TestFlight or development build. If Cookle stops
+responding, open the hang notification and share the report. Note the build
+number, local time, and whether Settings was already visible when input stopped.
+The report can capture a stall even when Cookle later recovers.
+See [Improving app responsiveness](https://developer.apple.com/documentation/xcode/improving-app-responsiveness).
+
+For a connected reproduction, start streaming the iPhone in Console on the
+Mac. Filter by subsystem `com.muhiro12.Cookle` and category
+`SettingsPresentation`. The entries mark the presentation request, the sheet's
+SwiftUI appearance, activation of the close button, and completed dismissal.
+Compare their timestamps with the main-thread stack in the hang report.
+A swipe dismissal skips the close-button entry.
+
 ### Local subscription integration checks
 
 Use the shared `Cookle StoreKit` scheme on a Cookle Simulator to exercise the
