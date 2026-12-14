@@ -74,7 +74,10 @@ unavailable. Photo OCR itself runs on device with either selection.
 
 ### Creative recipe generation
 
-Generation initially selects PCC on iOS 27 or later and this device on iOS 26.
+A new generation form prefers PCC on iOS 27 or later when it is available
+and within quota. Otherwise it selects an available on-device model. If neither
+method is usable, the form opens without a selection. A request opened from a
+meal plan keeps the method chosen in that conversation.
 Starting generation sends the entered request and app instructions to the
 selected model. A repair of incomplete fields uses the same session. Neither
 path reads the saved recipe collection. The choice lasts for the open form.

@@ -34,6 +34,7 @@ struct MealPlanningView: View {
     @State private var usesLibrary = true
     @State private var dishName = ""
     @State private var isEnteringDish = false
+    @State private var requestsMethodSelection = false
 
     var body: some View {
         NavigationStack {
@@ -91,6 +92,8 @@ struct MealPlanningView: View {
                 Text("This conversation is too long. Start a new one with the details you want to keep.")
             } else if error == .retry || error == .rejectedInput || error == .unsupportedLanguage {
                 Text("Try rephrasing your message. Your conversation is still here.")
+            } else if error == .unavailable {
+                Text("This device is currently unavailable for AI processing.")
             } else if let error {
                 Text(error.localizedDescription)
             }
@@ -120,26 +123,13 @@ private extension MealPlanningView {
     var chat: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: Layout.conversationSpacing) {
-                    planningSettings
-                    Text("AI suggestions may contain mistakes. Check ingredients and cooking instructions.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                    if conversation.turns.isEmpty, task == nil {
-                        introduction
-                    }
-                    ForEach(conversation.turns) { turn in
-                        exchange(turn)
-                            .id(turn.id)
-                    }
-                    if task != nil {
-                        questionBubble(message)
-                        ProgressView("Thinking…")
-                            .id("pending")
-                    }
+                chatContent
+            }
+            .onChange(of: requestsMethodSelection) {
+                if requestsMethodSelection {
+                    proxy.scrollTo("processingMethods", anchor: .top)
+                    requestsMethodSelection = false
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding()
             }
             .onChange(of: task != nil) {
                 if task != nil {
@@ -149,6 +139,30 @@ private extension MealPlanningView {
                 }
             }
         }
+    }
+
+    var chatContent: some View {
+        VStack(alignment: .leading, spacing: Layout.conversationSpacing) {
+            planningSettings
+                .id("processingMethods")
+            Text("AI suggestions may contain mistakes. Check ingredients and cooking instructions.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            if conversation.turns.isEmpty, task == nil {
+                introduction
+            }
+            ForEach(conversation.turns) { turn in
+                exchange(turn)
+                    .id(turn.id)
+            }
+            if task != nil {
+                questionBubble(message)
+                ProgressView("Thinking…")
+                    .id("pending")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
     }
 
     var planningSettings: some View {
@@ -173,35 +187,43 @@ private extension MealPlanningView {
     }
 
     var composer: some View {
-        HStack(alignment: .bottom) {
-            TextField("Message", text: task == nil ? $message : .constant(""), axis: .vertical)
-                .lineLimit(Layout.composerLines)
-                .focused($isComposing)
-                .padding(.horizontal)
-                .padding(.vertical, Layout.inputPadding)
-                .frame(maxWidth: .infinity, minHeight: Layout.inputHeight)
-                .glassEffect(.regular.interactive(), in: .capsule)
-                .disabled(task != nil)
-            if let task {
-                Button("Stop", systemImage: "stop.fill") {
-                    task.cancel()
+        let availability = RecipeDraftSource.mealPlanning.processingAvailability
+        return VStack(alignment: .leading, spacing: Layout.composerInset) {
+            if task == nil, !availability.isUsable(method) {
+                MealPlanningMethodRecoveryView(method: method, availability: availability) {
+                    isComposing = false
+                    requestsMethodSelection = true
                 }
-            } else {
-                Button("Send", systemImage: "arrow.up", action: send)
-                    .disabled(message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                                || method.unavailableReason != nil)
             }
+            HStack(alignment: .bottom) {
+                TextField("Message", text: task == nil ? $message : .constant(""), axis: .vertical)
+                    .lineLimit(Layout.composerLines)
+                    .focused($isComposing)
+                    .padding(.horizontal)
+                    .padding(.vertical, Layout.inputPadding)
+                    .frame(maxWidth: .infinity, minHeight: Layout.inputHeight)
+                    .glassEffect(.regular.interactive(), in: .capsule)
+                    .disabled(task != nil)
+                if let task {
+                    Button("Stop", systemImage: "stop.fill") {
+                        task.cancel()
+                    }
+                } else {
+                    Button("Send", systemImage: "arrow.up", action: send)
+                        .disabled(!availability.canSubmit(message, method: method, isLoading: false))
+                }
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.glassProminent)
+            .buttonBorderShape(.circle)
+            .controlSize(.large)
         }
-        .labelStyle(.iconOnly)
-        .buttonStyle(.glassProminent)
-        .buttonBorderShape(.circle)
-        .controlSize(.large)
         .padding(.horizontal)
         .padding(.bottom, Layout.composerInset)
     }
 
     var canReviewDish: Bool {
-        task == nil && message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        task == nil && method != nil && message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     func exchange(_ turn: MealPlanningConversation.Turn) -> some View {
@@ -284,12 +306,20 @@ private extension MealPlanningView {
     }
 
     func review(_ dish: String) {
+        guard let method else {
+            return
+        }
         recipeRequest = .init(dish: dish, conversation: conversation, method: method)
     }
 
     func send() {
         let question = message.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !question.isEmpty, task == nil else {
+        guard !question.isEmpty, task == nil, let method else {
+            return
+        }
+        let availability = RecipeDraftSource.mealPlanning.processingAvailability
+        if let reason = availability.status(for: method).unavailableReason(for: method) {
+            error = reason
             return
         }
         isComposing = false
