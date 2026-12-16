@@ -72,7 +72,8 @@ struct DiaryListView: View {
             }
             if !diaries.isEmpty || !recipes.isEmpty {
                 ToolbarItem(placement: usesSidebarToolbar ? .secondaryAction : .primaryAction) {
-                    AddRecipeButton()
+                    // A submenu in the sidebar overflow can hide the primary action.
+                    AddRecipeButton(showsDraftMenu: !usesSidebarToolbar)
                 }
                 if #available(iOS 26.0, *), !usesSidebarToolbar {
                     ToolbarSpacer(.fixed, placement: .primaryAction)

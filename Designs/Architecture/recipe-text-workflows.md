@@ -15,9 +15,14 @@ reader to retire.
 
 ## Input and review
 
-On iOS 26 and later, Add Recipe and Recipe Tools offer Import from Text, Read
-Recipe from Photo, and Import from Website. Each enters the existing text-review
-surface and applies suggested fields to the ordinary unsaved Recipe form.
+Tapping Add Recipe opens the ordinary editor. On iOS 26 and later, the
+Recipe Tools menu offers Import from Text, Read Recipe from Photo, and
+Import from Website. Pressing and holding a standalone Add Recipe button
+provides shortcuts to the same tools. In the Diary sidebar's overflow menu,
+Add Recipe opens the editor directly without a submenu.
+
+Each import enters the existing text-review surface and applies suggested
+fields to the ordinary unsaved Recipe form.
 Output from an external AI uses Import from Text without a dedicated mode.
 Manual entry remains available on the full supported OS baseline.
 

@@ -19,6 +19,9 @@ starts from the previous released candidate.
 
 - Personal recipe database backed by SwiftData models for names, photos,
   ingredients, steps, categories, servings, timings, and notes.
+- Tap Add Recipe to open the editor directly. On iOS 26 and later, use
+  Recipe Tools in the editor. Press and hold a standalone Add Recipe button
+  for shortcuts to the same tools.
 - Cooking diary that organizes breakfasts, lunches, and dinners per day so you
   can reflect on what you prepared.
 - Dedicated photo gallery that separates imported images from Image Playground
