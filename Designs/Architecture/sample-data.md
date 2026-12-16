@@ -32,6 +32,11 @@ Carbonara and newest diary notes to exercise import review.
 Capture suppresses tip popovers so device-specific tip history cannot cover the
 selected screen.
 
+To check the app accent, open the ordinary Recipe list twice, once without
+`COOKLE_CAPTURE_PHOTO_DIRECTORY` and once with the ten local photos. The
+thumbnails should change from symbols to photos. The sort and add controls
+and the selected tab should keep Cookle's orange accent in both runs.
+
 Capture defaults to 2026-09-14 at 12:00 UTC. An ISO 8601 override lets a run
 choose a date suited to a particular calendar or time zone. For comparable
 captures, use the same app language, calendar, and time zone, and supply the

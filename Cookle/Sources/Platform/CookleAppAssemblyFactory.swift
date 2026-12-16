@@ -34,7 +34,7 @@ enum CookleAppAssemblyFactory {
     ) -> CookleAppAssembly {
         // Previews skip `CookleApp.init()`, so they configure the same
         // native appearance before returning their hierarchy.
-        MHTheme.standard.configureNativeAppearance()
+        MHTheme.cookle.configureNativeAppearance()
         return makeAssembly(
             modelContainer: modelContainer,
             nativeAdUnitID: CookleMonetizationConfiguration.nativeAdUnitIDDev,

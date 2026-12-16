@@ -72,7 +72,7 @@ extension View {
                 assembly
             )
             .mhAppRuntimeEnvironment(assembly.bootstrap)
-            .mhTheme(.standard)
+            .mhTheme(.cookle)
     }
 
     private func cookleSharedEnvironment(

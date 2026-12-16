@@ -27,7 +27,7 @@ struct CookleApp: App {
     var body: some Scene {
         WindowGroup {
             sceneContent
-                .mhTheme(.standard)
+                .mhTheme(.cookle)
         }
     }
 
@@ -68,7 +68,7 @@ struct CookleApp: App {
         // Navigation bars, text inputs, and tab bars read these UIKit defaults
         // when they are created, so they have to be configured before any
         // scene builds its hierarchy.
-        MHTheme.standard.configureNativeAppearance()
+        MHTheme.cookle.configureNativeAppearance()
 
         #if DEBUG
         if CookleCaptureConfiguration.isEnabled {
