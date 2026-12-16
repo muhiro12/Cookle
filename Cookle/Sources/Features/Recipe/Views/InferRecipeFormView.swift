@@ -28,7 +28,7 @@ struct InferRecipeFormView: View {
     @Environment(\.dismiss)
     private var dismiss
 
-    @State private var method: RecipeProcessingMethod
+    @State private var method: RecipeProcessingMethod?
     @State private var hasOpenedSource = false
     @State private var localText = ""
     @State private var sourceURL: URL?
@@ -141,10 +141,8 @@ struct InferRecipeFormView: View {
     }
 
     private var canSubmit: Bool {
-        !isLoading
-            && !hasPendingGenerationRequest
-            && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && source.unavailableReason(for: method) == nil
+        !hasPendingGenerationRequest
+            && source.processingAvailability.canSubmit(text, method: method, isLoading: isLoading)
     }
 
     @ToolbarContentBuilder var toolbarItems: some ToolbarContent {
@@ -161,7 +159,9 @@ struct InferRecipeFormView: View {
         ToolbarItem(placement: .confirmationAction) {
             Button(action: requestInference) {
                 Label {
-                    if method == .privateCloudCompute {
+                    if method == nil {
+                        Text("Create Draft")
+                    } else if method == .privateCloudCompute {
                         Text("Create with PCC")
                     } else if source == .generation {
                         Text("Create on This Device")
@@ -308,7 +308,7 @@ private extension InferRecipeFormView {
     }
 
     func startInference() {
-        guard !isLoading else {
+        guard let method, canSubmit else {
             return
         }
         model.captureInitialChangeSnapshotIfNeeded()
@@ -316,7 +316,7 @@ private extension InferRecipeFormView {
         generationStatus = nil
         isLoading = true
         operationTask = Task { @MainActor in
-            await applyInference(reviewedInput: reviewedInput)
+            await applyInference(reviewedInput: reviewedInput, method: method)
         }
     }
 
@@ -326,7 +326,8 @@ private extension InferRecipeFormView {
     /// longer covers it; the result waits for a new review instead.
     @MainActor
     func applyInference(
-        reviewedInput: RecipeFormInput
+        reviewedInput: RecipeFormInput,
+        method: RecipeProcessingMethod
     ) async {
         defer {
             isLoading = false
