@@ -57,7 +57,7 @@ struct RecipeListView: View {
 private extension RecipeListView {
     var recipeListView: some View {
         List(selection: $recipe) {
-            MHContainerContent {
+            CookleSelectionRows {
                 if let lastOpenedRecipe = try? RecipeOperations.lastOpenedRecipe(context: context) {
                     Section {
                         RecipeTopReturnButton(
@@ -77,7 +77,7 @@ private extension RecipeListView {
                 }
             }
         }
-        .mhListChrome(.content)
+        .mhListChrome(.content, background: .native)
     }
 
     var emptyStateView: some View {

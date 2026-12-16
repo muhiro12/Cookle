@@ -23,6 +23,8 @@ struct SettingsSidebarView: View {
 
     @AppStorage(\.isSubscribeOn)
     private var isSubscribeOn
+    @AppStorage(\.usesSimpleAppearance)
+    private var usesSimpleAppearance
     @AppStorage(\.isICloudOn)
     private var isICloudOn
     @AppStorage(\.recipeSuggestionNotificationMode, default: "adaptive")
@@ -77,6 +79,7 @@ struct SettingsSidebarView: View {
                     NavigationLink(value: SettingsContent.notifications) {
                         Text("Notifications")
                     }
+                    Toggle("Simple Appearance", isOn: $usesSimpleAppearance)
                 }
                 subscriptionSection
                 iCloudSection

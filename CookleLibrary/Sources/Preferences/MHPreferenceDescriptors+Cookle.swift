@@ -45,6 +45,15 @@ public extension MHPreferenceDescriptors {
         )
     }
 
+    /// Whether the main app uses simpler lists, forms, and actions on this device.
+    var usesSimpleAppearance: MHBoolPreferenceDescriptor {
+        .init(
+            storageKey: CookleUserDefaultsKeys.Standard.usesSimpleAppearance.rawValue,
+            defaultSelection: CooklePreferenceDomains.standard,
+            default: false
+        )
+    }
+
     /// User's iCloud sync choice, retained independently of subscription access.
     var isICloudOn: MHBoolPreferenceDescriptor {
         .init(

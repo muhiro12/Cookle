@@ -67,7 +67,7 @@ symmetry with sibling apps.
 - `CookleLibrary` adopts `MHPlatformCore` for core-safe route, preference,
   persistence-maintenance, and logging contracts. It must not depend on
   `MHPlatform`, `MHAppRuntime`, app-runtime split products, MHUI, or MHDesign.
-- `Cookle` adopts full `MHUI` on `2.6.0..<3.0.0` for its root theme and
+- `Cookle` adopts full `MHUI` on `2.7.0..<3.0.0` for its root theme and
   selected presentation primitives. It applies the neutral standard theme and
   its native appearance once at startup, preserving the app-owned orange
   accent as the native control tint. Existing metrics use
@@ -84,6 +84,14 @@ symmetry with sibling apps.
   presentation shortcuts remain outside MHUI.
 
 ## Presentation Adoption
+
+Simple Appearance is a device-local preference. The app scene maps it to
+MHUI's `.plain` presentation when enabled and `.automatic` by default.
+The startup theme and accent are shared by both modes. Switching list styles
+can recreate rows, so keep selection, navigation paths, and unsaved drafts
+above the styled rows. In plain presentation, `CookleSelectionRows` leaves
+row backgrounds to the system so a themed row cannot hide the selection fill.
+Recipe, tag, and search sidebars keep the native list background in both modes.
 
 Recipe Detail places the photo, compact facts, and diary action before the
 ingredients and unframed instructions. MHUI supplies screen spacing, reading

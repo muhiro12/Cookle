@@ -48,6 +48,9 @@ starts from the previous released candidate.
   until it closes, including after cancelling assistance. See
   [Recipe text workflows](Designs/Architecture/recipe-text-workflows.md) for
   availability, review, and data boundaries.
+- Turn on Simple Appearance in Settings to use native list grouping, quieter
+  headings, and text buttons. The choice stays on this device. Turn it off
+  to restore the original layouts.
 - Optional subscription-gated iCloud sync with a saved choice in Settings.
   Configuration changes apply at the next process launch; the current session
   keeps its existing configuration.
@@ -168,17 +171,18 @@ mode and time changes replace managed requests within the existing 14-day horizo
   `MHPlatformCore`, and the repository keeps MHPlatform on the
   `1.25.0..<2.0.0` range for consent-managed ads, native ad layouts, the
   synchronous preference registry, and shared remote-update evaluation.
-- MHUI `2.6.0..<3.0.0` through the full `MHUI` product. The main app applies
+- MHUI `2.7.0..<3.0.0` through the full `MHUI` product. The main app applies
   the neutral standard root theme and its native appearance once, keeping
-  Cookle's orange accent app-owned as the native control tint. Product
-  collections and editors use MHUI content List/Form presentation,
+  Cookle's orange accent app-owned as the native control tint. By default,
+  product collections and editors use MHUI content List/Form presentation,
   recipe/diary/photo screens use stack composition, and settings and
   diagnostics keep native grouping and row geometry with MHUI's themed canvas
   and row surfaces. The Settings sidebar keeps native row backgrounds so
   selected navigation links retain the system's text/background contrast.
-  Content lists retain native backgrounds and selection. Expanded split
-  sidebars preserve system materials; forms and standalone screens retain
-  their themed defaults.
+  Content lists normally retain native backgrounds and selection.
+  Simple Appearance applies MHUI's plain presentation at the scene root
+  with the same accent and native appearance configuration. Expanded split
+  sidebars with explicit native backgrounds preserve system materials.
   Content actions keep MHUI's non-glass default; any floating action opts into
   Liquid Glass only at its bounded control layer. See the
   [screen rollout record](Designs/Plans/mhui-app-rollout.md) for presentation

@@ -9,6 +9,7 @@ public enum CookleUserDefaultsKeys {
         case notifiedAnnouncementIDs = "U5xP2bQm"
         case readAnnouncementIDs = "C7uF3mQa"
         case isSubscribeOn = "qWeRty12"
+        case usesSimpleAppearance = "p7Jm3Vx8"
         case isICloudOn = "AO9Yo1cC"
         case isDailyRecipeSuggestionNotificationOn = "m9Pq2Ls4"
         case lastEnabledRecipeSuggestionMode = "s8Kp6Dn3"

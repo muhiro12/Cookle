@@ -25,7 +25,7 @@ struct PhotoView: View {
 
     var body: some View {
         List(selection: $recipe) {
-            MHContainerContent {
+            CookleSelectionRows {
                 previewSection
                 recipeSection
                 datesSection

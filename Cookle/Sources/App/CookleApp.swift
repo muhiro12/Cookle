@@ -15,6 +15,8 @@ struct CookleApp: App {
     @UIApplicationDelegateAdaptor(CookleNotificationAppDelegate.self)
     private var notificationAppDelegate
 
+    @AppStorage(\.usesSimpleAppearance)
+    private var usesSimpleAppearance
     @AppStorage(\.isICloudOn)
     private var isICloudOn
     @AppStorage(\.isSubscribeOn)
@@ -28,6 +30,7 @@ struct CookleApp: App {
         WindowGroup {
             sceneContent
                 .mhTheme(.cookle)
+                .mhPresentation(usesSimpleAppearance ? .plain : .automatic)
         }
     }
 

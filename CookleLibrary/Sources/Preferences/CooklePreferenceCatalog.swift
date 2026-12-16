@@ -12,6 +12,7 @@ public enum CooklePreferenceCatalog {
             descriptors.notifiedAnnouncementIDs,
             descriptors.readAnnouncementIDs,
             descriptors.isSubscribeOn,
+            descriptors.usesSimpleAppearance,
             descriptors.isICloudOn,
             descriptors.isDailyRecipeSuggestionNotificationOn,
             descriptors.recipeSuggestionNotificationMode,

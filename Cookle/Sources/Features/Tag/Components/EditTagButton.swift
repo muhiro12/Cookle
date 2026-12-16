@@ -5,20 +5,17 @@ struct EditTagButton<T: Tag>: View {
     @Environment(T.self)
     private var tag
 
-    @State private var isPresented = false
+    let action: () -> Void
 
     var body: some View {
-        Button("Edit \(tag.value)", systemImage: "pencil.line") {
-            isPresented = true
-        }
-        .sheet(isPresented: $isPresented) {
-            TagFormNavigationView<T>()
-        }
+        Button("Edit \(tag.value)", systemImage: "pencil.line", action: action)
     }
 }
 
 #Preview(traits: .modifier(CookleSampleData())) {
     @Previewable @Query var ingredients: [Ingredient]
-    EditTagButton<Ingredient>()
-        .environment(ingredients[0])
+    EditTagButton<Ingredient> {
+        // Preview only.
+    }
+    .environment(ingredients[0])
 }

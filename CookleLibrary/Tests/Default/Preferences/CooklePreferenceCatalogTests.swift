@@ -31,6 +31,7 @@ struct CooklePreferenceCatalogTests {
             descriptors.notifiedAnnouncementIDs.storageKey,
             descriptors.readAnnouncementIDs.storageKey,
             descriptors.isSubscribeOn.storageKey,
+            CookleUserDefaultsKeys.Standard.usesSimpleAppearance.rawValue,
             descriptors.isICloudOn.storageKey,
             descriptors.isDailyRecipeSuggestionNotificationOn.storageKey,
             descriptors.recipeSuggestionNotificationMode.storageKey,
@@ -57,6 +58,8 @@ struct CooklePreferenceCatalogTests {
 
         #expect(descriptors.readAnnouncementIDs.defaultSelection == .standard)
         #expect(descriptors.isSubscribeOn.defaultSelection == .standard)
+        #expect(descriptors.usesSimpleAppearance.defaultSelection == .standard)
+        #expect(descriptors.usesSimpleAppearance.defaultValue == false)
         #expect(descriptors.isICloudOn.defaultSelection == .standard)
         #expect(descriptors.isDailyRecipeSuggestionNotificationOn.defaultSelection == .standard)
         #expect(descriptors.recipeSuggestionNotificationMode.defaultSelection == .standard)

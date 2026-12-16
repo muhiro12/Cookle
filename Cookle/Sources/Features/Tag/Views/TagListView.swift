@@ -59,13 +59,13 @@ private extension TagListView {
 
     var tagList: some View {
         List(selection: $tag) {
-            MHContainerContent {
+            CookleSelectionRows {
                 ForEach(filteredTags) { rowTag in
                     tagRow(for: rowTag)
                 }
             }
         }
-        .mhListChrome(.content)
+        .mhListChrome(.content, background: .native)
     }
 
     @ViewBuilder var emptyStateView: some View {
