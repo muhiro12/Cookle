@@ -27,7 +27,6 @@ struct DiaryListView: View {
     private let usesSidebarToolbar: Bool
 
     @Binding private var diary: Diary?
-    @State private var showsDiagnostics = false
     @State private var currentDate = Self.displayDate
 
     var body: some View {
@@ -59,15 +58,8 @@ struct DiaryListView: View {
             currentDate = Self.displayDate
         }
         .cookleTopLevelNavigationChrome("Diaries")
-        .sheet(isPresented: $showsDiagnostics) {
-            NavigationStack {
-                CookleDiagnosticsView()
-                    .toolbar { CloseButton() }
-            }
-        }
         .toolbar {
             if !isPresented {
-                diagnosticsToolbarItem
                 ToolbarItem(placement: .topBarLeading) {
                     ActiveAnnouncements { _, unreadCount in
                         Button("Settings", systemImage: settingsSymbol(unreadCount: unreadCount)) {
@@ -111,14 +103,6 @@ private extension DiaryListView {
         }
         #endif
         return .now
-    }
-
-    var diagnosticsToolbarItem: some ToolbarContent {
-        ToolbarItem(placement: .secondaryAction) {
-            Button("Diagnostics", systemImage: "stethoscope") {
-                showsDiagnostics = true
-            }
-        }
     }
 
     var diaryContent: some View {

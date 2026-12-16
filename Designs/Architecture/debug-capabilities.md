@@ -20,9 +20,9 @@ rolls back pending edits. Counts describe this device's saved records, not
 CloudKit convergence. Failures show a generic status-read error; record contents,
 identifiers, filesystem paths, and raw error messages are not displayed.
 
-Diaries > More > Diagnostics, Settings > Advanced > Diagnostics, and the
-startup recovery screen offer the same support report. The in-app Diagnostic
-Mode switch uses MHPlatform's standard preference and is off by default.
+Settings > Advanced > Debug > Diagnostics and the startup recovery screen
+offer the same support report. The in-app Diagnostic Mode switch uses
+MHPlatform's standard preference and is off by default.
 Warnings and Settings milestones are retained in both modes. Enabling the
 switch includes subsequent debug events and the horizontal size class of the
 presented Settings sheet when available. Each Settings milestone records the

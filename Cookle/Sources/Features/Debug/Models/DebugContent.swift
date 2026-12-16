@@ -2,6 +2,7 @@
 import SwiftUI
 
 enum DebugContent: Equatable {
+    case diagnostics
     case status
     case logs
     case diary

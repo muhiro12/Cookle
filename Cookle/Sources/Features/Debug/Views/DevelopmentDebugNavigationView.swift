@@ -79,7 +79,8 @@ private extension DevelopmentDebugNavigationView {
              .ingredientObject,
              .category:
             content
-        case .status,
+        case .diagnostics,
+             .status,
              .logs,
              .preview,
              .none:
@@ -139,6 +140,8 @@ private extension DevelopmentDebugNavigationView {
             )
         } else {
             switch content {
+            case .diagnostics:
+                CookleDiagnosticsView()
             case .status:
                 DebugStatusView()
             case .logs:
@@ -158,7 +161,8 @@ private extension DevelopmentDebugNavigationView {
         for content: DebugContent
     ) -> some View {
         switch content {
-        case .status,
+        case .diagnostics,
+             .status,
              .logs,
              .preview:
             EmptyView()
