@@ -36,6 +36,9 @@ starts from the previous released candidate.
   menu. Text includes ordered ingredients and steps, servings, cooking time,
   categories, and notes with any source links; photos and cooking history are
   omitted. Recipe-link sharing remains a separate action.
+- Share selected text to Cookle to preview a recipe automatically on device.
+  Choose Create to save and return to the source app, or Edit to adjust the
+  draft first. See [Content sharing](Designs/Architecture/content-sharing.md).
 - Paste ordinary text, including output from an external AI, into Import from
   Text. Text, photo, and website extraction use the ordinary unsaved form, with
   replacement review and undo. The source text remains selectable in that form
@@ -49,7 +52,7 @@ starts from the previous released candidate.
   the last or a random recipe, and creating diary entries.
 - Image Playground integration (iOS 18.1+) to generate dish photos from recipe
   content.
-- Recipe import and creative draft generation can run on this device (iOS 26+)
+- In the main app, recipe import and creative drafts can run on device (iOS 26+)
   or through Apple's Private Cloud Compute (PCC, iOS 27+) on supported devices.
   Import opens with this device selected. Generation opens with PCC selected
   on iOS 27 and uses this device on iOS 26. Each form keeps the choice only

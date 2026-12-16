@@ -21,7 +21,7 @@ and the visible share action remain available without dragging.
 | Reference to an existing recipe | Share Recipe Link using the existing URL builder |
 | Portable library data | Existing `.cookle` export and reviewed import |
 | Create a recipe from outside text or photos | Existing text/OCR assistance and unsaved recipe form |
-| Receive a single text selection | Cookle Share Extension, editable Recipe draft, explicit Create |
+| Receive a single text selection | Cookle Share Extension, automatic preview, optional editing, explicit Create |
 
 Readable content follows [recipe text workflows](recipe-text-workflows.md).
 Sharing a recipe link does not transfer its stored recipe or photo data.
@@ -57,13 +57,16 @@ have the original record.
 ## Receive recipe text
 
 The system share sheet offers Cookle for ordinary text. The extension loads one
-text selection, not a URL, photo, file or batch. Input stays in the current
-extension session and is shown before parsing. Create Draft uses the existing
-on-device source-grounded inference with its deterministic fallback; Enter
-Manually and cancel remain available. No text is sent to PCC, fetched from the
-web, or added to Diary. Fields can be edited and reordered before Create. The
-canonical Recipe validation and mutation use the reviewed input, not the
-unreviewed extraction or source text.
+text selection, not a URL, photo, file or batch. The extension starts
+source-grounded inference on receipt, using only the on-device method and its
+deterministic fallback. The original text stays available during the session.
+No text is sent to PCC, fetched from the web, or added to Diary.
+
+The preview shows the unsaved Recipe. Create validates and saves the displayed
+draft, then closes the extension. Edit opens the same draft in the form, where
+fields can be changed and rows reordered before Create. If inference fails,
+the user can correct the text and try again or enter the recipe manually.
+Cancelling before Create leaves the library unchanged.
 
 The containing app alone opens or migrates the canonical store and owns
 CloudKit mirroring. It publishes an App Group readiness generation for the

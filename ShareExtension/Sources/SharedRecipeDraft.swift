@@ -23,6 +23,15 @@ struct SharedRecipeDraft {
     var categories: [TextRow] = []
     var note = ""
 
+    /// The form keeps blank rows for adding entries. Only show populated rows during review.
+    var preview: Self {
+        var result = self
+        result.ingredients.removeAll { $0.ingredient.isEmpty && $0.amount.isEmpty }
+        result.steps.removeAll { $0.text.isEmpty }
+        result.categories.removeAll { $0.text.isEmpty }
+        return result
+    }
+
     var input: RecipeFormInput {
         .init(
             name: name,

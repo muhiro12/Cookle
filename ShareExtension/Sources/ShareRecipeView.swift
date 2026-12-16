@@ -18,8 +18,8 @@ struct ShareRecipeView: View {
         }
     }
 
-    private enum SourceState {
-        case loading, ready, failed
+    private enum Phase: Equatable {
+        case preparing, preview, editing, failed(String)
     }
 
     private enum Limits {
@@ -34,31 +34,30 @@ struct ShareRecipeView: View {
     let complete: () -> Void
 
     @State private var source = ""
-    @State private var sourceState = SourceState.loading
-    @State private var isEditing = false
-    @State private var isWorking = false
+    @State private var phase = Phase.preparing
     @State private var isSaving = false
     @State private var draft = SharedRecipeDraft()
-    @State private var task: Task<Void, Never>?
+    @State private var saveTask: Task<Void, Never>?
     @State private var errorMessage = ""
 
     var body: some View {
         NavigationStack {
-            formContent
-                .disabled(isWorking || isSaving)
-                .navigationTitle(isEditing ? Text("Recipe") : Text("Review Recipe Text"))
+            content
+                .disabled(isSaving)
+                .navigationTitle(phase == .editing ? Text("Recipe") : Text("New Recipe"))
+                .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     toolbar
                 }
                 .overlay {
-                    if isWorking || isSaving {
+                    if isSaving {
                         ProgressView()
                             .padding()
                             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Limits.cornerRadius))
                     }
                 }
                 .alert(
-                    isEditing ? Text("Cannot Save Recipe") : Text("Cannot Infer Recipe"),
+                    Text("Cannot Save Recipe"),
                     isPresented: Binding(
                         get: { !errorMessage.isEmpty },
                         set: { if !$0 { errorMessage = "" } }
@@ -68,56 +67,45 @@ struct ShareRecipeView: View {
                 } message: {
                     Text(errorMessage)
                 }
-                .task { await loadText() }
-                .onDisappear { task?.cancel() }
         }
+        .task(id: phase) {
+            if phase == .preparing {
+                await prepareDraft()
+            }
+        }
+        .onDisappear { saveTask?.cancel() }
     }
 
-    @ViewBuilder private var formContent: some View {
-        if isEditing {
+    @ViewBuilder private var content: some View {
+        switch phase {
+        case .preparing:
+            ProgressView("Preparing Recipe…")
+        case .preview:
+            ShareRecipePreview(draft: draft.preview, source: source) {
+                phase = .editing
+            }
+        case .editing:
             draftForm
-        } else {
-            sourceForm
+        case let .failed(message):
+            recoveryForm(message: message)
         }
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button("Cancel") {
-                task?.cancel()
-                cancel()
-            }
-            .disabled(isSaving)
+            Button("Cancel", action: cancel)
+                .disabled(isSaving)
         }
-        if isEditing {
+        if phase == .editing {
             ToolbarItem {
                 EditButton()
                     .disabled(isSaving)
             }
+        }
+        if phase == .preview || phase == .editing {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Create", action: save)
                     .disabled(isSaving || (try? RecipeFormOperations.makeDraft(input: draft.input)) == nil)
-            }
-        }
-    }
-
-    private var sourceForm: some View {
-        Form {
-            if sourceState == .loading {
-                ProgressView()
-            } else if sourceState == .ready {
-                Section("Source Recipe Text") {
-                    TextEditor(text: $source)
-                        .frame(minHeight: Limits.sourceMinimumHeight)
-                        .accessibilityIdentifier("SharedRecipeSource")
-                }
-                Section {
-                    Button("Create Draft", action: infer)
-                        .disabled(source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        .accessibilityIdentifier("SharedRecipeInfer")
-                    Button("Enter Manually") { isEditing = true }
-                        .accessibilityIdentifier("SharedRecipeManual")
-                }
             }
         }
     }
@@ -202,29 +190,54 @@ struct ShareRecipeView: View {
             }
         }
     }
+
+    private func recoveryForm(message: String) -> some View {
+        Form {
+            Section("Cannot Infer Recipe") {
+                Text(verbatim: message)
+                Button("Try Again") { phase = .preparing }
+                    .disabled(source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityIdentifier("SharedRecipeInfer")
+                Button("Enter Manually") { phase = .editing }
+                    .accessibilityIdentifier("SharedRecipeManual")
+            }
+            Section("Source Recipe Text") {
+                TextEditor(text: $source)
+                    .frame(minHeight: Limits.sourceMinimumHeight)
+                    .accessibilityIdentifier("SharedRecipeSource")
+            }
+        }
+    }
 }
 
 private extension ShareRecipeView {
-    func loadText() async {
-        guard sourceState == .loading else {
-            return
-        }
+    func prepareDraft() async {
         do {
-            let text = try await receivedText()
+            let text = source.isEmpty ? try await receivedText() : source
             try Task.checkCancellation()
-            guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            guard let text else {
                 throw ShareInputError.invalidText
             }
             guard text.utf8.count <= Limits.maximumInputBytes else {
                 throw ShareInputError.tooLong
             }
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else {
+                throw ShareInputError.invalidText
+            }
             source = text
-            sourceState = .ready
-        } catch is CancellationError {
-            return
+            guard trimmed.count > 1 else {
+                throw RecipeInferenceError.insufficientContent
+            }
+            let inference = try await infer(text: text)
+            try Task.checkCancellation()
+            draft.apply(inference)
+            phase = .preview
         } catch {
-            sourceState = .failed
-            errorMessage = CookleLibraryErrorCopy.description(for: error)
+            guard !Task.isCancelled else {
+                return
+            }
+            phase = .failed(CookleLibraryErrorCopy.description(for: error))
         }
     }
 
@@ -244,42 +257,19 @@ private extension ShareRecipeView {
         return value as? String ?? (value as? Data).flatMap { String(data: $0, encoding: .utf8) }
     }
 
-    func infer() {
-        guard !isWorking else {
-            return
+    func infer(text: String) async throws -> RecipeInferenceResult {
+        if #available(iOS 26.0, *) {
+            return try await RecipeFoundationModelInferenceOperations.infer(text: text, method: .onDevice)
         }
-        isWorking = true
-        let request = source
-        task = Task {
-            defer { isWorking = false }
-            do {
-                guard request.utf8.count <= Limits.maximumInputBytes else {
-                    throw ShareInputError.tooLong
-                }
-                let inference: RecipeInferenceResult
-                if #available(iOS 26.0, *) {
-                    inference = try await RecipeFoundationModelInferenceOperations.infer(
-                        text: request,
-                        method: .onDevice
-                    )
-                } else {
-                    let normalized = RecipeInferenceOperations.normalizedInput(request)
-                    inference = RecipeInferenceOperations.groundedInference(
-                        RecipeInferenceOperations.fallbackInference(from: normalized), sourceText: normalized
-                    )
-                    guard RecipeInferenceOperations.isMeaningfulInference(inference) else {
-                        throw RecipeInferenceError.insufficientContent
-                    }
-                }
-                try Task.checkCancellation()
-                draft.apply(inference)
-                isEditing = true
-            } catch is CancellationError {
-                return
-            } catch {
-                errorMessage = CookleLibraryErrorCopy.description(for: error)
-            }
+        let normalized = RecipeInferenceOperations.normalizedInput(text)
+        let inference = RecipeInferenceOperations.groundedInference(
+            RecipeInferenceOperations.fallbackInference(from: normalized),
+            sourceText: normalized
+        )
+        guard RecipeInferenceOperations.isMeaningfulInference(inference) else {
+            throw RecipeInferenceError.insufficientContent
         }
+        return inference
     }
 
     func save() {
@@ -287,7 +277,7 @@ private extension ShareRecipeView {
             return
         }
         isSaving = true
-        task = Task {
+        saveTask = Task {
             do {
                 let validated = try RecipeFormOperations.makeDraft(input: draft.input)
                 try await ShareRecipeSaveOperations.create(draft: validated)
