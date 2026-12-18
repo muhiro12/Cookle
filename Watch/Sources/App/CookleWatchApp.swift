@@ -9,27 +9,27 @@ import SwiftUI
 
 @main
 struct CookleWatchApp: App {
-    @StateObject private var cookingSessionStore: WatchCookingSessionStore
+    @StateObject private var recipeStore: WatchRecipeStore
 
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environmentObject(cookingSessionStore)
+                .environmentObject(recipeStore)
         }
     }
 
     init() {
         #if DEBUG
         if WatchCaptureConfiguration.isEnabled {
-            _cookingSessionStore = .init(
+            _recipeStore = .init(
                 wrappedValue: .init(
-                    previewSnapshot: WatchCaptureConfiguration.snapshot
+                    sample: WatchCaptureConfiguration.recipe
                 )
             )
             return
         }
         #endif
-        _cookingSessionStore = .init(
+        _recipeStore = .init(
             wrappedValue: .init()
         )
     }

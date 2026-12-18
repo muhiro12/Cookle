@@ -25,7 +25,7 @@ public enum RecipeOperations {
         return recipes
     }
 
-    /// Returns the last opened recipe stored in preferences, if available.
+    /// Returns the most recently viewed recipe remaining in the library.
     public static func lastOpenedRecipe(context: ModelContext) throws -> Recipe? {
         try RecipeService.lastOpenedRecipe(context: context)
     }
@@ -38,23 +38,6 @@ public enum RecipeOperations {
     /// Returns the most recently updated recipe.
     public static func latestRecipe(context: ModelContext) throws -> Recipe? {
         try RecipeService.latestRecipe(context: context)
-    }
-
-    /// Returns the highest-priority quick-return target for the recipe list.
-    public static func topReturnTarget(
-        context: ModelContext,
-        activeCookingSessionSnapshot: String? = CooklePreferences.string(
-            for: \.activeCookingSessionSnapshot
-        ),
-        lastOpenedRecipeID: String? = CookleSharedPreferences.string(
-            for: \.lastOpenedRecipeID
-        )
-    ) throws -> RecipeTopReturnTarget? {
-        try RecipeTopReturnTargetService.target(
-            context: context,
-            activeCookingSessionSnapshot: activeCookingSessionSnapshot,
-            lastOpenedRecipeID: lastOpenedRecipeID
-        )
     }
 
     /// Orders already-loaded recipes using the repository's canonical browse semantics.
@@ -240,7 +223,7 @@ public enum RecipeOperations {
         )
     }
 
-    /// Stores the current recipe as the last opened target and returns follow-up hints.
+    /// Records a recipe detail visit and returns follow-up hints. The caller saves the context.
     public static func recordLastOpenedRecipeWithOutcome(
         _ recipe: Recipe
     ) -> MutationOutcome<Void> {

@@ -142,10 +142,9 @@ extension CookleDataArchiveService {
                 },
                 note: record.note
             ),
-            timestamps: .init(
-                created: record.createdTimestamp,
-                modified: record.modifiedTimestamp
-            )
+            timestamps: .init(created: record.createdTimestamp, modified: record.modifiedTimestamp),
+            viewCount: record.viewCount,
+            lastViewedTimestamp: record.lastViewedTimestamp
         )
     }
 

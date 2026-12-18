@@ -54,16 +54,12 @@ public enum DiaryOperations {
     public static func topSuggestion(
         context: ModelContext,
         now: Date = .now,
-        calendar: Calendar = .current,
-        lastOpenedRecipeID: String? = CookleSharedPreferences.string(
-            for: \.lastOpenedRecipeID
-        )
+        calendar: Calendar = .current
     ) throws -> DiaryTopSuggestion? {
         try DiaryTopSuggestionService.suggestion(
             context: context,
             now: now,
-            calendar: calendar,
-            lastOpenedRecipeID: lastOpenedRecipeID
+            calendar: calendar
         )
     }
 

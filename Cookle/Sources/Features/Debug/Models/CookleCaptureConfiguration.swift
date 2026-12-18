@@ -39,13 +39,6 @@ enum CookleCaptureConfiguration {
         return CookleSampleProfile(rawValue: rawValue) ?? .ordinary
     }
 
-    /// Lets an isolated capture run schedule real timer notifications and
-    /// Live Activities for native verification. Off by default so captures
-    /// never prompt for permission or leave system alerts behind.
-    static var usesTimerDelivery: Bool {
-        CookleCaptureEnvironment.usesTimerDelivery
-    }
-
     /// Opts dedicated notification QA into native delivery over sample data only.
     static var usesSuggestionDelivery: Bool {
         CookleCaptureEnvironment.usesSuggestionDelivery
@@ -83,11 +76,6 @@ enum CookleCaptureConfiguration {
     /// Indicates whether the capture run opens the recipe edit form over the recipe detail.
     static var presentsRecipeForm: Bool {
         isEnabled && screen.presentsRecipeForm
-    }
-
-    /// Indicates whether the capture run opens the cooking session over the recipe detail.
-    static var presentsCooking: Bool {
-        isEnabled && screen.presentsCooking
     }
 }
 #endif

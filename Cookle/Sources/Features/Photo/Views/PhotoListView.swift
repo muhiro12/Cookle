@@ -28,10 +28,16 @@ struct PhotoListView: View {
     private var imagePlaygrounds: [Photo]
 
     @Binding private var photo: Photo?
+    @State private var pendingPhotoDeletion: Photo?
 
     var body: some View {
         contentView()
             .cookleTopLevelNavigationChrome("Photos")
+            .photoDeleteConfirmation($pendingPhotoDeletion) { deletedID in
+                if photo?.persistentModelID == deletedID {
+                    photo = nil
+                }
+            }
             .toolbar {
                 if isPresented {
                     ToolbarItem(placement: .cancellationAction) {
@@ -122,7 +128,9 @@ private extension PhotoListView {
             .cookleButtonRowContent(alignment: .center)
         }
         .buttonStyle(.plain)
-        .photoTransfer(rowPhoto)
+        .photoTransfer(rowPhoto) {
+            pendingPhotoDeletion = rowPhoto
+        }
     }
 }
 

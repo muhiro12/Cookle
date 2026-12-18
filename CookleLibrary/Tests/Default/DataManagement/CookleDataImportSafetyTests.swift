@@ -70,7 +70,9 @@ struct CookleDataImportSafetyTests {
                     categoryIDs: recipe.categoryIDs,
                     note: "Changed after review",
                     createdTimestamp: recipe.createdTimestamp,
-                    modifiedTimestamp: recipe.modifiedTimestamp
+                    modifiedTimestamp: recipe.modifiedTimestamp,
+                    viewCount: .zero,
+                    lastViewedTimestamp: recipe.createdTimestamp
                 )
             ] + archive.recipes.dropFirst(),
             diaries: archive.diaries

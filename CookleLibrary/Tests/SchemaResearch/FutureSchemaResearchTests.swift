@@ -17,17 +17,49 @@ struct FutureSchemaResearchTests {
             let url = directory.appendingPathComponent("default.store")
             try seedFutureStore(at: url)
 
-            let container = try ModelContainerFactory.makeModelContainer(
-                url: url,
-                cloudKitDatabase: .none
-            )
+            let container = try releasedContainer(at: url)
             let context = ModelContext(container)
 
             // The released build opens it rather than refusing, and the records
             // whose shape both schemas share are still there.
-            #expect(try context.fetch(.recipes(.all)).map(\.name) == ["Curry"])
+            #expect(try context.fetch(FetchDescriptor<CookleSchemaV1.Recipe>()).map(\.name) == ["Curry"])
             #expect(FileManager.default.fileExists(atPath: url.path))
         }
+    }
+
+    @Test
+    func reopening_after_a_v1_write_preserves_recipes_but_resets_view_history() throws {
+        let directory = try persistentTestDirectory(fileManager: .default)
+        let url = directory.appendingPathComponent("default.store")
+        do {
+            let context = ModelContext(try ModelContainerFactory.makeModelContainer(url: url))
+            let recipe = Recipe.create(
+                context: context,
+                content: .init(
+                    name: "Soup",
+                    photos: [],
+                    servingSize: 1,
+                    cookingTime: .zero,
+                    ingredients: [],
+                    steps: [],
+                    categories: [],
+                    note: "Keep"
+                )
+            )
+            recipe.recordView(at: .now)
+            try context.save()
+        }
+        do {
+            let context = ModelContext(try releasedContainer(at: url))
+            insertRecipe(named: "Salad", into: context)
+            try context.save()
+        }
+        let context = ModelContext(try ModelContainerFactory.makeModelContainer(url: url))
+        let recipes = try context.fetch(FetchDescriptor<Recipe>())
+        #expect(recipes.map(\.name).sorted() == ["Salad", "Soup"])
+        let soup = try #require(recipes.first { $0.name == "Soup" })
+        #expect(soup.note == "Keep")
+        #expect(soup.viewCount == .zero)
     }
 
     // Measured, not assumed: the released build does not refuse a newer store,
@@ -41,13 +73,10 @@ struct FutureSchemaResearchTests {
 
             // Open, write, and close with the released schema, the way a
             // downgraded install would.
-            let released = try ModelContainerFactory.makeModelContainer(
-                url: url,
-                cloudKitDatabase: .none
-            )
+            let released = try releasedContainer(at: url)
             let releasedContext = ModelContext(released)
             releasedContext.autosaveEnabled = false
-            _ = Recipe.create(context: releasedContext, content: Self.saladContent)
+            insertRecipe(named: "Salad", into: releasedContext)
             try releasedContext.save()
 
             // Then reopen with the newer schema, the way reinstalling the newer
@@ -68,7 +97,7 @@ struct FutureSchemaResearchTests {
             // Everything both schemas share survived, including the row the
             // released build added.
             #expect(
-                try futureContext.fetch(FetchDescriptor<Recipe>())
+                try futureContext.fetch(FetchDescriptor<CookleSchemaV1.Recipe>())
                     .map(\.name)
                     .sorted() == ["Curry", "Salad"]
             )
@@ -77,29 +106,23 @@ struct FutureSchemaResearchTests {
 }
 
 private extension FutureSchemaResearchTests {
-    enum Value {
-        static let cookingTime = 10
+    enum ReleasedPlan: SchemaMigrationPlan {
+        static var schemas: [any VersionedSchema.Type] { [CookleSchemaV1.self] }
+        static var stages: [MigrationStage] { [] }
     }
 
-    static var curryContent: RecipeContent {
-        content(name: "Curry")
-    }
-
-    static var saladContent: RecipeContent {
-        content(name: "Salad")
-    }
-
-    static func content(name: String) -> RecipeContent {
-        .init(
-            name: name,
-            photos: [],
-            servingSize: 1,
-            cookingTime: Value.cookingTime,
-            ingredients: [],
-            steps: [],
-            categories: [],
-            note: ""
+    func releasedContainer(at url: URL) throws -> ModelContainer {
+        try ModelContainer(
+            for: .init(versionedSchema: CookleSchemaV1.self),
+            migrationPlan: ReleasedPlan.self,
+            configurations: .init(url: url, cloudKitDatabase: .none)
         )
+    }
+
+    func insertRecipe(named name: String, into context: ModelContext) {
+        let recipe = CookleSchemaV1.Recipe()
+        recipe.name = name
+        context.insert(recipe)
     }
 
     func withDirectory(_ body: (URL) throws -> Void) throws {
@@ -108,7 +131,7 @@ private extension FutureSchemaResearchTests {
     }
 
     func seedFutureStore(at url: URL) throws {
-        try #require(FutureSchemaV2.versionIdentifier > CookleMigrationPlan.currentSchema.versionIdentifier)
+        try #require(FutureSchemaV2.versionIdentifier > CookleSchemaV1.versionIdentifier)
         let container = try ModelContainer(
             for: .init(versionedSchema: FutureSchemaV2.self),
             configurations: .init(url: url, cloudKitDatabase: .none)
@@ -118,7 +141,7 @@ private extension FutureSchemaResearchTests {
         let note = FutureSchemaV2.FutureNote()
         context.insert(note)
         note.body = "written by a newer build"
-        _ = Recipe.create(context: context, content: Self.curryContent)
+        insertRecipe(named: "Curry", into: context)
         try context.save()
     }
 }

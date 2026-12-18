@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import ImageIO
+import SwiftData
 import UniformTypeIdentifiers
 
 enum CookleDataArchivePackageCodec {
@@ -93,26 +94,34 @@ enum CookleDataArchivePackageCodec {
         calendar: Calendar,
         limits: CookleDataArchiveResourceLimits
     ) throws -> CookleDataArchive {
+        try validatedArchive(manifestData: package.manifestData, calendar: calendar, limits: limits) { _ in
+            package.photoFiles
+        }
+    }
+
+    static func validatedArchive(
+        manifestData: Data,
+        calendar: Calendar,
+        limits: CookleDataArchiveResourceLimits,
+        readPhotos: ([String]) throws -> [CookleDataArchivePackage.PhotoFile]
+    ) throws -> CookleDataArchive {
         try Task.checkCancellation()
-        try CookleDataArchivePackageValidator.validateManifestData(
-            package.manifestData,
-            limits: limits
-        )
-        let header = try CookleDataArchiveService.decoder.decode(Manifest.Header.self, from: package.manifestData)
+        try CookleDataArchivePackageValidator.validateManifestData(manifestData, limits: limits)
+        let decoder = CookleDataArchiveService.decoder
+        let header = try decoder.decode(Manifest.Header.self, from: manifestData)
         if header.format == CookleRecordsDocument.formatIdentifier {
-            if let photo = package.photoFiles.first {
+            let records = try validatedRecords(from: manifestData, calendar: calendar, limits: limits)
+            if let photo = try readPhotos([]).first {
                 throw CookleDataArchivePackageError.unexpectedPhotoFile(photo.filename)
             }
-            return try validatedRecords(from: package.manifestData, calendar: calendar, limits: limits)
+            return records
         }
-        try validateHeader(header, expectedFormat: Manifest.formatIdentifier)
-        let manifest = try CookleDataArchiveService.decoder.decode(
-            Manifest.self,
-            from: package.manifestData
-        )
-
+        decoder.userInfo[.cookleSourceSchema] = try validatedVersion(header, expectedFormat: Manifest.formatIdentifier)
+        let manifest = try decoder.decode(Manifest.self, from: manifestData)
+        try CookleDataArchivePackageValidator.validateManifestPhotoRecords(manifest.photos, limits: limits)
+        let files = try readPhotos(manifest.photos.map(\.filename))
         let photoDataByFilename = try CookleDataArchivePackageValidator.validatedPhotoData(
-            package: package,
+            package: .init(manifestData: manifestData, photoFiles: files),
             manifest: manifest,
             limits: limits
         )
@@ -136,8 +145,9 @@ enum CookleDataArchivePackageCodec {
         try Task.checkCancellation()
         try CookleDataArchivePackageValidator.validateRecordsData(data, limits: limits)
         let decoder = CookleDataArchiveService.decoder
-        try validateHeader(
-            decoder.decode(Manifest.Header.self, from: data),
+        let header = try decoder.decode(Manifest.Header.self, from: data)
+        decoder.userInfo[.cookleSourceSchema] = try validatedVersion(
+            header,
             expectedFormat: CookleRecordsDocument.formatIdentifier
         )
         let archive = try decoder.decode(CookleRecordsDocument.self, from: data).archive
@@ -235,10 +245,10 @@ enum CookleDataArchivePackageCodec {
 }
 
 private extension CookleDataArchivePackageCodec {
-    static func validateHeader(
+    static func validatedVersion(
         _ header: Manifest.Header,
         expectedFormat: String
-    ) throws {
+    ) throws -> Schema.Version {
         guard header.format == expectedFormat else {
             throw CookleDataArchivePackageError.unsupportedFormat(
                 header.format
@@ -266,6 +276,7 @@ private extension CookleDataArchivePackageCodec {
                 header.schemaVersion
             )
         }
+        return version
     }
 
     static func photoFilenameStem(

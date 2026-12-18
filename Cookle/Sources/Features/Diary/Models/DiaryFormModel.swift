@@ -36,7 +36,6 @@ final class DiaryFormModel {
 
     private let snapshotStore: FormSnapshotStore<DiaryFormSnapshot>
     private let calendar: Calendar
-    private let allowsSnapshotPersistence: Bool
     private var hasAppliedInitialValues = false
     private var initialChangeSnapshot: DiaryFormChangeSnapshot?
     private var initialDate = Date.now
@@ -78,17 +77,14 @@ final class DiaryFormModel {
 
     init(
         snapshotStore: FormSnapshotStore<DiaryFormSnapshot> = .init(),
-        calendar: Calendar = .current,
-        persistsSnapshot: Bool = true
+        calendar: Calendar = .current
     ) {
         self.snapshotStore = snapshotStore
         self.calendar = calendar
-        allowsSnapshotPersistence = persistsSnapshot
     }
 
     func applyInitialValues(
-        diary: Diary?,
-        prefill: DiaryFormPrefill? = nil
+        diary: Diary?
     ) {
         guard hasAppliedInitialValues == false else {
             return
@@ -116,17 +112,6 @@ final class DiaryFormModel {
             return
         }
 
-        if let prefill {
-            apply(
-                date: prefill.date,
-                breakfasts: prefill.breakfasts,
-                lunches: prefill.lunches,
-                dinners: prefill.dinners,
-                note: prefill.note
-            )
-            return
-        }
-
         apply(
             date: .now,
             breakfasts: [],
@@ -139,7 +124,7 @@ final class DiaryFormModel {
     func activateSnapshotPersistence(
         diary: Diary?
     ) {
-        isSnapshotPersistenceEnabled = allowsSnapshotPersistence && diary == nil
+        isSnapshotPersistenceEnabled = diary == nil
         refreshSnapshotAvailability()
     }
 

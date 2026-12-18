@@ -2,10 +2,9 @@
 
 ## Decision
 
-Keep the eight persisted models in `CookleSchemaV1` and expose the existing
-model names through type aliases. The current stored fields, relationship names,
-optionality, inverse relationships, delete rules, and version identifier remain
-unchanged. App release numbers are independent of database schema versions.
+Preserve the eight released model declarations in `CookleSchemaV1`. The
+public model aliases now select V2, which adds recipe reading history. App
+release numbers are independent of database schema versions.
 
 `CookleMigrationPlan.currentSchema` selects the destination explicitly. When a
 stored declaration changes, add a new version with its own model definitions,
@@ -61,9 +60,9 @@ then verify current reads, reopening, scalar content, shared graph identity,
 photo bytes, store UUID, persisted identifiers, and model version hashes.
 
 The 2.7 reconstruction exercises the older schema without `Photo.sourceID`.
-The current runtime performs that additive automatic migration without a new
-explicit stage; the widget's read-only open rejects it before app migration.
-This fixture is evidence for that historical shape, not a production V0 stage.
+The migration plan includes this historical V0 shape so a direct upgrade
+can pass through V1 before V2 initializes viewing history. The widget's
+read-only open rejects the legacy store before app migration.
 Before introducing a future staged migration, recover every supported historical
 shape and test the complete path, including direct upgrades that skip releases.
 

@@ -12,8 +12,7 @@ import Testing
 /// is not the newest entry would each send shipped installs down a migration
 /// SwiftData cannot perform.
 ///
-/// These checks are deliberately trivial today, with one schema and no stages.
-/// They exist so that the day a V2 lands, the omission fails here.
+/// The historical store shapes and current schema each have a defined upgrade path.
 struct CookleMigrationPlanTests {
     @Test
     func current_schema_is_the_newest_recorded_version() {
@@ -29,20 +28,19 @@ struct CookleMigrationPlanTests {
 
     @Test
     func every_adjacent_pair_of_schemas_has_a_migration_stage() {
-        // One stage per step in the history. A V2 added without a stage would
-        // leave a shipped V1 store with no defined path forward.
+        // Direct upgrades must traverse every intermediate step.
         #expect(CookleMigrationPlan.stages.count == Self.recordedVersions.count - 1)
     }
 
     @Test
-    func the_current_schema_is_the_released_one() {
+    func the_current_schema_includes_recipe_reading_history() {
         // `ModelContainerFactory` builds `Schema(versionedSchema:)` from
-        // `currentSchema`; this pins that the resulting schema is the released
+        // `currentSchema`; this pins that the resulting schema is the current
         // one rather than whatever happens to sit first in the array.
         let selected = Schema(versionedSchema: CookleMigrationPlan.currentSchema)
-        let released = Schema(versionedSchema: CookleSchemaV1.self)
-        #expect(selected.version == released.version)
-        #expect(selected.entities.map(\.name).sorted() == released.entities.map(\.name).sorted())
+        let current = Schema(versionedSchema: CookleSchemaV2.self)
+        #expect(selected.version == current.version)
+        #expect(selected.entities.map(\.name).sorted() == current.entities.map(\.name).sorted())
     }
 }
 

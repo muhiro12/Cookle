@@ -51,9 +51,8 @@ communicates the intended operation.
   and the Diary recipe picker's Register New Recipe action. Both names are
   available from iOS 18.
 - Diary addition uses `book.badge.plus` on iOS 26 or later and `book` on iOS 18.
-  This supersedes option C's Diary compose symbol. New-Diary creation and
-  adding a recipe to today's Diary share this symbol policy while retaining
-  distinct titles and callbacks. The Diary navigation tab uses `book`.
+  Creating a Diary and adding a recipe to today's Diary share this symbol
+  policy while retaining distinct titles and callbacks. The Diary navigation tab uses `book`.
 - Check each selected symbol's availability independently of the deployment
   target: string-based image names do not provide compiler availability checks.
 - Share `CancelButton`, `DoneButton`, and `ImportDataButton` labels where their
@@ -75,10 +74,11 @@ does not maintain manual OS-specific text/icon rendering branches.
 The document and its plus badge distinguish the tab from recipe creation.
 The native book-plus conveys Diary addition on systems that provide it. Older
 systems retain the book base and semantic title through the shared label.
-The [action-label options](../Plans/action-label-symbol-options.md) record the
-selected icon refinements B1, B3, B7, F3, F6, and N1-N4, plus the shorter
-bulk-input titles and explicit advertising-privacy title. Other alternatives
-remain proposals. This inventory is not permission for automatic replacement.
+The bulk ingredient and step editors use “Enter Ingredients Together” and
+“Enter Steps Together” because both can edit existing input. Settings uses
+“Ad Privacy Options” to identify the scope of that control. The
+[original options review][options] records the individual symbol choices,
+unselected alternatives, and device checks.
 
 The native-only follow-up also uses text-plus to add a generation preference,
 clipboard/pencil to edit the preference list, and tray/up-arrow for export.
@@ -103,3 +103,5 @@ capture or proof of older-OS, iPad, or spoken VoiceOver behavior.
 - [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
 - [Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)
 - [SF Symbols](https://developer.apple.com/design/human-interface-guidelines/sf-symbols)
+
+[options]: https://github.com/muhiro12/Cookle/blob/61155b6cf22e2d08d8d20295ea2e2bf520e4aa31/Designs/Plans/action-label-symbol-options.md

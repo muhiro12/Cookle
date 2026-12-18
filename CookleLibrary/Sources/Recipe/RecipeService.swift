@@ -5,33 +5,14 @@ import SwiftData
 @preconcurrency
 @MainActor
 enum RecipeService {
-    /// Returns the last opened recipe stored in preferences, if available.
-    /// - Parameters:
-    ///   - context: Model context to query.
-    /// - Returns: The matching `Recipe` or `nil` when not found.
+    /// Returns the most recently viewed recipe remaining in the library.
     static func lastOpenedRecipe(context: ModelContext) throws -> Recipe? {
-        try lastOpenedRecipe(
-            context: context,
-            lastOpenedRecipeID: CookleSharedPreferences.string(for: \.lastOpenedRecipeID)
+        var descriptor = FetchDescriptor<Recipe>(
+            predicate: #Predicate { $0.viewCount > 0 },
+            sortBy: [.init(\.lastViewedTimestamp, order: .reverse), .init(\.name)]
         )
-    }
-
-    /// Returns the last opened recipe stored in preferences, if available.
-    /// - Parameters:
-    ///   - context: Model context to query.
-    ///   - lastOpenedRecipeID: Optional base64-encoded persistent identifier.
-    /// - Returns: The matching `Recipe` or `nil` when not found.
-    static func lastOpenedRecipe(
-        context: ModelContext,
-        lastOpenedRecipeID: String?
-    ) throws -> Recipe? {
-        guard let lastOpenedRecipeID else {
-            return nil
-        }
-        return try RecipeStableIdentifierCodec.recipe(
-            from: lastOpenedRecipeID,
-            context: context
-        )
+        descriptor.fetchLimit = 1
+        return try context.fetch(descriptor).first
     }
 
     /// Returns any single recipe from the store.
@@ -164,24 +145,12 @@ enum RecipeService {
         )
     }
 
-    /// Stores the current recipe as the last opened target.
-    static func recordLastOpenedRecipe(_ recipe: Recipe) {
-        _ = recordLastOpenedRecipeWithOutcome(
-            recipe
-        )
-    }
-
-    /// Stores the current recipe as the last opened target and returns follow-up hints.
+    /// Records a detail visit and returns follow-up hints.
     static func recordLastOpenedRecipeWithOutcome(
         _ recipe: Recipe
     ) -> MutationOutcome<Void> {
-        let encodedRecipeID = RecipeStableIdentifierCodec.encodeIfPossible(
-            recipe.id
-        )
-        CookleSharedPreferences.set(
-            encodedRecipeID,
-            for: \.lastOpenedRecipeID
-        )
+        recipe.recordView(at: .now)
+
         return .init(
             value: (),
             effects: [
@@ -214,37 +183,36 @@ private extension RecipeService {
     ) -> Bool {
         switch sortMode {
         case .alphabetical:
-            return compareNames(
-                lhs.name,
-                rhs.name,
-                ascending: isAscending
-            )
+            return compareNames(lhs.name, rhs.name, ascending: isAscending)
         case .recentlyCreated:
             if lhs.createdTimestamp != rhs.createdTimestamp {
                 return isAscending
                     ? lhs.createdTimestamp < rhs.createdTimestamp
                     : lhs.createdTimestamp > rhs.createdTimestamp
             }
-            return compareNames(
-                lhs.name,
-                rhs.name,
-                ascending: true
-            )
+        case .viewCount:
+            if lhs.viewCount != rhs.viewCount {
+                return isAscending ? lhs.viewCount < rhs.viewCount : lhs.viewCount > rhs.viewCount
+            }
+        case .recentlyViewed:
+            let lhsViewed = lhs.viewCount > 0
+            let rhsViewed = rhs.viewCount > 0
+            if lhsViewed != rhsViewed {
+                return lhsViewed
+            }
+            if lhsViewed, lhs.lastViewedTimestamp != rhs.lastViewedTimestamp {
+                return isAscending
+                    ? lhs.lastViewedTimestamp < rhs.lastViewedTimestamp
+                    : lhs.lastViewedTimestamp > rhs.lastViewedTimestamp
+            }
         case .madeCount:
             let lhsCount = (lhs.diaryObjects ?? []).count
             let rhsCount = (rhs.diaryObjects ?? []).count
-
             if lhsCount != rhsCount {
-                return isAscending
-                    ? lhsCount < rhsCount
-                    : lhsCount > rhsCount
+                return isAscending ? lhsCount < rhsCount : lhsCount > rhsCount
             }
-            return compareNames(
-                lhs.name,
-                rhs.name,
-                ascending: true
-            )
         }
+        return compareNames(lhs.name, rhs.name, ascending: true)
     }
 
     static func compareNames(

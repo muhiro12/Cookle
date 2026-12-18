@@ -5,6 +5,7 @@
 //  Created by Hiromu Nakano on 2024/05/20.
 //
 
+import ActivityKit
 import MHPlatform
 import MHUI
 import SwiftUI
@@ -14,6 +15,8 @@ struct CookleApp: App {
     @UIApplicationDelegateAdaptor(CookleNotificationAppDelegate.self)
     private var notificationAppDelegate
 
+    @AppStorage(\.usesSimpleAppearance)
+    private var usesSimpleAppearance
     @AppStorage(\.isICloudOn)
     private var isICloudOn
     @AppStorage(\.isSubscribeOn)
@@ -26,7 +29,8 @@ struct CookleApp: App {
     var body: some Scene {
         WindowGroup {
             sceneContent
-                .mhTheme(.standard)
+                .mhTheme(.cookle)
+                .mhPresentation(usesSimpleAppearance ? .plain : .automatic)
         }
     }
 
@@ -40,6 +44,7 @@ struct CookleApp: App {
             ) {
                 bootstrapModel.retryStartup()
             }
+            .environment(bootstrapModel.logging)
         }
     }
 
@@ -66,7 +71,7 @@ struct CookleApp: App {
         // Navigation bars, text inputs, and tab bars read these UIKit defaults
         // when they are created, so they have to be configured before any
         // scene builds its hierarchy.
-        MHTheme.standard.configureNativeAppearance()
+        MHTheme.cookle.configureNativeAppearance()
 
         #if DEBUG
         if CookleCaptureConfiguration.isEnabled {
@@ -87,6 +92,13 @@ struct CookleApp: App {
         _bootstrapModel = State(wrappedValue: model)
         model.start(notificationAppDelegate: notificationAppDelegate)
 
+        // Previously scheduled notifications still fire once. End obsolete
+        // Live Activities without changing recipe suggestion notifications.
+        Task {
+            for activity in Activity<CookingTimerActivityAttributes>.activities {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
         updateLastLaunchedVersion()
     }
 
@@ -94,7 +106,7 @@ struct CookleApp: App {
     func rootView(appAssembly: CookleAppAssembly) -> some View {
         #if DEBUG
         if CookleCaptureConfiguration.isEnabled {
-            ContentView()
+            MainView()
                 .cooklePreviewAppAssembly(appAssembly)
         } else {
             liveRootView(appAssembly: appAssembly)
@@ -105,7 +117,7 @@ struct CookleApp: App {
     }
 
     func liveRootView(appAssembly: CookleAppAssembly) -> some View {
-        ContentView()
+        MainView()
             .id(ObjectIdentifier(appAssembly))
             .cookleAppAssembly(appAssembly)
     }

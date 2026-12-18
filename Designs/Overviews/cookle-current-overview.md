@@ -102,8 +102,10 @@ Cookle uses adaptive tab navigation.
   reviewing quantities, heating, and storage instructions before cooking.
   Preferences are collected in a modal, and the generated draft is applied to
   the ordinary editor for explicit review and saving. Text import remains a
-  separate extraction flow. On iOS 27 the initial model is PCC for creation
-  and this device for extraction. Each screen owns its choice until dismissal.
+  separate extraction flow that starts on this device. New generation requests
+  prefer available PCC within quota, then an available on-device model.
+  If neither is usable, the form keeps the input until a method can be chosen.
+  Each screen owns its choice until dismissal.
 - Delete recipes from the detail screen, list context menus, or App Intents.
 - Show recipe detail with:
   - photo gallery
@@ -216,12 +218,22 @@ Cookle uses adaptive tab navigation.
 - Subscription and license screens are presented through MHPlatform runtime
   surfaces.
 - iCloud toggle shown only for subscribed users.
+- With iOS notification permission, announcement notifications default to on
+  for all visible unread notices. Without permission, both notification
+  controls show Off and preserve the user's choices for when permission returns.
+- Returning to Cookle cancels its pending announcement reminder. Leaving with
+  eligible unread notices schedules one reminder for 23 hours later.
+- Settings > Notifications has a notification switch that reflects iOS authorization
+  and whether either delivery category is enabled. Switching it on or off
+  changes both categories. Individual controls are disabled while it is off.
+  Turning notifications on here enables both categories once permission is granted.
+  Independent changes in iOS Settings preserve the saved choices.
+  Turning recipe suggestions back on restores the last selected timing.
 - Recipe suggestion notification controls:
-  - choose Off, At a set time, or Adaptive independently of iOS permission
+  - choose Off, At a set time, or Adaptive when notifications are allowed
   - choose the hour and minute for fixed daily suggestions
   - send a test notification
-  - request permission or open system notification settings when unavailable;
-    preserve the selected mode while its controls are disabled
+  - preserve the selected mode while its controls are disabled
 - Export all persisted cooking data to a `.cookle` data file (see the
   [export format](cookle-data-export-format.md)).
 - Import a validated data file. An empty library adds everything; otherwise
@@ -274,14 +286,12 @@ Cookle uses adaptive tab navigation.
 
 ### Watch Companion
 
-- The watch companion focuses on the currently active cooking session.
-- It shows the synced recipe title, current step progress, and a paged step
-  reader.
-- It offers quick timers, timer repeat/cancel actions, and step back/forward
-  controls directly on the watch.
-- It can end the active session from the watch.
-- The session snapshot is synchronized with the iPhone app through
-  `WatchConnectivity` application context updates.
+- Watch caches recipes viewed within 30 days of the last phone refresh, newest
+  first, within a 24 KB budget for offline reading.
+- Swipe horizontally between ingredients, numbered steps, and notes.
+  Each populated page scrolls vertically. Opening another recipe on iPhone
+  leaves the current Watch reading position alone.
+- iPhone sends catalog updates through WatchConnectivity after local changes.
 
 ### App Shortcuts and App Intents
 
@@ -325,7 +335,10 @@ Cookle uses adaptive tab navigation.
   - `search?q=<query>`
   - `settings`
   - `settings/subscription`
+  - `settings/notifications`
   - `settings/license`
+  - `settings/announcements`
+  - `settings/announcements?id=<announcementID>`
 - The same route parser and executor are used by:
   - `MHAppRoutePipeline`, which wires app `onOpenURL`, universal links,
     pending notification routes, and App Intent route handoff into one route
@@ -432,8 +445,7 @@ content, photos, tags, and ordered sub-objects belong here rather than in
 
 `AppStorage` is the preferred SwiftUI surface for lightweight preference-style
 state. Outside SwiftUI, the app reaches the same storage through
-descriptor-backed `MHPreferenceStore`, `CooklePreferences`, and
-`CookleSharedPreferences`.
+descriptor-backed `MHPreferenceStore` and `CooklePreferences`.
 
 The app currently uses two app-owned `UserDefaults` domains:
 
@@ -469,7 +481,6 @@ consent namespaces. Other SDK keys are not enumerated and are still removed.
 | `recipeSuggestionNotificationMode` (`d4Hw9Cs6`) | `standard` | String: `off`, `fixed`, or `adaptive`; migrated from the legacy notification flag | Yes | Yes |
 | `adaptiveRecipeSuggestionState` (`b8Nm4Qp2`) | `standard` | JSON string: bounded first opens, learned minutes, and per-meal last use; device-local | Yes | Yes |
 | `MHPreferenceDescriptors.lastLaunchedAppVersion` | `standard` | App version marker | Yes | Yes |
-| `MHPreferenceDescriptors.lastOpenedRecipeID` | shared suite | Cross-target last-opened pointer | Yes | Yes |
 | `MHPreferenceDescriptors.pendingIntentDeepLinkURL` | shared suite | Temporary App Intent route handoff | Yes | Yes |
 | `loggingCurrentSession`, `loggingPreviousSession` | `standard` | Diagnostic log snapshots | Yes | Yes |
 | `diaryFormSnapshot`, `recipeFormSnapshot` | `standard` | Create-flow draft snapshots | Yes | Yes |
@@ -492,7 +503,7 @@ Recent cleanup intentionally does not rescue several retired keys:
 - `cookle.preferences.lifecycle-state`, because it was internal bookkeeping
   state
 - legacy standard-domain `lastOpenedRecipeID`, because it was only a low-value
-  last-opened pointer and the current owner is the shared suite
+  last-opened pointer and SwiftData now supplies viewing history
 
 This cleanup policy applies only to the app-owned standard domain and the
 app-group shared suite. It does not clean system-owned domains or the SwiftData
@@ -535,8 +546,8 @@ large custom abstraction layers.
 ### What belongs in `Watch`
 
 - watch-specific SwiftUI screens
-- watch-local cooking session presentation state
-- `WatchConnectivity` intake and reply flow for the active cooking session
+- watch-local recipe selection and reading position
+- `WatchConnectivity` intake of the recent recipe catalog
 
 ### Workflow Service Rule
 

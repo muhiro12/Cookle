@@ -9,12 +9,12 @@ import Foundation
 import SwiftData
 
 /// Persisted ingredient row that keeps a recipe's chosen tag, amount text, and order.
-public typealias IngredientObject = CookleSchemaV1.IngredientObject
+public typealias IngredientObject = CookleSchemaV2.IngredientObject
 
 // SwiftData macros require explicit public access on the model declaration.
 // swiftlint:disable:next extension_access_modifier
-extension CookleSchemaV1 {
-    /// Frozen V1 model; evolve stored properties in a new schema version.
+extension CookleSchemaV2 {
+    /// Current persistent model.
     @Model
     nonisolated public final class IngredientObject: SubObject {
         /// Ingredient tag referenced by this row.

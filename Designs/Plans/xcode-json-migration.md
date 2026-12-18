@@ -58,9 +58,8 @@ resolution, and Xcode Cloud's `ci_post_clone.sh` use the project bundle or
 native Xcode tools; their entry points do not change. Git ignore rules retain
 configuration files inside `.xcodeproj` bundles.
 
-Historical MHUI review patches and evidence hashes under `Designs/Plans` refer
-to the configuration used for those observations. They remain historical
-artifacts, not parsers or instructions to patch the converted project.
+[ADR 0009](../Decisions/0009-adopt-full-mhui-in-main-app.md) links to the
+archived MHUI comparison patches and the project revision they apply to.
 
 ## Semantic qualification
 

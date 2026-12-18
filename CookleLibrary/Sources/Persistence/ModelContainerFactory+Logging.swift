@@ -14,19 +14,6 @@ extension ModelContainerFactory {
 }
 
 private extension ModelContainerFactory {
-    struct StoreFileSnapshot: Equatable {
-        let exists: Bool
-        let fileNames: [String]
-
-        var fileNamesSummary: String {
-            guard fileNames.isEmpty == false else {
-                return "none"
-            }
-
-            return fileNames.joined(separator: "|")
-        }
-    }
-
     struct StoreEntityCounts: Equatable {
         let recipeCount: Int
         let diaryCount: Int
@@ -138,8 +125,8 @@ extension ModelContainerFactory {
                 currentURL: currentURL
             )
             metadata["migration_outcome"] = "migrated"
-            metadata["copied_file_names"] = copiedFileNames.joined(separator: "|")
-            metadata["removed_current_file_names"] = removedCurrentFileNames.joined(separator: "|")
+            metadata["copied_file_count"] = copiedFileNames.count.description
+            metadata["removed_current_file_count"] = removedCurrentFileNames.count.description
             logger.warning(
                 "store migration copied legacy files",
                 metadata: metadata
@@ -174,7 +161,7 @@ extension ModelContainerFactory {
                 currentURL: currentURL
             )
             metadata["cleanup_outcome"] = "removed"
-            metadata["removed_file_names"] = fileNames.joined(separator: "|")
+            metadata["removed_file_count"] = fileNames.count.description
             logger.warning(
                 "legacy store cleanup removed files",
                 metadata: metadata
@@ -231,26 +218,10 @@ extension ModelContainerFactory {
         legacyURL: URL,
         currentURL: URL
     ) -> [String: String] {
-        storeMetadata(
-            prefix: "legacy",
-            url: legacyURL,
-            snapshot: storeSnapshot(
-                fileManager: fileManager,
-                storeURL: legacyURL
-            )
-        )
-        .merging(
-            storeMetadata(
-                prefix: "current",
-                url: currentURL,
-                snapshot: storeSnapshot(
-                    fileManager: fileManager,
-                    storeURL: currentURL
-                )
-            )
-        ) { _, newValue in
-            newValue
-        }
+        [
+            "legacy_store_file_count": storeFileCount(fileManager: fileManager, storeURL: legacyURL).description,
+            "current_store_file_count": storeFileCount(fileManager: fileManager, storeURL: currentURL).description
+        ]
     }
 
     private static func attachCurrentCounts(
@@ -264,10 +235,8 @@ extension ModelContainerFactory {
             metadata["current_counts"] = currentCounts.summary
             return currentCounts
         } catch {
-            metadata["current_counts_error_type"] = String(
-                describing: type(of: error)
-            )
-            metadata["current_counts_error"] = error.localizedDescription
+            metadata["current_counts_error_domain"] = (error as NSError).domain
+            metadata["current_counts_error_code"] = (error as NSError).code.description
             return nil
         }
     }
@@ -289,10 +258,8 @@ private extension ModelContainerFactory {
                 metadata["counts_match"] = (currentCounts == legacyCounts).description
             }
         } catch {
-            metadata["legacy_counts_error_type"] = String(
-                describing: type(of: error)
-            )
-            metadata["legacy_counts_error"] = error.localizedDescription
+            metadata["legacy_counts_error_domain"] = (error as NSError).domain
+            metadata["legacy_counts_error_code"] = (error as NSError).code.description
         }
     }
 
@@ -352,30 +319,11 @@ private extension ModelContainerFactory {
         }
     }
 
-    static func storeMetadata(
-        prefix: String,
-        url: URL,
-        snapshot: StoreFileSnapshot
-    ) -> [String: String] {
-        [
-            "\(prefix)_store_url": url.standardizedFileURL.path,
-            "\(prefix)_store_exists": snapshot.exists.description,
-            "\(prefix)_store_file_count": snapshot.fileNames.count.description,
-            "\(prefix)_store_files": snapshot.fileNamesSummary
-        ]
-    }
-
-    static func storeSnapshot(
-        fileManager: FileManager,
-        storeURL: URL
-    ) -> StoreFileSnapshot {
+    static func storeFileCount(fileManager: FileManager, storeURL: URL) -> Int {
         let directoryURL = storeURL.deletingLastPathComponent()
         let baseName = storeURL.lastPathComponent
         guard fileManager.fileExists(atPath: directoryURL.path) else {
-            return .init(
-                exists: false,
-                fileNames: []
-            )
+            return .zero
         }
 
         let fileNames = (try? fileManager.contentsOfDirectory(
@@ -384,11 +332,8 @@ private extension ModelContainerFactory {
         .filter { fileName in
             fileName == baseName || fileName.hasPrefix(baseName + "-")
         }
-        .sorted() ?? []
+        ?? []
 
-        return .init(
-            exists: fileNames.isEmpty == false,
-            fileNames: fileNames
-        )
+        return fileNames.count
     }
 }

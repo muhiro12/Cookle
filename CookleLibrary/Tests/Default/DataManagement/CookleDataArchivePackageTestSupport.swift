@@ -3,6 +3,8 @@ import Foundation
 
 enum CookleDataArchivePackageTestSupport {
     private enum Value {
+        static let viewCount = 3
+        static let viewingDelay: TimeInterval = 60
         static let exportedAtTimeInterval: TimeInterval = 1_700_000_000
         static let secondPhotoByte: UInt8 = 2
         static let thirdPhotoByte: UInt8 = 3
@@ -251,7 +253,9 @@ private extension CookleDataArchivePackageTestSupport {
             ],
             note: "Weekend",
             createdTimestamp: exportedAt,
-            modifiedTimestamp: exportedAt
+            modifiedTimestamp: exportedAt,
+            viewCount: Value.viewCount,
+            lastViewedTimestamp: exportedAt.addingTimeInterval(Value.viewingDelay)
         )
     }
 

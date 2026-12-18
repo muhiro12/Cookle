@@ -9,12 +9,12 @@ import Foundation
 import SwiftData
 
 /// Persisted meal row that places a recipe into a diary section and order slot.
-public typealias DiaryObject = CookleSchemaV1.DiaryObject
+public typealias DiaryObject = CookleSchemaV2.DiaryObject
 
 // SwiftData macros require explicit public access on the model declaration.
 // swiftlint:disable:next extension_access_modifier
-extension CookleSchemaV1 {
-    /// Frozen V1 model; evolve stored properties in a new schema version.
+extension CookleSchemaV2 {
+    /// Current persistent model.
     @Model
     nonisolated public final class DiaryObject: SubObject {
         /// Recipe shown by this meal row.

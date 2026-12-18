@@ -26,19 +26,21 @@ struct CooklePreferenceCatalogTests {
         let primitiveDescriptorKeys = CooklePreferenceCatalog.primitiveDescriptors.map(\.storageKey)
         let descriptors = MHPreferenceDescriptors()
         let expectedKeys = [
+            descriptors.announcementNotifications.storageKey,
+            descriptors.pendingAnnouncementReminder.storageKey,
+            descriptors.notifiedAnnouncementIDs.storageKey,
+            descriptors.readAnnouncementIDs.storageKey,
             descriptors.isSubscribeOn.storageKey,
+            CookleUserDefaultsKeys.Standard.usesSimpleAppearance.rawValue,
             descriptors.isICloudOn.storageKey,
             descriptors.isDailyRecipeSuggestionNotificationOn.storageKey,
             descriptors.recipeSuggestionNotificationMode.storageKey,
+            descriptors.lastEnabledRecipeSuggestionMode.storageKey,
             descriptors.adaptiveRecipeSuggestionState.storageKey,
             descriptors.dailyRecipeSuggestionHour.storageKey,
             descriptors.dailyRecipeSuggestionMinute.storageKey,
             descriptors.tipExperienceVersion.storageKey,
-            descriptors.lastOpenedRecipeID.storageKey,
             descriptors.lastLaunchedAppVersion.storageKey,
-            descriptors.activeCookingSessionSnapshot.storageKey,
-            descriptors.cookingSessionState.storageKey,
-            descriptors.recentRecipeIDs.storageKey,
             descriptors.recentRecipeCatalog.storageKey,
             descriptors.detachedObjectCleanupCompleted.storageKey,
             descriptors.recipeBrowseSortSelection.storageKey,
@@ -54,7 +56,10 @@ struct CooklePreferenceCatalogTests {
     func primitiveDescriptors_keepExpectedDefaultSelections() {
         let descriptors = MHPreferenceDescriptors()
 
+        #expect(descriptors.readAnnouncementIDs.defaultSelection == .standard)
         #expect(descriptors.isSubscribeOn.defaultSelection == .standard)
+        #expect(descriptors.usesSimpleAppearance.defaultSelection == .standard)
+        #expect(descriptors.usesSimpleAppearance.defaultValue == false)
         #expect(descriptors.isICloudOn.defaultSelection == .standard)
         #expect(descriptors.isDailyRecipeSuggestionNotificationOn.defaultSelection == .standard)
         #expect(descriptors.recipeSuggestionNotificationMode.defaultSelection == .standard)
@@ -63,20 +68,13 @@ struct CooklePreferenceCatalogTests {
         #expect(descriptors.dailyRecipeSuggestionMinute.defaultSelection == .standard)
         #expect(descriptors.tipExperienceVersion.defaultSelection == .standard)
         #expect(descriptors.lastLaunchedAppVersion.defaultSelection == .standard)
-        #expect(descriptors.activeCookingSessionSnapshot.defaultSelection == .standard)
-        #expect(descriptors.cookingSessionState.defaultSelection == .standard)
-        #expect(descriptors.recentRecipeIDs.defaultSelection == .standard)
         #expect(descriptors.recentRecipeCatalog.defaultSelection == .standard)
         #expect(descriptors.detachedObjectCleanupCompleted.defaultSelection == .standard)
         #expect(descriptors.recipeBrowseSortSelection.defaultSelection == .standard)
         #expect(descriptors.isRecipeGenerationOnDeviceOnly.defaultSelection == .standard)
         #expect(
-            descriptors.lastOpenedRecipeID.defaultSelection
-                == .suite(CookleSharedPreferences.appGroupIdentifier)
-        )
-        #expect(
             descriptors.pendingIntentDeepLinkURL.defaultSelection
-                == .suite(CookleSharedPreferences.appGroupIdentifier)
+                == .suite(UserDefaults.appGroupIdentifier)
         )
     }
 }

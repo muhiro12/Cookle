@@ -73,6 +73,7 @@ struct OperationsMutationEffectPropagationTests {
         let lastOpenedOutcome = RecipeOperations.recordLastOpenedRecipeWithOutcome(
             recipe
         )
+        #expect(recipe.viewCount == 1)
         let deleteOutcome = RecipeOperations.deleteWithOutcome(
             context: context,
             recipe: recipe

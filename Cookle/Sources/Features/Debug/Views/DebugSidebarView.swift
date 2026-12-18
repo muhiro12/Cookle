@@ -165,6 +165,7 @@ struct DebugSidebarView: View {
 
     var diagnosticDestinations: [(title: String, content: DebugContent)] {
         [
+            ("Diagnostics", .diagnostics),
             ("Status", .status),
             ("Logs", .logs)
         ]

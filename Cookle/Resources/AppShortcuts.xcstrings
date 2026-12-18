@@ -224,8 +224,8 @@
             "state" : "translated",
             "values" : [
               "Show last opened recipe in ${applicationName}",
-              "Continue my last recipe with ${applicationName}",
-              "Resume cooking in ${applicationName}"
+              "Show my last recipe again in ${applicationName}",
+              "Show the recipe I just viewed in ${applicationName}"
             ]
           }
         },
@@ -234,8 +234,8 @@
             "state" : "translated",
             "values" : [
               "Mostrar la última receta abierta en ${applicationName}",
-              "Continuar con la receta anterior en ${applicationName}",
-              "Reanudar cocina en ${applicationName}"
+              "Volver a mostrar la última receta en ${applicationName}",
+              "Mostrar la receta que acabo de ver en ${applicationName}"
             ]
           }
         },
@@ -244,8 +244,8 @@
             "state" : "translated",
             "values" : [
               "Afficher la dernière recette ouverte dans ${applicationName}",
-              "Reprendre la recette précédente avec ${applicationName}",
-              "Continuer la cuisine avec ${applicationName}"
+              "Réafficher ma dernière recette dans ${applicationName}",
+              "Afficher la recette que je viens de consulter dans ${applicationName}"
             ]
           }
         },
@@ -254,8 +254,8 @@
             "state" : "translated",
             "values" : [
               "${applicationName}で最後に開いたレシピを表示",
-              "${applicationName}の続きのレシピを開く",
-              "${applicationName}で前回の料理を再開"
+              "${applicationName}で最後に見たレシピをもう一度表示",
+              "${applicationName}でさっき見たレシピを表示"
             ]
           }
         },
@@ -264,8 +264,8 @@
             "state" : "translated",
             "values" : [
               "显示在${applicationName}中最后打开的食谱",
-              "继续${applicationName}中的上一个菜谱",
-              "在${applicationName}中恢复烹饪"
+              "用${applicationName}再显示一次上次看的食谱",
+              "在${applicationName}中显示我刚看过的食谱"
             ]
           }
         }

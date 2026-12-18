@@ -15,18 +15,27 @@ reader to retire.
 
 ## Input and review
 
-On iOS 26 and later, Add Recipe and Recipe Tools offer Import from Text, Read
-Recipe from Photo, and Import from Website. Each enters the existing text-review
-surface and applies suggested fields to the ordinary unsaved Recipe form.
+Tapping Add Recipe opens the ordinary editor. On iOS 26 and later, the
+Recipe Tools menu offers Import from Text, Read Recipe from Photo, and
+Import from Website. Pressing and holding a standalone Add Recipe button
+provides shortcuts to the same tools. In the Diary sidebar's overflow menu,
+Add Recipe opens the editor directly without a submenu.
+
+Each import enters the existing text-review surface and applies suggested
+fields to the ordinary unsaved Recipe form.
 Output from an external AI uses Import from Text without a dedicated mode.
 Manual entry remains available on the full supported OS baseline.
 
 Text review initially selects this device. On iOS 27 or later, the user
 can select Private Cloud Compute to process the reviewed text when creating
-the draft. Photo recognition remains local. If the on-device model is
-unavailable, its extraction path can use conservative deterministic rules.
-A failed request keeps the source for an explicit retry with either method.
-Reopening the review starts with the recommended method again.
+the draft if the model is available and its usage limit has not been reached.
+A supported but unavailable method remains visible with an explanation; the
+choice is not silently changed if availability changes. Photo recognition
+remains local. If the on-device model is unavailable, its extraction path
+can use conservative deterministic rules, so this device remains usable
+for extraction. A failed request keeps the source for an explicit retry
+with either usable method. Reopening the review starts with the recommended
+method again.
 The extraction follow-up below evaluates text fidelity independently of OCR.
 
 The open form owns the latest imported source text. Cancelling text assistance,

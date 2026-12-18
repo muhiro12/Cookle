@@ -80,7 +80,9 @@ enum ArchiveResourceLimitTestSupport {
             categoryIDs: [],
             note: "",
             createdTimestamp: .now,
-            modifiedTimestamp: .now
+            modifiedTimestamp: .now,
+            viewCount: .zero,
+            lastViewedTimestamp: .now
         )
     }
 }

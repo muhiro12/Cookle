@@ -17,10 +17,8 @@ the current Cookle release.
   supports hidden sensitive content.
 - Primary destructive actions use confirmation dialogs and descriptive copy
   before deleting recipes, diaries, tags, photos, or all app data.
-- Active cooking controls use labeled buttons for previous step, next step,
-  repeat timer, and cancel timer actions.
-- Apple Watch active cooking uses labeled controls and hides decorative system
-  images from accessibility.
+- On Watch, section headings identify recipe pages and VoiceOver reads each
+  step number with its text.
 
 ## Current Review Notes
 

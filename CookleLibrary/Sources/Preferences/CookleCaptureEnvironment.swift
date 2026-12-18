@@ -10,9 +10,6 @@ public enum CookleCaptureEnvironment {
     public static let usesSuggestionDelivery = isEnabled
         && value(for: "COOKLE_CAPTURE_SUGGESTION_DELIVERY") == "1"
 
-    /// Allows the capture run to schedule and receive real timer notifications.
-    public static let usesTimerDelivery = isEnabled && value(for: "COOKLE_CAPTURE_TIMER_DELIVERY") == "1"
-
     /// Retains the opt-in for a QA build when launched by the system.
     public static func value(for key: String) -> String? {
         let configured = ProcessInfo.processInfo.environment[key]

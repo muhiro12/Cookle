@@ -80,7 +80,7 @@ private extension DiaryFormRecipeListView {
 
     var recipeList: some View {
         List(selection: selectedRecipeIDs) {
-            MHContainerContent {
+            CookleSelectionRows {
                 Section {
                     if selectedRecipes.isEmpty {
                         Text("Choose recipes from the list below.")

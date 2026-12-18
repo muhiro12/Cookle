@@ -16,19 +16,25 @@ struct TagView<T: Tag>: View {
     @Binding private var tagSelection: T?
     @Binding private var recipe: Recipe?
 
+    @State private var editingTag: T?
+
     var body: some View {
         List(selection: $recipe) {
-            MHContainerContent {
+            CookleSelectionRows {
                 recipeSection
                 datesSection
                 actionSection
             }
         }
         .mhListChrome(.content)
+        .sheet(item: $editingTag) { tag in
+            TagFormNavigationView<T>()
+                .environment(tag)
+        }
         .navigationTitle(tag.value)
         .toolbar {
             ToolbarItem {
-                EditTagButton<T>()
+                editButton
             }
         }
     }
@@ -75,10 +81,16 @@ private extension TagView {
         }
     }
 
+    var editButton: some View {
+        EditTagButton<T> {
+            editingTag = tag
+        }
+    }
+
     var actionSection: some View {
         Section {
             MergeDuplicateTagButton<T>()
-            EditTagButton<T>()
+            editButton
             deleteSectionButton
         }
     }

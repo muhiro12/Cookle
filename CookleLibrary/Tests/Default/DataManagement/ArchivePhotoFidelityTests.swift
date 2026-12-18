@@ -14,7 +14,7 @@ import Testing
 struct ArchivePhotoFidelityTests {
     @Test
     func replacing_keeps_each_photos_own_source() throws {
-        try withStore { url in
+        try withDiskStore { url in
             try replace(with: Self.archiveWithBothSources(), at: url)
 
             let exported = try CookleDataArchiveService.makeArchive(
@@ -38,7 +38,7 @@ struct ArchivePhotoFidelityTests {
 
     @Test
     func replacing_keeps_the_display_order_of_a_recipes_photos() throws {
-        try withStore { url in
+        try withDiskStore { url in
             try replace(with: Self.archiveWithOrderedPhotos(), at: url)
 
             let context = try makeContext(at: url)
@@ -57,7 +57,7 @@ struct ArchivePhotoFidelityTests {
 
     @Test
     func replacing_keeps_a_photo_no_recipe_references() throws {
-        try withStore { url in
+        try withDiskStore { url in
             try replace(with: Self.archiveWithUnlinkedPhoto(), at: url)
 
             let context = try makeContext(at: url)
@@ -160,7 +160,9 @@ private extension ArchivePhotoFidelityTests {
                     categoryIDs: [],
                     note: "",
                     createdTimestamp: timestamp,
-                    modifiedTimestamp: timestamp
+                    modifiedTimestamp: timestamp,
+                    viewCount: .zero,
+                    lastViewedTimestamp: timestamp
                 )
             ],
             diaries: []
@@ -191,21 +193,6 @@ private extension ArchivePhotoFidelityTests {
             createdTimestamp: timestamp,
             modifiedTimestamp: timestamp
         )
-    }
-
-    func withStore(_ body: (URL) throws -> Void) throws {
-        let directory = try persistentTestDirectory(fileManager: .default)
-        try body(directory.appendingPathComponent("store.sqlite"))
-    }
-
-    func makeContext(at url: URL) throws -> ModelContext {
-        let container = try ModelContainerFactory.makeModelContainer(
-            url: url,
-            cloudKitDatabase: .none
-        )
-        let context = ModelContext(container)
-        context.autosaveEnabled = false
-        return context
     }
 
     func replace(with archive: CookleDataArchive, at url: URL) throws {

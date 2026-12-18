@@ -68,6 +68,7 @@ struct ArchivePackageRoundTripTests {
 
         let package = try await DataMaintenanceOperations.archivePackage(
             from: context,
+            exportedAt: Support.exportedAt,
             calendar: Support.calendar
         )
         let archive = try DataMaintenanceOperations.validatedArchive(
@@ -75,6 +76,7 @@ struct ArchivePackageRoundTripTests {
             calendar: Support.calendar
         )
 
+        #expect(archive.exportedAt == Support.exportedAt)
         #expect(archive.photos.map(\.data) == [Support.photoData])
         #expect(archive.recipes.first?.name == "Pancakes")
     }

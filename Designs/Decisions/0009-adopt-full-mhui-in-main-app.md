@@ -14,7 +14,8 @@ Cookle 3.9 has shipped. The post-release presentation review compared the
 existing Recipe Detail, a native List treatment, and a broader MHUI
 composition with identical content, ordering, navigation, and actions.
 The expanded composition was selected for Recipe Detail and establishes the
-direction for broader adoption in the main app.
+direction for broader adoption in the main app. The [original comparison][review]
+includes the phone captures, candidate patches, and coverage limits.
 
 MHUI supports both native List/Form containers and composed reading screens.
 Stally demonstrates the native-container route; Cookle's Recipe Detail
@@ -137,3 +138,5 @@ specific system interaction needs.
 
 ADR 0008 remains authoritative for all unaffected package, library, adapter,
 Operations, and test-posture boundaries.
+
+[review]: https://github.com/muhiro12/Cookle/blob/61155b6cf22e2d08d8d20295ea2e2bf520e4aa31/Designs/Plans/mhui-1.18-adoption-review.md

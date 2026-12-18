@@ -20,6 +20,19 @@ rolls back pending edits. Counts describe this device's saved records, not
 CloudKit convergence. Failures show a generic status-read error; record contents,
 identifiers, filesystem paths, and raw error messages are not displayed.
 
+Settings > Advanced > Debug > Diagnostics and the startup recovery screen
+offer the same support report. The in-app Diagnostic Mode switch uses
+MHPlatform's standard preference and is off by default.
+Warnings and Settings milestones are retained in both modes. Enabling the
+switch includes subsequent debug events and the horizontal size class of the
+presented Settings sheet when available. Each Settings milestone records the
+mode at the time it occurred.
+
+The report shows the previous and current sessions and any retained MetricKit
+crash or hang diagnostics. Cookle filters application events to approved
+technical fields before distribution logging. Sharing exports the text the
+user reviewed. See the [TestFlight diagnostic steps](../../README.md#investigating-settings-hangs-on-a-test-device).
+
 The raw log console, editable model inspectors, direct inspector deletion,
 subscription/ad previews, sample insertion, and TipKit test controls are compiled
 only with `DEBUG`. The old recipe-name unlock and debug preference are removed.
@@ -30,7 +43,7 @@ The ordinary Show tips again action remains available in Settings.
 Ordinary DEBUG startup opens `Application Support/CookleDevelopment/default.store`
 inside the app sandbox, with CloudKit disabled. It does not open, migrate, or
 fall back to the shared user database. A failure remains visible at startup.
-Development assemblies isolate cooking sessions and Watch delivery and disable
+Development assemblies isolate Watch delivery and disable
 Spotlight indexing. They use the existing development ad configuration without
 bypassing subscription entitlements.
 

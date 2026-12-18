@@ -136,15 +136,13 @@ nonisolated private extension CookleDataFileReader {
             return try DataMaintenanceOperations.validatedRecords(from: data, calendar: calendar)
         }
 
-        return try DataMaintenanceOperations.validatedArchive(
-            from: readDataPackage(from: url),
-            calendar: calendar
-        )
+        return try readDataPackage(from: url, calendar: calendar)
     }
 
     static func readDataPackage(
-        from url: URL
-    ) throws -> CookleDataArchivePackage {
+        from url: URL,
+        calendar: Calendar
+    ) throws -> CookleDataArchive {
         let rootEntries = try packageEntries(
             in: url,
             maximumEntryCount: Read.maximumPackageRootEntryCount,
@@ -167,27 +165,30 @@ nonisolated private extension CookleDataFileReader {
             from: manifestURL,
             maximumByteCount: DataMaintenanceOperations.maximumArchiveManifestByteCount
         )
-        guard let photosURL = rootEntries[CookleDataArchivePackage.photosDirectoryName] else {
-            return .init(manifestData: manifestData, photoFiles: [])
-        }
-        try requireDirectory(photosURL)
-        let photoEntries = try packageEntries(
-            in: photosURL,
-            maximumEntryCount: DataMaintenanceOperations.maximumArchivePhotoFileCount,
-            entryLimitError: .tooManyPhotoFiles
-        )
-        let photoRead = try readPhotoFiles(
-            from: photoEntries
-        )
-        _ = try addingByteCount(
-            photoRead.totalByteCount,
-            to: manifestData.count,
-            maximumByteCount: DataMaintenanceOperations.maximumArchivePackageByteCount
-        )
-        return .init(
+        return try DataMaintenanceOperations.validatedArchive(
             manifestData: manifestData,
-            photoFiles: photoRead.files
-        )
+            calendar: calendar
+        ) { filenames in
+            guard let photosURL = rootEntries[CookleDataArchivePackage.photosDirectoryName] else {
+                return []
+            }
+            try requireDirectory(photosURL)
+            let entries = try packageEntries(
+                in: photosURL,
+                maximumEntryCount: DataMaintenanceOperations.maximumArchivePhotoFileCount,
+                entryLimitError: .tooManyPhotoFiles
+            )
+            guard Set(entries.keys) == Set(filenames) else {
+                throw Failure.invalidDataContents
+            }
+            let photoRead = try readPhotoFiles(from: entries)
+            _ = try addingByteCount(
+                photoRead.totalByteCount,
+                to: manifestData.count,
+                maximumByteCount: DataMaintenanceOperations.maximumArchivePackageByteCount
+            )
+            return photoRead.files
+        }
     }
 
     static func readPhotoFiles(

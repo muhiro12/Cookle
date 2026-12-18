@@ -131,6 +131,31 @@ struct RecipeBrowseCriteriaTests {
     }
 
     @Test
+    func views_sort_independently_of_creation_and_editing() throws {
+        let context = makeTestContext()
+        let soup = try makeRecipe(context: context, name: "Soup")
+        let rice = try makeRecipe(context: context, name: "Rice")
+        let salad = try makeRecipe(context: context, name: "Salad")
+        let recipes = [soup, rice, salad]
+        let originalModification = soup.modifiedTimestamp
+        #expect(soup.viewCount == 0)
+        soup.recordView(at: .distantPast)
+        soup.recordView(at: .distantPast)
+        rice.recordView(at: .now)
+        #expect(soup.viewCount == 2)
+        #expect(soup.modifiedTimestamp == originalModification)
+        #expect(soup.lastViewedTimestamp == .distantPast)
+
+        func names(_ mode: RecipeBrowseSortMode, ascending: Bool) -> [String] {
+            RecipeService.browse(recipes, sortMode: mode, isAscending: ascending).map(\.name)
+        }
+        #expect(names(.viewCount, ascending: true) == ["Salad", "Rice", "Soup"])
+        #expect(names(.viewCount, ascending: false) == ["Soup", "Rice", "Salad"])
+        #expect(names(.recentlyViewed, ascending: true) == ["Soup", "Rice", "Salad"])
+        #expect(names(.recentlyViewed, ascending: false) == ["Rice", "Soup", "Salad"])
+    }
+
+    @Test
     func search_withCriteria_usesCanonicalAnyTextMatchesSemantics() throws {
         let context = makeTestContext()
         let breakfast = try Category.create(
@@ -172,6 +197,33 @@ struct RecipeBrowseCriteriaTests {
 
         #expect(ingredientMatches.map(\.name) == ["Apple Pie", "Soup"])
         #expect(categoryMatches.map(\.name) == ["Toast"])
+    }
+
+    @Test
+    func shortQueriesMatchWholeTagsAndLongerQueriesMatchPartsOfTags() throws {
+        let context = makeTestContext()
+        _ = try makeRecipe(
+            context: context,
+            name: "Soup",
+            categories: [try Category.create(context: context, value: "朝食")],
+            ingredients: ["豆腐"]
+        )
+        _ = try makeRecipe(
+            context: context,
+            name: "Stew",
+            categories: [try Category.create(context: context, value: "朝食用メニュー")],
+            ingredients: ["豆腐干絲"]
+        )
+
+        func matches(_ text: String) throws -> [String] {
+            try RecipeOperations.search(context: context, text: text).map(\.name)
+        }
+
+        #expect(try matches("豆腐") == ["Soup"])
+        #expect(try matches("朝食") == ["Soup"])
+        #expect(try matches("豆腐干") == ["Stew"])
+        #expect(try matches("朝食用") == ["Stew"])
+        #expect(try matches("oup") == ["Soup"])
     }
 }
 

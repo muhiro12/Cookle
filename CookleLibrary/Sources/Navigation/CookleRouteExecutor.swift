@@ -39,9 +39,14 @@ public enum CookleRouteExecutor {
                 for: route,
                 context: context
             )
+        case .settingsAnnouncements:
+            return .settingsAnnouncements
+        case let .settingsAnnouncement(id):
+            return .settingsAnnouncement(id)
         case let .search(query):
             return .search(query: query)
         case .settings,
+             .settingsNotifications,
              .settingsSubscription,
              .settingsLicense:
             return settingsOutcome(for: route)
@@ -177,6 +182,8 @@ public enum CookleRouteExecutor {
             return .settings
         case .settingsSubscription:
             return .settingsSubscription
+        case .settingsNotifications:
+            return .settingsNotifications
         case .settingsLicense:
             return .settingsLicense
         default:

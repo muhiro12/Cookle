@@ -11,10 +11,22 @@ import SwiftData
 import SwiftUI
 
 struct RecipeView: View {
+    private static let readingColumnCount: CGFloat = 2
+
+    var isMealPlanningSelection = false
+
+    @Environment(\.dynamicTypeSize)
+    private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body)
+    private var minimumReadingColumnWidth: CGFloat = 280
+    @State private var fitsReadingColumns = false
+
+    @Environment(\.modelContext)
+    private var context
+    @State private var recordedRecipeID: PersistentIdentifier?
+
     @Environment(Recipe.self)
     private var recipe
-    @Environment(CookingSessionStore.self)
-    private var cookingSessionStore
     @Environment(RecipeActionService.self)
     private var recipeActionService
     @Environment(CookleAppLogging.self)
@@ -29,31 +41,25 @@ struct RecipeView: View {
     private var theme
 
     #if DEBUG
-    /// Opens the cooking session for a capture run without simulated user interaction.
-    @State private var isCookingPresented = CookleCaptureConfiguration.presentsCooking
-    #else
-    @State private var isCookingPresented = false
-    #endif
-
-    #if DEBUG
     /// Opens the edit form for a capture run without simulated user interaction.
     @State private var hasPresentedCaptureRecipeForm = false
     #endif
 
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.section) {
-            RecipePhotosSection()
+            if !isMealPlanningSelection || !recipe.orderedPhotos.isEmpty {
+                RecipePhotosSection()
+            }
             RecipeOverview(
                 servingSize: recipe.servingSize,
                 cookingTime: recipe.cookingTime
             )
-            MHActionGroup {
-                startCookingButton
-                    .buttonStyle(.mhPrimary)
-                AddRecipeToTodayDiaryButton()
-            }
+            AddRecipeToTodayDiaryButton()
+                .buttonStyle(.mhPrimary)
             recipeSections
-            RecipeSecondaryActions()
+            if !isMealPlanningSelection {
+                RecipeSecondaryActions()
+            }
             RecipeProvenance(
                 createdAt: recipe.createdTimestamp,
                 updatedAt: recipe.modifiedTimestamp
@@ -63,27 +69,30 @@ struct RecipeView: View {
         .cookleWrappingLargeTitle(Text(recipe.name))
         .cookleRecipeEntityAnnotation(recipe)
         .cookleIdleTimerDisabled()
-        .fullScreenCover(isPresented: $isCookingPresented) {
-            NavigationStack {
-                CookingSessionView()
-            }
-        }
         #if DEBUG
         .task {
             presentCaptureRecipeFormIfNeeded()
         }
         #endif
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                EditRecipeButton()
+            if !isMealPlanningSelection {
+                ToolbarItem(placement: .primaryAction) {
+                    EditRecipeButton()
+                }
             }
         }
-        .task {
+        .task(id: recipe.persistentModelID) {
+            let identifier = recipe.persistentModelID
+            guard recordedRecipeID != identifier else {
+                return
+            }
+            recordedRecipeID = identifier
             do {
-                try await recipeActionService.recordOpenedRecipe(
-                    recipe
-                )
+                try await recipeActionService.recordOpenedRecipe(recipe, context: context)
             } catch {
+                if recordedRecipeID == identifier {
+                    recordedRecipeID = nil
+                }
                 let recipeLogger = logging.logger(
                     category: "RecipeDetail",
                     source: #fileID
@@ -104,57 +113,40 @@ struct RecipeView: View {
     NavigationStack {
         RecipeView()
             .environment(recipes[0])
-            .environment(
-                CookingSessionStore(
-                    persistsSnapshot: false
-                )
-            )
     }
 }
 
 private extension RecipeView {
-    @ViewBuilder var recipeSections: some View {
-        RecipeIngredientsSection(presentation: .mhui)
-        RecipeStepsSection(presentation: .reading)
-        AdvertisementSection(.media)
-        RecipeCategoriesSection(presentation: .mhui)
-        RecipeNoteSection(presentation: .reading)
-        RecipeDiariesSection(presentation: .mhui)
+    var directionsLayout: AnyLayout {
+        if fitsReadingColumns, !dynamicTypeSize.isAccessibilitySize,
+           recipe.ingredientObjects?.isEmpty == false, !recipe.steps.isEmpty {
+            return AnyLayout(HStackLayout(alignment: .top, spacing: theme.spacing.section))
+        }
+        return AnyLayout(VStackLayout(alignment: .leading, spacing: theme.spacing.section))
     }
 
-    @ViewBuilder var startCookingButton: some View {
-        if !recipe.steps.isEmpty {
-            Button {
-                startOrResumeCooking()
-            } label: {
-                Label {
-                    Text(cookingButtonTitle)
-                } icon: {
-                    Image(systemName: "fork.knife.circle")
-                        .accessibilityHidden(true)
-                }
+    @ViewBuilder var recipeSections: some View {
+        let requiredWidth = minimumReadingColumnWidth * Self.readingColumnCount + theme.spacing.section
+        if recipe.ingredientObjects?.isEmpty == false || !recipe.steps.isEmpty {
+            directionsLayout {
+                RecipeIngredientsSection(presentation: .mhui, linksToIngredients: !isMealPlanningSelection)
+                RecipeStepsSection(presentation: .reading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: Bool.self) { geometry in
+                geometry.size.width >= requiredWidth
+            } action: { fits in
+                fitsReadingColumns = fits
             }
         }
-    }
-
-    var cookingButtonTitle: String {
-        cookingSessionStore.isActiveSession(
-            for: recipe
-        )
-        ? String(localized: "Resume Cooking")
-        : String(localized: "Start Cooking")
-    }
-
-    func startOrResumeCooking() {
-        if cookingSessionStore.isActiveSession(
-            for: recipe
-        ) == false {
-            cookingSessionStore.startSession(
-                for: recipe
-            )
+        AdvertisementSection(.media)
+        if !isMealPlanningSelection {
+            RecipeCategoriesSection(presentation: .mhui)
         }
-
-        isCookingPresented = true
+        RecipeNoteSection(presentation: .reading)
+        if !isMealPlanningSelection {
+            RecipeDiariesSection(presentation: .mhui)
+        }
     }
 
     #if DEBUG

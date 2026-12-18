@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct CookleStartupView: View {
+    @State private var showsDiagnostics = false
+
     let failureMessage: String?
     let openWithoutICloud: (() -> Void)?
     let retry: () -> Void
@@ -17,6 +19,9 @@ struct CookleStartupView: View {
                     Text(failureMessage)
                 } actions: {
                     Button("Try Again", action: retry)
+                    Button("Diagnostics", systemImage: "stethoscope") {
+                        showsDiagnostics = true
+                    }
                     if let openWithoutICloud {
                         Button("Open Without iCloud", action: openWithoutICloud)
                     }
@@ -24,6 +29,12 @@ struct CookleStartupView: View {
             } else {
                 ProgressView("Loading Cookle")
                     .progressViewStyle(.circular)
+            }
+        }
+        .sheet(isPresented: $showsDiagnostics) {
+            NavigationStack {
+                CookleDiagnosticsView()
+                    .toolbar { CloseButton() }
             }
         }
         .frame(

@@ -16,8 +16,14 @@ public enum CookleRouteOutcome {
     case search(query: String?)
     /// Opens the settings root screen.
     case settings
+    /// Opens notification permission and delivery preferences.
+    case settingsNotifications
     /// Opens the subscription section inside settings.
     case settingsSubscription
     /// Opens the license section inside settings.
     case settingsLicense
+    /// Opens the list of current announcements.
+    case settingsAnnouncements
+    /// Opens the published announcement identified by its stable ID.
+    case settingsAnnouncement(String)
 }

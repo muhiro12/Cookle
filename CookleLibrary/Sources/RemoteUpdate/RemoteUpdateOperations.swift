@@ -7,6 +7,8 @@ import Observation
 @MainActor
 @Observable
 public final class RemoteUpdateOperations {
+    private static let announcementLifetime: TimeInterval = 86_400
+
     /// The latest diagnostic snapshot; reading it does not renew retained evidence.
     public var evaluation: MHRemoteUpdateEvaluation? {
         adapter.evaluation
@@ -27,6 +29,11 @@ public final class RemoteUpdateOperations {
     /// Uses one package-owned controller for this app environment.
     public init(controller: MHRemoteUpdateController) {
         adapter = .init(controller: controller)
+    }
+
+    /// Keeps delivered announcements visible for one day from their original fetch.
+    public static func makeAnnouncementStore() -> MHAnnouncementStore {
+        .init(maximumAge: announcementLifetime)
     }
 
     /// Restores and refreshes evidence at startup and foreground transitions.
