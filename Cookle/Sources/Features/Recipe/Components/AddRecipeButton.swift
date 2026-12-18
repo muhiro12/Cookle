@@ -19,7 +19,7 @@ struct AddRecipeButton: View {
         Group {
             if #available(iOS 26.0, *), showsDraftMenu {
                 Menu {
-                    ForEach(RecipeDraftSource.allCases.filter(\.isAvailable)) { source in
+                    ForEach(RecipeDraftSource.allCases.filter { $0 != .mealPlanning && $0.isAvailable }) { source in
                         Button {
                             beginRegistration(source: source)
                         } label: {

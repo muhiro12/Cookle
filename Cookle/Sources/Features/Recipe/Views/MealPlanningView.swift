@@ -15,7 +15,6 @@ struct MealPlanningView: View {
     }
 
     let model: RecipeFormModel
-    var onDraftReady: (() -> Void)?
 
     @Environment(\.modelContext)
     private var context
@@ -53,7 +52,7 @@ struct MealPlanningView: View {
                         model: model,
                         source: .generation,
                         mealPlan: request,
-                        onInferenceApplied: finishDraft
+                        onInferenceApplied: dismiss.callAsFunction
                     )
                 }
                 .navigationDestination(for: Recipe.ID.self) { identifier in
@@ -295,14 +294,6 @@ private extension MealPlanningView {
             .padding(Layout.bubbleInset)
             .background(.quaternary, in: .rect(cornerRadius: Layout.bubbleRadius))
             .frame(maxWidth: .infinity, alignment: .trailing)
-    }
-
-    func finishDraft() {
-        if let onDraftReady {
-            onDraftReady()
-        } else {
-            dismiss()
-        }
     }
 
     func review(_ dish: String) {

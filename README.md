@@ -21,7 +21,7 @@ starts from the previous released candidate.
   ingredients, steps, categories, servings, timings, and notes.
 - Tap Add Recipe to open the editor directly. On iOS 26 and later, use
   Recipe Tools in the editor. Press and hold a standalone Add Recipe button
-  for shortcuts to the same tools.
+  for shortcuts to import or generate a recipe draft.
 - Cooking diary that organizes breakfasts, lunches, and dinners per day so you
   can reflect on what you prepared.
 - Dedicated photo gallery that separates imported images from Image Playground
@@ -76,8 +76,8 @@ starts from the previous released candidate.
   status, and generated ingredients, amounts, steps, heating and storage
   instructions require review. Generation instructions prioritize food safety
   over unsafe timing or storage requests. The feature does not occupy a tab.
-- Plan a Meal opens a temporary conversation from Diary, Add Recipe, or Recipe
-  Tools. The same conversation can revisit a meal logged together, suggest a
+- Plan a Meal is available only in Recipe Tools in the recipe editor.
+  The temporary conversation can revisit a meal logged together, suggest a
   fresh menu, or pair a favorite main with a new side.
   With “Use My Recipes and Diary” enabled, the planner can draw on selected
   saved recipe names, ingredients, servings and cooking times, plus recent meal

@@ -11,7 +11,6 @@ struct DiaryRecipeInspirationSection: View {
 
     var body: some View {
         MHGroupedRows {
-            DiaryMealPlanningButton()
             if recipes.isEmpty {
                 AddRecipeButton()
             } else {
