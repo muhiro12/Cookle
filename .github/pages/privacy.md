@@ -1,7 +1,7 @@
 # Privacy Policy
 
 This privacy policy applies to Cookle on iPhone, iPad, and Apple Watch,
-including its widgets.
+including its widgets and share extension.
 
 ## Data You Store in Cookle
 
@@ -12,6 +12,27 @@ account through Apple's CloudKit services.
 
 The developer does not operate a separate server that receives your recipes,
 diary entries, photos, or cooking data.
+
+### Recipe viewing history and Apple Watch
+
+Starting with Cookle 4.6, each recipe stores how often you open it and when
+you last viewed it. Cookle uses this information to sort recipes and help you
+return to them. This history is included in recipe library exports, even
+without photos, and can sync with your recipes when iCloud sync is enabled.
+
+Your iPhone can send recently viewed recipes to your paired Apple Watch.
+The watch keeps a local copy of recipe names, ingredients, steps, and notes
+so you can read them offline. It can continue to show the last copy until
+it receives an update from your iPhone.
+
+### Text you share with Cookle
+
+When you share selected text from another app to Cookle, the share extension
+processes it on your device to preview a recipe. It does not send this text
+to Private Cloud Compute. You can edit the draft before saving. Only when
+you choose Create does the extension save the recipe to the local library
+it shares with Cookle. The saved recipe can then sync through iCloud if
+you have enabled sync.
 
 ## Photos and Recipe Assistance
 
@@ -61,17 +82,20 @@ website and may load its embedded third-party resources. Those providers receive
 normal web requests and handle them under their own privacy policies. Cookle uses
 a nonpersistent web browsing data store for this flow.
 
-### Recipe processing in Cookle 4.4 and 4.5
+### Recipe processing in the main app
 
 In Cookle 4.4, text extraction runs on your device. When you ask Cookle to
 create a recipe idea from ingredients or preferences, your request and Cookle's
 processing instructions are sent to Apple's Private Cloud Compute.
 
-In Cookle 4.5, you can review and edit recipe text before creating a draft.
+Starting with Cookle 4.5, you can review and edit recipe text before
+creating a draft.
 For text from a photo, a website, or the clipboard, on-device processing is
-selected by default. For recipe ideas from ingredients or preferences, Private
-Cloud Compute is selected by default on supported systems running iOS 27 or
-later. On those systems, you can choose the method before each request.
+selected by default. For recipe ideas from ingredients or preferences, Cookle
+prefers Private Cloud Compute on supported systems running iOS 27 or later.
+In Cookle 4.6, if that method is unavailable when you open the form, Cookle
+selects the on-device model when available. You can choose among available
+methods before each request.
 
 When you choose this device, the recipe text or cooking request is processed
 locally. When you use Apple's Private Cloud Compute, Cookle sends the recipe
@@ -106,6 +130,13 @@ you can review and edit the request, including the conversation, and choose
 the processing method before creating a draft. You choose whether to save
 the resulting recipe.
 
+## Diagnostics
+
+Cookle keeps diagnostic information on your device, including warnings,
+events related to opening Settings, and crash or hang reports when available.
+Diagnostic Mode records additional events. You can review the report before
+choosing whether and with whom to share it.
+
 ## Data Export
 
 You can export recipes, cooking diary entries, and photos as a Cookle backup to
@@ -132,8 +163,8 @@ collect personal information from children under 13.
 This policy may be updated from time to time. Updates are published on this
 page.
 
-The previous policy was effective September 30, 2026. Cookle 4.5 introduces
-the option to choose the processing method for each recipe request.
+This update describes recipe viewing history, Apple Watch, shared text,
+meal planning, and diagnostics in Cookle 4.6.
 
 ## Contact
 
