@@ -9,11 +9,11 @@ import Foundation
 import SwiftData
 
 /// Persisted day-level meal log that groups recipes and notes for one calendar date.
-public typealias Diary = CookleSchemaV2.Diary
+public typealias Diary = CurrentCookleSchema.Diary
 
 // SwiftData macros require explicit public access on the model declaration.
 // swiftlint:disable:next extension_access_modifier
-extension CookleSchemaV2 {
+extension CurrentCookleSchema {
     /// Current persistent model.
     @Model
     nonisolated public final class Diary {

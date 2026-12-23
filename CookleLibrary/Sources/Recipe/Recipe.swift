@@ -9,11 +9,11 @@ import Foundation
 import SwiftData
 
 /// Persisted recipe aggregate with ordered child rows and diary backlinks.
-public typealias Recipe = CookleSchemaV2.Recipe
+public typealias Recipe = CurrentCookleSchema.Recipe
 
 // SwiftData macros require explicit public access on the model declaration.
 // swiftlint:disable:next extension_access_modifier
-extension CookleSchemaV2 {
+extension CurrentCookleSchema {
     /// Current persistent model.
     @Model
     nonisolated public final class Recipe {

@@ -2,16 +2,17 @@
 
 ## Decision
 
-Preserve the eight released model declarations in `CookleSchemaV1`. The
-public model aliases now select V2, which adds recipe reading history. App
-release numbers are independent of database schema versions.
+Preserve the eight released model declarations in `CookleSchemaV1`.
+`CurrentCookleSchema` selects V2, which adds recipe reading history. The live
+model declarations, public model aliases and `CookleMigrationPlan.currentSchema`
+all use this alias. App release numbers are independent of database schema versions.
 
-`CookleMigrationPlan.currentSchema` selects the destination explicitly. When a
-stored declaration changes, add a new version with its own model definitions,
-retain the old declarations, update the aliases and destination, and add the
-required ordered migration stages. Never edit a historical stored declaration
-in place. Preserve the persisted encoding of `DiaryObjectType` and photo source
-identifiers as part of this contract.
+When a stored declaration changes, freeze the outgoing model definitions under
+their concrete version before switching `CurrentCookleSchema` to the new version.
+Keep concrete versions in the migration history and ordered stages so that
+changing the alias cannot retarget an earlier stage. Never edit a historical
+stored declaration in place. Preserve the persisted encoding of `DiaryObjectType`
+and photo source identifiers as part of this contract.
 
 ## Container ownership
 

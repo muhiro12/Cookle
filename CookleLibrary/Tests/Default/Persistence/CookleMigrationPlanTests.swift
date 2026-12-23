@@ -33,14 +33,16 @@ struct CookleMigrationPlanTests {
     }
 
     @Test
-    func the_current_schema_includes_recipe_reading_history() {
-        // `ModelContainerFactory` builds `Schema(versionedSchema:)` from
-        // `currentSchema`; this pins that the resulting schema is the current
-        // one rather than whatever happens to sit first in the array.
-        let selected = Schema(versionedSchema: CookleMigrationPlan.currentSchema)
-        let current = Schema(versionedSchema: CookleSchemaV2.self)
-        #expect(selected.version == current.version)
-        #expect(selected.entities.map(\.name).sorted() == current.entities.map(\.name).sorted())
+    func migration_destination_uses_the_public_model_types() {
+        // Historical models share the same entity names, so compare Swift types.
+        let models: [any PersistentModel.Type] = [
+            Diary.self, DiaryObject.self, Photo.self, PhotoObject.self,
+            Recipe.self, Category.self, Ingredient.self, IngredientObject.self
+        ]
+        let destination = CookleMigrationPlan.currentSchema
+        #expect(ObjectIdentifier(destination) == ObjectIdentifier(CurrentCookleSchema.self))
+        #expect(destination.models.count == models.count)
+        #expect(Set(destination.models.map(ObjectIdentifier.init)) == Set(models.map(ObjectIdentifier.init)))
     }
 }
 

@@ -9,11 +9,11 @@ import Foundation
 import SwiftData
 
 /// Persisted ordered reference to a shared photo asset.
-public typealias PhotoObject = CookleSchemaV2.PhotoObject
+public typealias PhotoObject = CurrentCookleSchema.PhotoObject
 
 // SwiftData macros require explicit public access on the model declaration.
 // swiftlint:disable:next extension_access_modifier
-extension CookleSchemaV2 {
+extension CurrentCookleSchema {
     /// Current persistent model.
     @Model
     nonisolated public final class PhotoObject: SubObject {

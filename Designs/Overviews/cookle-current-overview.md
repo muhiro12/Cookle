@@ -415,9 +415,9 @@ Important modeling choices:
   parent-owned disposable rows, while root and shared records default to
   conservative retention unless a delete surface explicitly says otherwise.
 - Timestamps are stored on all primary and sub-object records.
-- The eight model definitions belong to `CookleSchemaV1` (`1.0.0`), with public
-  aliases preserving the existing model names. `currentSchema` selects the
-  destination independently of the app release number.
+- `CurrentCookleSchema` selects `CookleSchemaV2` (`2.0.0`) for the eight live
+  models, their public aliases and the migration destination. The schema
+  version is independent of the app release number.
 
 ## Persistence
 

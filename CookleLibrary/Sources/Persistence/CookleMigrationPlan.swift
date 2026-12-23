@@ -1,10 +1,13 @@
 import SwiftData
 
+/// Schema that owns the live model declarations and their public aliases.
+public typealias CurrentCookleSchema = CookleSchemaV2
+
 /// Ordered history of Cookle's persistent schemas.
 public enum CookleMigrationPlan: SchemaMigrationPlan {
     /// Schema used by all current app and extension containers.
     public static var currentSchema: any VersionedSchema.Type {
-        CookleSchemaV2.self
+        CurrentCookleSchema.self
     }
 
     public static var schemas: [any VersionedSchema.Type] {
