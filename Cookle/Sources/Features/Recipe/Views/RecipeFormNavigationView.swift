@@ -1,17 +1,13 @@
 import SwiftUI
 
 struct RecipeFormNavigationView: View {
-    private let model: RecipeFormModel
+    let model: RecipeFormModel
 
     var body: some View {
         NavigationStack {
             RecipeFormView(model: model)
         }
         .environment(model.recipe)
-    }
-
-    init(model: RecipeFormModel) {
-        self.model = model
     }
 }
 

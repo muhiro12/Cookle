@@ -13,6 +13,7 @@ final class NotificationService: NSObject {
         static let testSuggestionDelay: TimeInterval = 1
     }
 
+    let remoteConfiguration: RemoteConfigurationService
     let routeInbox: MHObservableDeepLinkInbox
     let notificationCenter = UNUserNotificationCenter.current()
     let composer = RecipeSuggestionNotificationComposer()
@@ -22,6 +23,12 @@ final class NotificationService: NSObject {
 
     private var lifecycleSynchronizationTask: Task<Void, Never>?
     private var isLifecycleSynchronizationPending = false
+
+    var openedAnnouncementRequestIDs = Set<String>()
+    var announcementRevision = 0
+    var announcementDeparture: CookleAnnouncementReminder?
+    var announcementDeliveryTask: Task<Void, Never>?
+    var announcementBackgroundTask = UIBackgroundTaskIdentifier.invalid
 
     let recordsUsage: Bool
     var usageObservers = Set<AnyCancellable>()
@@ -35,6 +42,7 @@ final class NotificationService: NSObject {
     init(
         modelContainer: ModelContainer,
         routeInbox: MHObservableDeepLinkInbox,
+        remoteConfiguration: RemoteConfigurationService,
         syncLogger: MHLogger,
         routeLogger: MHLogger,
         recordsUsage: Bool = true
@@ -45,6 +53,7 @@ final class NotificationService: NSObject {
                 from: CooklePreferences.string(for: \.adaptiveRecipeSuggestionState)
             ) ?? .init()
             : .init()
+        self.remoteConfiguration = remoteConfiguration
         self.routeInbox = routeInbox
         self.syncLogger = syncLogger
         self.routeLogger = routeLogger
@@ -53,10 +62,8 @@ final class NotificationService: NSObject {
             logger: syncLogger
         )
         super.init()
-        if handlesNotificationResponses {
-            notificationCenter.delegate = self
-        }
         if deliversSuggestions {
+            notificationCenter.delegate = self
             registerNotificationCategories()
         }
         if recordsUsage {
@@ -237,13 +244,6 @@ extension NotificationService {
         @unknown default:
             return false
         }
-    }
-
-    func registerNotificationCategories() {
-        MHNotificationOrchestrator.registerCategories(
-            [NotificationConstants.suggestionCategoryDescriptor],
-            center: notificationCenter
-        )
     }
 
     func syncSuggestions() async {

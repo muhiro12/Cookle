@@ -90,7 +90,9 @@ extension CookleDataArchiveService {
                 },
                 note: recipe.note,
                 createdTimestamp: recipe.createdTimestamp,
-                modifiedTimestamp: recipe.modifiedTimestamp
+                modifiedTimestamp: recipe.modifiedTimestamp,
+                viewCount: recipe.viewCount,
+                lastViewedTimestamp: recipe.lastViewedTimestamp
             )
         }
     }

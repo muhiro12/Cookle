@@ -15,7 +15,7 @@ struct CookleSampleStoreTests {
         #expect(configuration.cloudKitContainerIdentifier == nil)
         #expect(samples.recipes.isEmpty)
         #expect(samples.diaries.isEmpty)
-        #expect(CookleSampleProfile.empty.cookingSnapshot() == nil)
+        #expect(CookleSampleProfile.empty.watchRecipe() == nil)
         #expect(try DiagnosticRecordCounts.read(container: samples.container).isEmpty)
     }
 
@@ -58,11 +58,12 @@ struct CookleSampleStoreTests {
         let locale = Locale(identifier: "ja")
         let samples = try CookleSampleStore.make(baseDate: baseDate, profile: .longText, locale: locale)
         let recipe = try #require(samples.recipes.first)
-        let snapshot = try #require(CookleSampleProfile.longText.cookingSnapshot(startedAt: baseDate, locale: locale))
+        let snapshot = try #require(CookleSampleProfile.longText.watchRecipe(updatedAt: baseDate, locale: locale))
         #expect(snapshot.recipeID == "sample-spaghettiCarbonara")
-        #expect(snapshot.recipeName == recipe.name)
+        #expect(snapshot.title == recipe.name)
         #expect(snapshot.steps == recipe.steps)
-        #expect(snapshot.suggestedTimerMinutes == 8)
+        #expect(snapshot.note == recipe.note)
+        #expect(snapshot.ingredients.count == recipe.ingredientObjects?.count)
         #expect(snapshot.updatedAt == baseDate)
         #expect(recipe.note.contains("\n\n"))
     }

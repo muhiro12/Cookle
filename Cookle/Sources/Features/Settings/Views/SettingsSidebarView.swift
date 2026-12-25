@@ -3,7 +3,6 @@ import MHUI
 import SwiftData
 import SwiftUI
 import TipKit
-import UIKit
 
 struct SettingsSidebarView: View {
     private let model: SettingsScreenModel
@@ -15,17 +14,17 @@ struct SettingsSidebarView: View {
     private var context
     @Environment(\.isPresented)
     private var isPresented
-    @Environment(\.openURL)
-    private var openURL
-    @Environment(NotificationService.self)
-    private var notificationService
     @Environment(CookleTipController.self)
     private var tipController
+    @Environment(CookleAppLogging.self)
+    private var logging
     @Environment(SettingsActionService.self)
     private var settingsActionService
 
     @AppStorage(\.isSubscribeOn)
     private var isSubscribeOn
+    @AppStorage(\.usesSimpleAppearance)
+    private var usesSimpleAppearance
     @AppStorage(\.isICloudOn)
     private var isICloudOn
     @AppStorage(\.recipeSuggestionNotificationMode, default: "adaptive")
@@ -38,14 +37,14 @@ struct SettingsSidebarView: View {
     private let shortcutsTip = ShortcutsTip()
 
     var body: some View {
-        @Bindable var model = model
-
         settingsList
             .cookleTopLevelNavigationChrome("Settings")
             .toolbar {
                 ToolbarItem {
                     if isPresented {
-                        CloseButton()
+                        CloseButton {
+                            logging.recordSettings(.closeActivated)
+                        }
                     }
                 }
             }
@@ -55,89 +54,60 @@ struct SettingsSidebarView: View {
                 settingsActionService: settingsActionService,
                 isICloudEnabled: context.container.isICloudSyncEnabled
             )
-            .alert(
-                Text("Cannot Complete Settings Action"),
-                isPresented: isErrorPresentedBinding
-            ) {
-                Button("OK", role: .cancel) {
-                    model.errorMessage = nil
-                }
-            } message: {
-                Text(model.errorMessage ?? "")
-            }
-            .task {
-                await model.prepareNotificationSettings(
-                    settingsActionService: settingsActionService
-                )
-                refreshTipEligibility()
-            }
-            .task {
-                await model.observeDailySuggestionTipEligibility(
-                    dailySuggestionTip
-                )
-            }
-            .task {
-                await model.observeSubscriptionTipEligibility(
-                    subscriptionTip
-                )
-            }
-            .task {
-                await model.observeShortcutsTipEligibility(
-                    shortcutsTip
-                )
-            }
-            .onChange(of: suggestionMode) {
-                refreshTipEligibility()
-            }
-            .onChange(of: isSubscribeOn) {
-                refreshTipEligibility()
-            }
             .onChange(of: content) {
                 if content == .subscription {
                     tipController.donateDidOpenSubscription()
                 }
             }
             .onAppear {
-                refreshTipEligibility()
+                tipController.startObservingSettingsTipsIfNeeded()
             }
     }
 
     var settingsList: some View {
-        List(selection: $content) {
-            subscriptionSection
-            iCloudSection
-            notificationSection
-            SettingsDataManagementSection(
-                model: model,
-                modelContainer: context.container,
-                settingsActionService: settingsActionService,
-                isICloudEnabled: context.container.isICloudSyncEnabled
-            )
-            generalSection
-            ShortcutsLinkSection(
-                tip: currentSettingsTip(
-                    for: shortcutsTip,
-                    isEligible: shouldShowShortcutsTip
+        ActiveAnnouncements { _, unreadCount in
+            List(selection: $content) {
+                Section {
+                    NavigationLink(value: SettingsContent.announcements) {
+                        Text("Announcements")
+                    }
+                    .badge(unreadCount)
+                    .tag(SettingsContent.announcements)
+                    if shouldShowDailySuggestionTip {
+                        TipView(dailySuggestionTip)
+                    }
+                    NavigationLink(value: SettingsContent.notifications) {
+                        Text("Notifications")
+                    }
+                    Toggle("Simple Appearance", isOn: $usesSimpleAppearance)
+                }
+                subscriptionSection
+                iCloudSection
+                SettingsDataManagementSection(
+                    model: model,
+                    modelContainer: context.container,
+                    settingsActionService: settingsActionService,
+                    isICloudEnabled: context.container.isICloudSyncEnabled
                 )
-            )
+                generalSection
+                ShortcutsLinkSection(
+                    tip: shouldShowShortcutsTip ? shortcutsTip : nil
+                )
+            }
+            // A custom row background obscures the system's selected-row fill.
+            .mhListChrome(.native, background: sidebarBackground)
         }
-        // A custom row background obscures the system's selected-row fill.
-        .mhListChrome(.native, background: sidebarBackground)
     }
 
     @ViewBuilder var subscriptionSection: some View {
         if !isSubscribeOn {
             Section {
+                if shouldShowSubscriptionTip {
+                    TipView(subscriptionTip)
+                }
                 NavigationLink(value: SettingsContent.subscription) {
                     Text("Subscription")
                 }
-                .cooklePopoverTip(
-                    currentSettingsTip(
-                        for: subscriptionTip,
-                        isEligible: shouldShowSubscriptionTip
-                    ),
-                    arrowEdge: .top
-                )
             }
         }
     }
@@ -154,16 +124,6 @@ struct SettingsSidebarView: View {
             isICloudConfigured: context.container.isICloudSyncEnabled
         )
         #endif
-    }
-
-    var notificationSection: some View {
-        SettingsRecipeSuggestionsSection(
-            model: model,
-            tip: currentSettingsTip(
-                for: dailySuggestionTip,
-                isEligible: shouldShowDailySuggestionTip
-            )
-        )
     }
 
     var generalSection: some View {
@@ -183,12 +143,21 @@ struct SettingsSidebarView: View {
             Button("Show tips again") {
                 do {
                     try tipController.resetTips()
-                    refreshTipEligibility()
                 } catch {
                     model.errorMessage = error.localizedDescription
                 }
             }
+        } footer: {
+            Text("Version \(appVersion) (Build \(buildNumber))")
         }
+    }
+
+    private var appVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
+    }
+
+    private var buildNumber: String {
+        Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "—"
     }
 
     init(
@@ -202,61 +171,19 @@ struct SettingsSidebarView: View {
 
 private extension SettingsSidebarView {
     var shouldShowDailySuggestionTip: Bool {
-        suggestionMode == RecipeSuggestionNotificationMode.off.rawValue && model.isDailySuggestionTipEligible
+        suggestionMode == RecipeSuggestionNotificationMode.off.rawValue && tipController.isDailySuggestionTipEligible
     }
 
     var shouldShowSubscriptionTip: Bool {
         isSubscribeOn == false
             && shouldShowDailySuggestionTip == false
-            && model.isSubscriptionTipEligible
+            && tipController.isSubscriptionTipEligible
     }
 
     var shouldShowShortcutsTip: Bool {
         shouldShowDailySuggestionTip == false
             && shouldShowSubscriptionTip == false
-            && model.isShortcutsTipEligible
-    }
-
-    var isErrorPresentedBinding: Binding<Bool> {
-        .init(
-            get: {
-                model.errorMessage != nil
-            },
-            set: { isPresented in
-                if isPresented == false {
-                    model.errorMessage = nil
-                }
-            }
-        )
-    }
-
-    func refreshTipEligibility() {
-        model.refreshTipEligibility(
-            dailySuggestionTip: dailySuggestionTip,
-            subscriptionTip: subscriptionTip,
-            shortcutsTip: shortcutsTip
-        )
-    }
-
-    func currentSettingsTip<T: Tip>(
-        for tip: T,
-        isEligible: Bool
-    ) -> (any Tip)? {
-        guard isEligible else {
-            return nil
-        }
-
-        return model.currentTip(
-            for: tip,
-            context: .init(
-                dailySuggestionTipID: dailySuggestionTip.id,
-                subscriptionTipID: subscriptionTip.id,
-                shortcutsTipID: shortcutsTip.id,
-                shouldShowDailySuggestionTip: shouldShowDailySuggestionTip,
-                shouldShowSubscriptionTip: shouldShowSubscriptionTip,
-                shouldShowShortcutsTip: shouldShowShortcutsTip
-            )
-        )
+            && tipController.isShortcutsTipEligible
     }
 }
 

@@ -15,9 +15,11 @@ struct DiaryView: View {
 
     @Binding private var recipe: Recipe?
 
+    @State private var editingDiary: Diary?
+
     var body: some View {
         List(selection: $recipe) {
-            MHContainerContent {
+            CookleSelectionRows {
                 mealSections
                 noteSection
                 datesSection
@@ -25,10 +27,14 @@ struct DiaryView: View {
             }
         }
         .mhListChrome(.content)
+        .sheet(item: $editingDiary) { diary in
+            DiaryFormNavigationView()
+                .environment(diary)
+        }
         .navigationTitle(diary.date.formatted(.dateTime.year().month().day().weekday()))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                EditDiaryButton()
+                editButton
             }
         }
     }
@@ -75,9 +81,15 @@ struct DiaryView: View {
         }
     }
 
+    var editButton: some View {
+        EditDiaryButton {
+            editingDiary = diary
+        }
+    }
+
     var actionSection: some View {
         Section {
-            EditDiaryButton()
+            editButton
             DeleteDiaryButton()
         }
     }

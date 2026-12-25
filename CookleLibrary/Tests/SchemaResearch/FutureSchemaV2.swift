@@ -2,7 +2,7 @@
 import Foundation
 import SwiftData
 
-/// A schema Cookle has never released, standing in for a future version.
+/// A synthetic extension of V1 used to preserve the historical downgrade observation.
 ///
 /// Declared at file scope because a `@Model` class cannot sit two levels deep
 /// inside the test type.

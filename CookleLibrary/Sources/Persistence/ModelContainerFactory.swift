@@ -19,7 +19,19 @@ public enum ModelContainerFactory {
         cloudKitDatabase: ModelConfiguration.CloudKitDatabase,
         logger: MHLogger? = nil
     ) throws -> ModelContainer {
-        try makeAppContainer(
+        #if os(iOS)
+        if let access = try? ShareRecipeStoreAccess.production() {
+            return try access.prepareAppStore {
+                try makeAppContainer(
+                    legacyURL: Database.legacyURL,
+                    currentURL: Database.url,
+                    cloudKitDatabase: cloudKitDatabase,
+                    logger: logger
+                )
+            }
+        }
+        #endif
+        return try makeAppContainer(
             legacyURL: Database.legacyURL,
             currentURL: Database.url,
             cloudKitDatabase: cloudKitDatabase,
@@ -162,8 +174,8 @@ public enum ModelContainerFactory {
                     "duration_ms": durationMilliseconds(
                         since: validationStartedAt
                     ).description,
-                    "error_type": String(describing: type(of: error)),
-                    "error": error.localizedDescription
+                    "error_domain": (error as NSError).domain,
+                    "error_code": (error as NSError).code.description
                 ]
                 .merging(metadata) { _, newValue in
                     newValue

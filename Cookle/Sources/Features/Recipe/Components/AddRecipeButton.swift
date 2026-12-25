@@ -13,16 +13,13 @@ struct AddRecipeButton: View {
     @Environment(RecipeFormPresenter.self)
     private var recipeFormPresenter
 
-    private let action: (() -> Void)?
+    private let showsDraftMenu: Bool
 
     var body: some View {
         Group {
-            if #available(iOS 26.0, *), action == nil {
+            if #available(iOS 26.0, *), showsDraftMenu {
                 Menu {
-                    Button("Enter Manually", systemImage: "pencil") {
-                        beginRegistration()
-                    }
-                    ForEach(RecipeDraftSource.allCases.filter(\.isAvailable)) { source in
+                    ForEach(RecipeDraftSource.allCases.filter { $0 != .mealPlanning && $0.isAvailable }) { source in
                         Button {
                             beginRegistration(source: source)
                         } label: {
@@ -31,6 +28,8 @@ struct AddRecipeButton: View {
                     }
                 } label: {
                     buttonLabel
+                } primaryAction: {
+                    beginRegistration()
                 }
             } else {
                 Button {
@@ -46,8 +45,8 @@ struct AddRecipeButton: View {
         Label("Add Recipe", systemImage: "document.badge.plus")
     }
 
-    init(action: (() -> Void)? = nil) {
-        self.action = action
+    init(showsDraftMenu: Bool = true) {
+        self.showsDraftMenu = showsDraftMenu
     }
 }
 
@@ -55,14 +54,10 @@ private extension AddRecipeButton {
     func beginRegistration(source: RecipeDraftSource? = nil) {
         let logger = logging.logger(category: "UIAction", source: #fileID)
         logger.info("add recipe button tapped")
-        if let action {
-            action()
-        } else {
-            recipeFormPresenter.present(
-                .create,
-                draftSource: source
-            )
-        }
+        recipeFormPresenter.present(
+            .create,
+            draftSource: source
+        )
     }
 }
 

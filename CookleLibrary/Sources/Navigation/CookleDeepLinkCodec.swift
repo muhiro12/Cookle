@@ -1,24 +1,23 @@
 import MHPlatformCore
 
 enum CookleDeepLinkCodec {
-    static let shared = make()
+    static let shared = MHDeepLinkCodec<CookleRoute>(configuration: .strict(
+        customScheme: CookleRouteURLDefaults.customScheme,
+        universalLinkHost: CookleRouteURLDefaults.universalLinkHost,
+        universalLinkPathPrefix: CookleRouteURLDefaults.universalLinkPathPrefix
+    ))
 
-    static func make(
+    static func compatible(
         host: String = CookleRouteURLDefaults.universalLinkHost,
-        allowedUniversalLinkHosts: Set<String> = [
-            CookleRouteURLDefaults.universalLinkHost
-        ],
-        appPathPrefix: String = CookleRouteURLDefaults.universalLinkPathPrefix,
-        preferredTransport: MHDeepLinkTransport = .universalLink
+        allowedUniversalLinkHosts: Set<String> = CookleRouteParser.universalLinkHosts,
+        appPathPrefix: String = CookleRouteURLDefaults.universalLinkPathPrefix
     ) -> MHDeepLinkCodec<CookleRoute> {
-        .init(
-            configuration: .init(
-                customScheme: CookleRouteURLDefaults.customScheme,
-                preferredUniversalLinkHost: host,
-                allowedUniversalLinkHosts: allowedUniversalLinkHosts,
-                universalLinkPathPrefix: appPathPrefix,
-                preferredTransport: preferredTransport
-            )
-        )
+        .init(configuration: .init(
+            customScheme: CookleRouteURLDefaults.customScheme,
+            preferredUniversalLinkHost: host,
+            allowedUniversalLinkHosts: allowedUniversalLinkHosts,
+            universalLinkPathPrefix: appPathPrefix,
+            preferredTransport: .universalLink
+        ))
     }
 }

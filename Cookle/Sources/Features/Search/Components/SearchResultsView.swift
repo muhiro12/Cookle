@@ -29,7 +29,7 @@ struct SearchResultsView: View {
 
     private var resultList: some View {
         List(selection: $selection) {
-            MHContainerContent {
+            CookleSelectionRows {
                 ForEach(sortedRecipes) { recipe in
                     NavigationLink(value: recipe) {
                         RecipeLabel()
@@ -39,7 +39,7 @@ struct SearchResultsView: View {
                 }
             }
         }
-        .mhListChrome(.content)
+        .mhListChrome(.content, background: .native)
     }
 
     private var sortedRecipes: [Recipe] {

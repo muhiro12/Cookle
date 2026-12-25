@@ -9,12 +9,12 @@ import Foundation
 import SwiftData
 
 /// Persisted photo asset that can be shared across recipe photo rows.
-public typealias Photo = CookleSchemaV1.Photo
+public typealias Photo = CurrentCookleSchema.Photo
 
 // SwiftData macros require explicit public access on the model declaration.
 // swiftlint:disable:next extension_access_modifier
-extension CookleSchemaV1 {
-    /// Frozen V1 model; evolve stored properties in a new schema version.
+extension CurrentCookleSchema {
+    /// Current persistent model.
     @Model
     nonisolated public final class Photo {
         /// Binary image data stored for the asset.

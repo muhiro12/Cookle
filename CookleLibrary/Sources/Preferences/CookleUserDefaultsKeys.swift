@@ -4,9 +4,15 @@ import Foundation
 public enum CookleUserDefaultsKeys {
     /// Keys stored in the standard app domain.
     public enum Standard: String, CaseIterable, Sendable {
+        case announcementNotifications = "R3aK8nTx"
+        case pendingAnnouncementReminder = "W2hM8sR4"
+        case notifiedAnnouncementIDs = "U5xP2bQm"
+        case readAnnouncementIDs = "C7uF3mQa"
         case isSubscribeOn = "qWeRty12"
+        case usesSimpleAppearance = "p7Jm3Vx8"
         case isICloudOn = "AO9Yo1cC"
         case isDailyRecipeSuggestionNotificationOn = "m9Pq2Ls4"
+        case lastEnabledRecipeSuggestionMode = "s8Kp6Dn3"
         case recipeSuggestionNotificationMode = "d4Hw9Cs6"
         case adaptiveRecipeSuggestionState = "b8Nm4Qp2"
         case dailyRecipeSuggestionHour = "r5Vn8Kt1"
@@ -15,9 +21,6 @@ public enum CookleUserDefaultsKeys {
         case lastLaunchedAppVersion = "s9Kp4Ld2"
         case diaryFormSnapshot = "W6yH1nRu"
         case recipeFormSnapshot = "E8kP5sZa"
-        case activeCookingSessionSnapshot = "R8pL2mQx"
-        case cookingSessionState = "C5sY2nWe"
-        case recentRecipeIDs = "H3rE6cNt"
         case recentRecipeCatalog = "K7wT4cRb"
         case preferenceMigrationState = "N3dR7vXc"
         case detachedObjectCleanupCompleted = "G6rK4mTp"
@@ -29,7 +32,6 @@ public enum CookleUserDefaultsKeys {
 
     /// Keys stored in the shared app-group suite.
     public enum AppGroup: String, CaseIterable, Sendable {
-        case lastOpenedRecipeID = "zxcXvb12"
         case pendingIntentDeepLinkURL = "L2nV8qRs"
     }
 

@@ -7,13 +7,12 @@ struct ShortcutsLinkSection: View {
 
     var body: some View {
         Section {
+            if let tip {
+                TipView(tip)
+            }
             ShortcutsLink()
                 .shortcutsLinkStyle(.automaticOutline)
                 .frame(maxWidth: .infinity)
-                .cooklePopoverTip(
-                    tip,
-                    arrowEdge: .top
-                )
                 .listRowBackground(EmptyView())
         }
     }

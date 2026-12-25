@@ -8,6 +8,30 @@ import Testing
 struct CookleRouteExecutorTests {
     let context: ModelContext = makeTestContext()
 
+    @Test
+    func notificationURLResolvesToThePublishedAnnouncementID() throws {
+        let id = "recipe #1/2"
+        let url = CookleDeepLinkURLBuilder.preferredURL(for: .settingsAnnouncement(id))
+        let route = try #require(CookleRouteParser.parse(url: url))
+        let outcome = try CookleRouteExecutor.execute(route: route, context: context)
+        guard case .settingsAnnouncement(let resolvedID) = outcome else {
+            Issue.record("Expected an announcement destination.")
+            return
+        }
+        #expect(resolvedID == id)
+    }
+
+    @Test
+    func notificationSettingsURLResolvesToDeliveryPreferences() throws {
+        let url = CookleDeepLinkURLBuilder.preferredURL(for: .settingsNotifications)
+        let route = try #require(CookleRouteParser.parse(url: url))
+        let outcome = try CookleRouteExecutor.execute(route: route, context: context)
+        guard case .settingsNotifications = outcome else {
+            Issue.record("Expected notification settings.")
+            return
+        }
+    }
+
     @Test("Resolves diary date route to diary detail")
     func executeResolvesDiaryDateRoute() throws {
         let calendar = Calendar.current
@@ -50,6 +74,9 @@ struct CookleRouteExecutorTests {
              .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncements,
+             .settingsAnnouncement,
+             .settingsNotifications,
              .settingsLicense,
              .tagCategory,
              .tagIngredient:
@@ -73,6 +100,9 @@ struct CookleRouteExecutorTests {
              .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncements,
+             .settingsAnnouncement,
+             .settingsNotifications,
              .settingsLicense,
              .tagCategory,
              .tagIngredient:
@@ -115,6 +145,9 @@ struct CookleRouteExecutorTests {
              .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncements,
+             .settingsAnnouncement,
+             .settingsNotifications,
              .settingsLicense,
              .tagCategory,
              .tagIngredient:
@@ -138,6 +171,9 @@ struct CookleRouteExecutorTests {
              .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncements,
+             .settingsAnnouncement,
+             .settingsNotifications,
              .settingsLicense,
              .tagCategory,
              .tagIngredient:
@@ -161,6 +197,9 @@ struct CookleRouteExecutorTests {
              .recipe,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncements,
+             .settingsAnnouncement,
+             .settingsNotifications,
              .settingsLicense,
              .tagCategory,
              .tagIngredient:
@@ -184,6 +223,9 @@ struct CookleRouteExecutorTests {
              .recipe,
              .search,
              .settings,
+             .settingsAnnouncements,
+             .settingsAnnouncement,
+             .settingsNotifications,
              .settingsLicense,
              .tagCategory,
              .tagIngredient:

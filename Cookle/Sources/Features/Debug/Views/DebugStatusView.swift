@@ -19,6 +19,15 @@ struct DebugStatusView: View {
     var body: some View {
         List {
             MHContainerContent {
+                #if !DEBUG
+                Section {
+                    NavigationLink {
+                        CookleDiagnosticsView()
+                    } label: {
+                        Label("Diagnostics", systemImage: "stethoscope")
+                    }
+                }
+                #endif
                 statusSection
                 recordsSection
             }

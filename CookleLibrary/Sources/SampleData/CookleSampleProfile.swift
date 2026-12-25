@@ -16,21 +16,23 @@ public enum CookleSampleProfile: String, CaseIterable, Sendable {
     /// Default reference time for repeatable capture and automated verification.
     public static let captureReferenceDate = Date(timeIntervalSince1970: captureReferenceTimestamp)
 
-    /// Starts the primary sample recipe without a SwiftData store.
-    public func cookingSnapshot(
-        startedAt: Date = captureReferenceDate,
+    /// Prepares the primary Watch recipe without a SwiftData store.
+    public func watchRecipe(
+        updatedAt: Date = captureReferenceDate,
         locale: Locale? = nil
-    ) -> CookingSessionSnapshot? {
+    ) -> RecentRecipe? {
         guard self != .empty else {
             return nil
         }
         let id = SampleRecipeID.spaghettiCarbonara
         let definition = id.definition(profile: self, locale: locale)
-        return RecentRecipe(
+        return .init(
             recipeID: "sample-\(id.rawValue)",
             title: definition.name,
             steps: definition.steps,
-            updatedAt: startedAt
-        ).startingSnapshot(startedAt: startedAt)
+            updatedAt: updatedAt,
+            ingredients: definition.ingredients.map { [$0.ingredient, $0.amount].joined(separator: "  ") },
+            note: definition.note
+        )
     }
 }

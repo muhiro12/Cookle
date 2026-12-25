@@ -172,7 +172,9 @@ private extension CookleDataImportApplier {
         Recipe.restore(
             context: context,
             content: try content(of: record),
-            timestamps: .init(created: record.createdTimestamp, modified: record.modifiedTimestamp)
+            timestamps: .init(created: record.createdTimestamp, modified: record.modifiedTimestamp),
+            viewCount: record.viewCount,
+            lastViewedTimestamp: record.lastViewedTimestamp
         )
     }
 

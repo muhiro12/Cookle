@@ -5,6 +5,26 @@ import Testing
 struct RecipeSuggestionNotificationModeTests {
     private typealias Key = CookleUserDefaultsKeys.Standard
 
+    @Test(arguments: [RecipeSuggestionNotificationMode.fixed, .adaptive])
+    func pauseAndResumePreserveTimingAcrossLaunches(mode: RecipeSuggestionNotificationMode) throws {
+        let domain = "CookleSuggestionToggleTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: domain))
+        defer { defaults.removePersistentDomain(forName: domain) }
+        let modeKey = Key.recipeSuggestionNotificationMode.rawValue
+        defaults.set(mode.rawValue, forKey: modeKey)
+        defaults.set(19, forKey: Key.dailyRecipeSuggestionHour.rawValue)
+        defaults.set(45, forKey: Key.dailyRecipeSuggestionMinute.rawValue)
+
+        CooklePreferences.setRecipeSuggestionsEnabled(false, in: defaults)
+        let restarted = try #require(UserDefaults(suiteName: domain))
+        #expect(restarted.string(forKey: modeKey) == "off")
+        CooklePreferences.setRecipeSuggestionsEnabled(false, in: restarted)
+        CooklePreferences.setRecipeSuggestionsEnabled(true, in: restarted)
+        #expect(restarted.string(forKey: modeKey) == mode.rawValue)
+        #expect(restarted.integer(forKey: Key.dailyRecipeSuggestionHour.rawValue) == 19)
+        #expect(restarted.integer(forKey: Key.dailyRecipeSuggestionMinute.rawValue) == 45)
+    }
+
     @Test
     func migration_usesPersistentLegacyChoiceAndVersion() {
         #expect(RecipeSuggestionNotificationMode.migratedValue(from: [:]) == .adaptive)

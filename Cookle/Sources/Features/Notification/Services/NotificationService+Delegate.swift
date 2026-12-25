@@ -1,3 +1,4 @@
+import MHPlatform
 import UserNotifications
 
 nonisolated private struct NotificationResponseDelivery: @unchecked Sendable {
@@ -14,6 +15,17 @@ extension NotificationService: UNUserNotificationCenterDelegate {
             return []
         }
         let identifier = notification.request.identifier
+        if identifier == CookleNotificationIdentifiers.announcementReminder {
+            let deadline = notification.request.content.userInfo[ReminderPayload.deadline] as? Double
+            await suppressForegroundReminder(deadline: deadline)
+            return []
+        }
+        let prefix = CookleNotificationIdentifiers.announcementIdentifierPrefix
+        if identifier.hasPrefix(prefix) {
+            let id = String(identifier.dropFirst(prefix.count))
+            await remoteConfiguration.announcements.releaseNotificationReservation(for: id)
+            return []
+        }
         let isSuggestion = CookleNotificationIdentifiers.isScheduledSuggestionIdentifier(identifier)
         if isSuggestion {
             let hasUsedMeal = await hasUsedCurrentMealToday()
@@ -41,13 +53,17 @@ extension NotificationService: UNUserNotificationCenterDelegate {
             if Self.opensApp(delivery.response) {
                 recordNotificationOpen(deliveredAt: delivery.response.notification.date)
             }
-            await handleNotificationResponse(delivery.response)
+            if Self.isAnnouncement(delivery.response) {
+                await openAnnouncement(delivery.response)
+            } else {
+                await handleNotificationResponse(delivery.response)
+            }
         }
     }
 
     nonisolated func userNotificationCenter(_: UNUserNotificationCenter,
                                             openSettingsFor _: UNNotification?) {
-        let settingsURL = CookleDeepLinkURLBuilder.preferredURL(for: .settings)
+        let settingsURL = CookleDeepLinkURLBuilder.preferredURL(for: .settingsNotifications)
         Task { @MainActor in
             routeLogger.info(
                 "notification settings route requested",
@@ -69,22 +85,11 @@ extension NotificationService {
         #endif
     }
 
-    nonisolated var handlesNotificationResponses: Bool {
-        #if DEBUG
-        deliversSuggestions || CookleCaptureEnvironment.usesTimerDelivery
-        #else
-        true
-        #endif
-    }
-
     nonisolated private static func handlesNotificationRequest(_ request: UNNotificationRequest) -> Bool {
         #if DEBUG
         if CookleCaptureEnvironment.isEnabled {
             let identifier = request.identifier
             let contentKind = request.content.userInfo[NotificationConstants.contentKindUserInfoKey] as? String
-            if CookleNotificationIdentifiers.isCookingTimer(identifier: identifier, contentKind: contentKind) {
-                return CookleCaptureEnvironment.usesTimerDelivery
-            }
             return CookleCaptureEnvironment.usesSuggestionDelivery
                 && CookleNotificationIdentifiers.isManagedSuggestion(identifier: identifier, contentKind: contentKind)
         }
@@ -98,6 +103,13 @@ extension NotificationService {
         }
         return response.actionIdentifier == UNNotificationDefaultActionIdentifier
             || response.actionIdentifier == CookleNotificationIdentifiers.browseRecipesActionIdentifier
+    }
+
+    func registerNotificationCategories() {
+        MHNotificationOrchestrator.registerCategories(
+            [NotificationConstants.suggestionCategoryDescriptor],
+            center: notificationCenter
+        )
     }
 
     private func hasUsedCurrentMealToday() -> Bool {

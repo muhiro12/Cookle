@@ -88,23 +88,38 @@ swift package --package-path Tools/Release plugin \
 Confirm the version, attached build, review state, and release timing against
 App Store Connect. Read-only status does not prove write access.
 
-For a new Cookle version, first confirm that the exact version does not already
-exist. Then inspect the read-only creation plan:
+## Reuse or create the target version
+
+If the target version already exists, reuse it and preserve its configured
+release method and any scheduled date while updating notes or selecting a build.
+
+If the target version is absent, run `release-status` for Cookle's most
+recently released iOS version. Pass its release method explicitly when creating
+the new version. Apogee defaults to manual release when the flag is omitted.
+
+| Previous release method | Arguments for the new version |
+| --- | --- |
+| Manual | `--release-type MANUAL` |
+| Automatic after approval | `--release-type AFTER_APPROVAL` |
+| Scheduled | `--release-type SCHEDULED --earliest-release-date "$RELEASE_DATE"` |
+
+For scheduled release, ask the owner for the new date, time, and time zone.
+Set `RELEASE_DATE` to that future timestamp in ISO 8601 format with its UTC
+offset. For example, if the previous release was automatic after approval,
+inspect the creation plan with:
 
 ```sh
 export RELEASE_VERSION="ACTUAL_NEW_VERSION"
 swift package --package-path Tools/Release plugin \
   --allow-network-connections all apogee create-version \
   --app-id 6483363226 --platform IOS --version "$RELEASE_VERSION" \
-  --dry-run
+  --release-type AFTER_APPROVAL --dry-run
 ```
 
-After the plan and release decision are approved, replace `--dry-run` with
-`--apply`. Apogee creates only a manual-release version resource and verifies it
-by reading it back. It does not update metadata, attach a build, submit for
-review, or publish the version. If apply times out or verification fails, run
-`release-status` and inspect App Store Connect before retrying; creation is not
-automatically retried or rolled back.
+Once version preparation is approved, repeat the reviewed command with
+`--apply` in place of `--dry-run`. Read back the new version's release method
+and any scheduled date. If creation times out or verification fails, check
+`release-status` for the target version before retrying.
 
 Before changing metadata, save a fresh read-only snapshot to a new private file:
 
@@ -143,9 +158,90 @@ a nonzero exit status. Check the exit status, `schemaVersion`, result kind,
 command, mode, and target before consuming it. An apply can fail after a remote
 write, so empty standard output is never evidence that nothing changed.
 
-Build attachment and review submission are separate release decisions. Record
-the exact candidate commit, Cloud toolchain/build, tests, signed archive,
+## Select the build for review
+
+1. Review the changes and release risks from the last public release through
+   the exact candidate commit on `develop`, including the
+   [compatibility review](#compatibility-review). After an authorized push,
+   confirm that remote `develop` points to the recorded candidate SHA.
+2. Reuse an Xcode Cloud build for that SHA if available, or start one for it.
+   Confirm that tests and the signed archive succeeded and that App Store
+   Connect offers the resulting build for the target version.
+3. Attach that build to the target version. Read back the version, build
+   number, release method, any scheduled date, and review state. Record them
+   alongside the candidate SHA and Cloud build.
+4. If the candidate changes, review the updated release diff and risks,
+   refresh localized notes as needed, and repeat the build checks and
+   selection for the new SHA.
+
+Submit for review only after a separate decision. Record the Cloud toolchain,
 TestFlight checks, metadata, and remaining product gates before submission.
+
+## Compatibility review
+
+Start from the actual published source tag and the recorded candidate SHA. Use
+the full release diff and highlight changes that affect existing records,
+exports, saved Shortcuts, preferences, or links. Set `released` and
+`candidate` to those revisions before inspecting these contract paths:
+
+```sh
+git diff --name-status "$released" "$candidate" -- \
+  ':(glob)**/Intents/**' \
+  CookleLibrary/Sources/Persistence/ \
+  CookleLibrary/Sources/Preferences/ \
+  CookleLibrary/Sources/Navigation/ \
+  CookleLibrary/Sources/DataManagement/
+```
+
+Paths below are relative to `CookleLibrary/Sources/` unless stated otherwise.
+
+| Contract | Review first |
+| --- | --- |
+| Saved Shortcuts and App Intents | App and feature `Intents/` directories in app and Widget targets: identifiers, parameters, results, and effects. |
+| Existing stores | `Persistence/CookleSchemaV*.swift`, `CookleMigrationPlan.swift`, container setup, and migration code. |
+| Saved settings | `Preferences/`: keys, descriptors, domains, defaults, migration, and sync choices. |
+| Existing links | `Navigation/`: route encoding, parsing, execution, and persisted model identity. |
+| Portable files | `DataManagement/`: distinguish file representation, transfer decisions, and other maintenance as described below. |
+
+Within `DataManagement/`, consider these responsibilities separately:
+
+- **Format and supported readers:** `CookleDataArchive*` package, manifest,
+  schema/version and scope definitions, codecs, resource checks, and validation,
+  plus `CookleRecordsDocument.swift`. Check older files as well as new output.
+- **Transfer decisions:** `CookleDataImport*`, `CookleDataReplacement*`,
+  archive service restore/export implementations, and
+  `DataMaintenanceOperations.swift`. Review matching, reviewed selections,
+  replacement, diary references, and photo bytes, source, display order, and
+  unlinked assets. Records-only transfers must be reviewed separately from
+  complete backups, especially for existing photo placements.
+- **Other maintenance and diagnostics:** for example,
+  `DiagnosticRecordCounts.swift`, `DiagnosticOperations.swift`, and
+  `DevelopmentSampleOperations.swift`. A read-only count or diagnostic
+  presentation change need not be treated as a file format decision. Review
+  shared call sites and persisted effects before excluding a change.
+
+For evidence, inspect the relevant tests below `CookleLibrary/Tests/Default/`,
+including `DataManagement/ReleasedExportImportTests.swift`,
+`DataManagement/ArchivePhotoFidelityTests.swift`,
+`DataManagement/DiaryRecipeImportIdentityTests.swift`, the
+`Fixtures/Cookle-4.2.cookle` archive, and applicable persistence, preference,
+and navigation tests. Inspect the full diff for changes outside these paths,
+such as shared Recipe and Diary mutation behavior, model fields, external
+dependency updates, App Entities, and app or extension route handling.
+
+The published `4.4` to `4.5` diff, for example, leaves the package manifest
+type unchanged but changes photo preservation for records-only imports and
+diary review/application. It adds released-file and matching tests. In the
+`4.3` to `4.4` diff, the new diagnostic count helper can be examined apart
+from the added development sample insertion operation and preference changes.
+
+Record affected contracts, consequences for existing data and saved workflows,
+relevant verification, and remaining gaps in the release review. A successful
+decode or unchanged manifest does not by itself establish semantic fidelity.
+Unchanged paths do not establish compatibility outside the inventory.
+
+## Other release operations
+
 Treat screenshot updates and version-setting writes as separate release
 decisions. Follow Apogee's dry-run, private recovery, and read-back requirements
 before applying them. Apogee uses Apple's App Asset Library for production
@@ -180,7 +276,7 @@ newer SwiftData schema.
 
 Debug builds can open production screens with isolated sample content by setting
 `COOKLE_CAPTURE_MODE=1`. The capture assembly uses an in-memory store, disables
-CloudKit, cooking-session persistence, Watch synchronization, and runtime service
+CloudKit, Watch synchronization, and runtime service
 startup, and loads the shared localized fixtures. See the
 [sample data guide](../../Designs/Architecture/sample-data.md) for the profiles
 and their supported scenarios.
@@ -188,7 +284,7 @@ and their supported scenarios.
 Capture starts with a fresh preference domain for sorting, drafts, and recipe
 history. Normal startup preference migration, logging history, and TipKit setup
 are skipped. Real notification delivery is reserved for explicitly opted-in
-QA runs. Timer delivery, suggestion delivery, and Watch synchronization keep
+QA runs. Suggestion delivery and Watch synchronization keep
 their dedicated state for cold launches during those runs.
 
 - `COOKLE_CAPTURE_PHOTO_DIRECTORY`: absolute path to the repository's `.Resources`
@@ -198,22 +294,14 @@ their dedicated state for cold launches during those runs.
 - `COOKLE_CAPTURE_PROFILE`: `ordinary` (default), `empty`, `longText`, or
   `largeLibrary`. The legacy `COOKLE_CAPTURE_EMPTY_STORE=1` selects `empty`.
 - `COOKLE_CAPTURE_SCREEN`: `diary`, `diaryDetail`, `diaryDetailWithRecipe`,
-  `recipe`, `recipeDetail`, `recipeForm`, `cooking`, `photo`, `search`, or
+  `recipe`, `recipeDetail`, `recipeForm`, `photo`, `search`, or
   `dataImport`. `diaryDetail` selects only the diary, so a compact iPhone layout shows the diary entry;
   `diaryDetailWithRecipe` also selects a recipe for the iPad three-column layout.
-  `recipeForm` opens the recipe edit sheet over the recipe detail. `cooking`
-  starts a session for the first sample recipe and opens the cooking screen over
-  the recipe detail.
+  `recipeForm` opens the recipe edit sheet over the recipe detail.
 
-The Watch app reads the same `COOKLE_CAPTURE_MODE=1` switch and replaces its
-WatchConnectivity session with a fixed cooking session.
-
-- `COOKLE_CAPTURE_SCREEN`: `cookingStep`, `cookingTimers`, or `cookingEmpty`.
-  `cookingTimers` starts scrolled to the quick timers and step navigation.
-- `COOKLE_CAPTURE_SNAPSHOT`: Optional JSON `CookingSessionSnapshot` in the
-  companion payload format. When omitted, the Watch uses the shared primary
-  recipe and honors `COOKLE_CAPTURE_PROFILE` and `COOKLE_CAPTURE_BASE_DATE`.
-  `cookingEmpty` or the `empty` profile shows an inactive session.
+Watch capture uses the same `COOKLE_CAPTURE_MODE=1` switch. The recent
+recipe list contains the primary localized recipe for the selected profile.
+Choose `longText` to exercise scrolling or `empty` for the empty state.
 
 Use a dedicated Simulator. Set its system language and region as well as the
 app language; iPad status-bar dates follow the system settings. With `simctl`,

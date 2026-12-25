@@ -3,13 +3,7 @@ import Foundation
 import SwiftData
 import Testing
 
-// A replacement inserts every record anew rather than updating in place, so anything
-// holding a reference from before it — an open detail screen, a route, a
-// cooking session snapshot — is pointing at something that no longer exists.
-//
-// `CookingSessionSnapshot.recipeID` is a stable identifier string, so these
-// tests measure whether such a reference survives a replacement that contains the
-// very same recipe. It does not, and that is what a surface has to handle.
+// Reimporting the same content allocates new store identifiers.
 @MainActor
 struct ReplacementInvalidationTests {
     private typealias Support = CookleDataArchivePackageTestSupport
@@ -123,20 +117,5 @@ private extension ReplacementInvalidationTests {
     enum Value {
         static let servingSize = 1
         static let cookingTimeMinutes = 10
-    }
-
-    func withDiskStore(_ body: (URL) throws -> Void) throws {
-        let directory = try persistentTestDirectory(fileManager: .default)
-        try body(directory.appendingPathComponent("store.sqlite"))
-    }
-
-    func makeContext(at url: URL) throws -> ModelContext {
-        let container = try ModelContainerFactory.makeModelContainer(
-            url: url,
-            cloudKitDatabase: .none
-        )
-        let context = ModelContext(container)
-        context.autosaveEnabled = false
-        return context
     }
 }

@@ -1,4 +1,5 @@
 import AppIntents
+import CookleLibrary
 import Foundation
 import MHPlatform
 import SwiftData
@@ -7,7 +8,9 @@ import SwiftUI
 @MainActor
 @Observable
 final class CookleAppBootstrapModel {
-    private enum StartupConstants {
+    nonisolated private enum StartupConstants {
+        static let storeTimeoutSeconds = 2
+        static let storeRetryMilliseconds = 50
         static let millisecondsPerSecond: TimeInterval = 1_000
     }
 
@@ -18,7 +21,7 @@ final class CookleAppBootstrapModel {
     }
     private(set) var failureMessage: String?
 
-    private let logging: CookleAppLogging
+    let logging: CookleAppLogging
     private let liveStoreLoader = LiveStoreLoader()
     @ObservationIgnored private weak var notificationAppDelegate: CookleNotificationAppDelegate?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
@@ -39,7 +42,7 @@ final class CookleAppBootstrapModel {
         let startupLogger = makeLogger(
             category: "AppStartup"
         )
-        startupLogger.notice("app startup began")
+        logging.recordStartup()
 
         let startupStartedAt = Date.timeIntervalSinceReferenceDate
 
@@ -75,11 +78,12 @@ final class CookleAppBootstrapModel {
                 startupStartedAt: startupStartedAt,
                 startupLogger: startupLogger
             )
+        } catch ShareRecipeStoreAccess.Failure.busy {
+            loadTask = Task { [weak self] in
+                await self?.loadAssembly(isICloudOn: isICloudOn)
+            }
         } catch {
-            handleStartupFailure(
-                error,
-                startupLogger: startupLogger
-            )
+            handleStartupFailure(error, startupLogger: startupLogger)
         }
     }
 
@@ -104,12 +108,19 @@ private extension CookleAppBootstrapModel {
         func open(
             cloudKitDatabase: ModelConfiguration.CloudKitDatabase,
             logger: MHLogger
-        ) throws -> ModelContainer {
-            try Task.checkCancellation()
-            return try CookleAppAssemblyFactory.prepareLiveModelContainer(
-                cloudKitDatabase: cloudKitDatabase,
-                logger: logger
-            )
+        ) async throws -> ModelContainer {
+            let deadline = ContinuousClock.now + .seconds(StartupConstants.storeTimeoutSeconds)
+            while true {
+                try Task.checkCancellation()
+                do {
+                    return try CookleAppAssemblyFactory.prepareLiveModelContainer(
+                        cloudKitDatabase: cloudKitDatabase,
+                        logger: logger
+                    )
+                } catch ShareRecipeStoreAccess.Failure.busy where ContinuousClock.now < deadline {
+                    try await Task.sleep(for: .milliseconds(StartupConstants.storeRetryMilliseconds))
+                }
+            }
         }
     }
 
@@ -143,7 +154,7 @@ private extension CookleAppBootstrapModel {
         let startupLogger = makeLogger(
             category: "AppStartup"
         )
-        startupLogger.notice("app startup began")
+        logging.recordStartup()
 
         let startupStartedAt = Date.timeIntervalSinceReferenceDate
 
@@ -230,9 +241,6 @@ private extension CookleAppBootstrapModel {
                 count += report.report.removedStorageKeys.count
             }
         var metadata: [String: String] = [
-            "migration_outcome": String(
-                describing: lifecycleOutcome.migrationOutcome
-            ),
             "removed_key_count": removedKeyCount.description,
             "cleanup_report_count": lifecycleOutcome.cleanupReports.count.description,
             "cleanup_domains": lifecycleOutcome.cleanupReports
@@ -245,18 +253,18 @@ private extension CookleAppBootstrapModel {
                 .joined(separator: "|")
         ]
 
-        let removedKeys = lifecycleOutcome.cleanupReports
-            .flatMap { report in
-                report.report.removedStorageKeys.map { storageKey in
-                    "\(report.domainName):\(storageKey)"
-                }
-            }
-            .sorted()
-        if removedKeys.isEmpty == false {
-            metadata["removed_keys"] = removedKeys.joined(separator: "|")
-        }
-
         let message = "preference lifecycle finished in \(Self.durationMilliseconds(since: startedAt)) ms"
+        switch lifecycleOutcome.migrationOutcome {
+        case .succeeded:
+            metadata["migration_outcome"] = "succeeded"
+        case let .failed(error, failedStepID, _, _):
+            metadata["migration_outcome"] = "failed"
+            metadata["failed_step"] = failedStepID
+            metadata["error_domain"] = (error as NSError).domain
+            metadata["error_code"] = (error as NSError).code.description
+            startupLogger.error(message, metadata: metadata)
+            return
+        }
         if removedKeyCount > .zero {
             startupLogger.warning(
                 message,
@@ -314,6 +322,9 @@ private extension CookleAppBootstrapModel {
         startupLogger: MHLogger
     ) {
         appAssembly = assembly
+        #if !DEBUG
+        assembly.services.remoteConfigurationService.registerShareWriter(container: assembly.modelContainer)
+        #endif
         #if DEBUG
         if !CookleCaptureConfiguration.isEnabled {
             CookleShortcuts.updateAppShortcutParameters()
@@ -334,8 +345,8 @@ private extension CookleAppBootstrapModel {
         startupLogger.error(
             "app startup failed",
             metadata: [
-                "error_type": String(describing: type(of: error)),
-                "error": error.localizedDescription
+                "error_domain": (error as NSError).domain,
+                "error_code": (error as NSError).code.description
             ]
         )
     }
@@ -375,7 +386,10 @@ private extension CookleAppBootstrapModel {
         // A registration that captures the container keeps its CloudKit stack
         // alive even while the scene no longer uses it.
         AppDependencyManager.shared.add { @MainActor [weak self] () async throws -> Value in
-            guard let self, let appAssembly else {
+            if self?.appAssembly == nil {
+                await self?.loadTask?.value
+            }
+            guard let appAssembly = self?.appAssembly else {
                 throw CookleMutationWorkflow.MutationError.storeUnavailable
             }
             return value(appAssembly)

@@ -2,6 +2,8 @@ import MHPlatform
 import SwiftUI
 
 struct MainView: View {
+    @Environment(\.scenePhase)
+    private var scenePhase
     @Environment(RemoteConfigurationService.self)
     private var remoteConfigurationService
     @Environment(MainNavigationModel.self)
@@ -30,11 +32,16 @@ struct MainView: View {
             ingredientRecipeSelection: $navigationModel.selectedIngredientRecipe,
             incomingSearchQuery: $navigationModel.incomingSearchQuery
         )
-        .sheet(isPresented: $navigationModel.isSettingsPresented) {
+        .sheet(isPresented: $navigationModel.isSettingsPresented, onDismiss: settingsDidDismiss) {
             SettingsNavigationView(
                 incomingSelection: $navigationModel.incomingSettingsSelection
             )
             .recipeFormPresentationHost()
+            .task(id: scenePhase) {
+                if scenePhase == .active {
+                    await logging.measureSettingsResponsiveness()
+                }
+            }
         }
         // Keep unsaved recipe drafts above navigation containers so resizing
         // and destination changes preserve the active editor.
@@ -79,6 +86,10 @@ private extension MainView {
                 }
             }
         )
+    }
+
+    func settingsDidDismiss() {
+        logging.recordSettings(.dismissed)
     }
 
     func handleRouteParseFailureIfNeeded() {

@@ -4,9 +4,6 @@ import SwiftData
 import Testing
 
 /// Shared fixtures for the rollback persistence suites.
-///
-/// The suites are split by domain to keep each file readable, so the disk-store
-/// scaffolding they both need lives here rather than in either one.
 @MainActor
 protocol MutationRollbackTestSupport {}
 
@@ -16,23 +13,6 @@ extension MutationRollbackTestSupport {
         Date(
             timeIntervalSinceReferenceDate: MutationRollbackValues.dayReference
         )
-    }
-
-    func withDiskStore(_ body: (URL) throws -> Void) throws {
-        let directory = try persistentTestDirectory(fileManager: .default)
-        try body(directory.appendingPathComponent("store.sqlite"))
-    }
-
-    func makeContext(at url: URL) throws -> ModelContext {
-        let container = try ModelContainerFactory.makeModelContainer(
-            url: url,
-            cloudKitDatabase: .none
-        )
-        let context = ModelContext(container)
-        // Autosave would defeat the point: rollback can only prove anything
-        // while the mutation is still uncommitted.
-        context.autosaveEnabled = false
-        return context
     }
 
     func seedPhotographedRecipe(context: ModelContext) throws {

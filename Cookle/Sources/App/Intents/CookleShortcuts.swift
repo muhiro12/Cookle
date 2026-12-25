@@ -45,8 +45,8 @@ struct CookleShortcuts: AppShortcutsProvider {
             intent: ShowLastOpenedRecipeIntent(),
             phrases: [
                 "Show last opened recipe in \(.applicationName)",
-                "Continue my last recipe with \(.applicationName)",
-                "Resume cooking in \(.applicationName)"
+                "Show my last recipe again in \(.applicationName)",
+                "Show the recipe I just viewed in \(.applicationName)"
             ],
             shortTitle: "Show Last Opened Recipe",
             systemImageName: "clock"

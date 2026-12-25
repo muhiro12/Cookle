@@ -5,21 +5,37 @@ enum RecipeDraftSource: CaseIterable, Identifiable {
     case photo
     case website
     case generation
+    case mealPlanning
 
     var id: Self {
         self
     }
 
-    var recommendedMethod: RecipeProcessingMethod {
-        if #available(iOS 27.0, *), self == .generation {
-            return .privateCloudCompute
+    @available(iOS 26.0, *)
+    var processingAvailability: RecipeProcessingAvailability {
+        let purpose: RecipeProcessingAvailability.Purpose = switch self {
+        case .generation:
+            .generation
+        case .mealPlanning:
+            .mealPlanning
+        case .text, .photo, .website:
+            .extraction
         }
-        return .onDevice
+        return .init(
+            purpose: purpose,
+            onDevice: RecipeProcessingMethod.onDevice.modelAvailability,
+            privateCloudCompute: RecipeProcessingMethod.privateCloudCompute.modelAvailability
+        )
+    }
+
+    @available(iOS 26.0, *)
+    var recommendedMethod: RecipeProcessingMethod? {
+        processingAvailability.recommendedMethod
     }
 
     var isAvailable: Bool {
         switch self {
-        case .generation:
+        case .generation, .mealPlanning:
             if #available(iOS 26.0, *) {
                 RecipeProcessingMethod.onDevice.isModelAvailable
                     || RecipeProcessingMethod.privateCloudCompute.isModelAvailable
@@ -35,6 +51,8 @@ enum RecipeDraftSource: CaseIterable, Identifiable {
 
     var title: LocalizedStringKey {
         switch self {
+        case .mealPlanning:
+            "Plan a Meal"
         case .generation:
             "Create Recipe Draft with AI"
         case .text:
@@ -48,6 +66,8 @@ enum RecipeDraftSource: CaseIterable, Identifiable {
 
     var systemImage: String {
         switch self {
+        case .mealPlanning:
+            "bubble.left.and.bubble.right"
         case .generation:
             "sparkles"
         case .text:
@@ -57,14 +77,5 @@ enum RecipeDraftSource: CaseIterable, Identifiable {
         case .website:
             "link"
         }
-    }
-
-    @available(iOS 26.0, *)
-    func unavailableReason(for method: RecipeProcessingMethod) -> RecipeModelInferenceError? {
-        // Import can still extract source-grounded fields locally without the model.
-        if self != .generation, method == .onDevice {
-            return nil
-        }
-        return method.unavailableReason
     }
 }

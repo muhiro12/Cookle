@@ -2,7 +2,7 @@ import CookleLibrary
 import Foundation
 
 enum PhotoDeleteCopy {
-    static func title(for _: Photo) -> String {
+    static var title: String {
         String(localized: "Delete Photo")
     }
 

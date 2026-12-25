@@ -3,10 +3,52 @@ import MHPlatformCore
 
 /// App-owned preference descriptors used by Cookle targets.
 public extension MHPreferenceDescriptors {
+    /// Whether this device may deliver announcement notifications.
+    var announcementNotifications: MHBoolPreferenceDescriptor {
+        .init(
+            storageKey: CookleUserDefaultsKeys.Standard.announcementNotifications.rawValue,
+            defaultSelection: CooklePreferenceDomains.standard,
+            default: true
+        )
+    }
+
+    /// The accepted local request to reconcile when the app is next active.
+    var pendingAnnouncementReminder: MHCodablePreferenceDescriptor<CookleAnnouncementReminder> {
+        .init(
+            storageKey: CookleUserDefaultsKeys.Standard.pendingAnnouncementReminder.rawValue,
+            defaultSelection: CooklePreferenceDomains.standard
+        )
+    }
+
+    /// Announcements whose notification opportunity has been used on this device.
+    var notifiedAnnouncementIDs: MHCodablePreferenceDescriptor<Set<String>> {
+        .init(
+            storageKey: CookleUserDefaultsKeys.Standard.notifiedAnnouncementIDs.rawValue,
+            defaultSelection: CooklePreferenceDomains.standard
+        )
+    }
+
+    /// Published announcements whose bodies have appeared on this device.
+    var readAnnouncementIDs: MHCodablePreferenceDescriptor<Set<String>> {
+        .init(
+            storageKey: CookleUserDefaultsKeys.Standard.readAnnouncementIDs.rawValue,
+            defaultSelection: CooklePreferenceDomains.standard
+        )
+    }
+
     /// Subscription entitlement mirror stored in the standard app domain.
     var isSubscribeOn: MHBoolPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.isSubscribeOn.rawValue,
+            defaultSelection: CooklePreferenceDomains.standard,
+            default: false
+        )
+    }
+
+    /// Whether the main app uses simpler lists, forms, and actions on this device.
+    var usesSimpleAppearance: MHBoolPreferenceDescriptor {
+        .init(
+            storageKey: CookleUserDefaultsKeys.Standard.usesSimpleAppearance.rawValue,
             defaultSelection: CooklePreferenceDomains.standard,
             default: false
         )
@@ -34,6 +76,14 @@ public extension MHPreferenceDescriptors {
     var recipeSuggestionNotificationMode: MHStringPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.recipeSuggestionNotificationMode.rawValue,
+            defaultSelection: CooklePreferenceDomains.suggestions
+        )
+    }
+
+    /// Timing to restore when recipe suggestions are turned back on.
+    var lastEnabledRecipeSuggestionMode: MHStringPreferenceDescriptor {
+        .init(
+            storageKey: CookleUserDefaultsKeys.Standard.lastEnabledRecipeSuggestionMode.rawValue,
             defaultSelection: CooklePreferenceDomains.suggestions
         )
     }
@@ -73,42 +123,10 @@ public extension MHPreferenceDescriptors {
         )
     }
 
-    /// Last opened recipe identifier shared with widgets and intents.
-    var lastOpenedRecipeID: MHStringPreferenceDescriptor {
-        .init(
-            storageKey: CookleUserDefaultsKeys.AppGroup.lastOpenedRecipeID.rawValue,
-            defaultSelection: CooklePreferenceDomains.shared
-        )
-    }
-
     /// Last launched app version stored in the standard app domain.
     var lastLaunchedAppVersion: MHStringPreferenceDescriptor {
         .init(
             storageKey: CookleUserDefaultsKeys.Standard.lastLaunchedAppVersion.rawValue,
-            defaultSelection: CooklePreferenceDomains.standard
-        )
-    }
-
-    /// Active cooking session snapshot stored in the standard app domain.
-    var activeCookingSessionSnapshot: MHStringPreferenceDescriptor {
-        .init(
-            storageKey: CookleUserDefaultsKeys.Standard.activeCookingSessionSnapshot.rawValue,
-            defaultSelection: CooklePreferenceDomains.standard
-        )
-    }
-
-    /// Durable cooking session sync state stored in the standard app domain.
-    var cookingSessionState: MHStringPreferenceDescriptor {
-        .init(
-            storageKey: CookleUserDefaultsKeys.Standard.cookingSessionState.rawValue,
-            defaultSelection: CooklePreferenceDomains.standard
-        )
-    }
-
-    /// Recently opened recipe identifiers used to prepare the Watch catalog.
-    var recentRecipeIDs: MHStringPreferenceDescriptor {
-        .init(
-            storageKey: CookleUserDefaultsKeys.Standard.recentRecipeIDs.rawValue,
             defaultSelection: CooklePreferenceDomains.standard
         )
     }

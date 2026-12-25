@@ -6,6 +6,8 @@ struct SettingsNavigationView: View {
     @Environment(\.horizontalSizeClass)
     private var horizontalSizeClass
 
+    @Environment(CookleAppLogging.self)
+    private var logging
     @Environment(MHAppRuntime.self)
     private var appRuntime
     @Environment(\.modelContext)
@@ -38,6 +40,9 @@ struct SettingsNavigationView: View {
         } detail: {
             detailView(for: selection)
         }
+        .onAppear {
+            logging.recordSettings(.appeared, horizontalSizeClass: horizontalSizeClass)
+        }
         .task {
             applyInitialCompactColumnIfNeeded()
             applyIncomingSelectionIfNeeded()
@@ -59,6 +64,16 @@ struct SettingsNavigationView: View {
         .onChange(of: appRuntime.premiumStatus) {
             completeSubscriptionIfNeeded()
         }
+        .alert(
+            Text("Cannot Complete Settings Action"),
+            isPresented: isErrorPresentedBinding
+        ) {
+            Button("OK", role: .cancel) {
+                model.errorMessage = nil
+            }
+        } message: {
+            Text(model.errorMessage ?? "")
+        }
         .dataImport(
             model: model,
             modelContainer: context.container,
@@ -75,10 +90,26 @@ struct SettingsNavigationView: View {
 }
 
 private extension SettingsNavigationView {
+    var isErrorPresentedBinding: Binding<Bool> {
+        .init(
+            get: {
+                model.errorMessage != nil
+            },
+            set: { isPresented in
+                if isPresented == false {
+                    model.errorMessage = nil
+                }
+            }
+        )
+    }
+
     var sidebarSelection: Binding<SettingsContent?> {
         .init(
             get: {
-                selection
+                if case .announcement = selection {
+                    return .announcements
+                }
+                return selection
             },
             set: { content in
                 selection = content
@@ -100,6 +131,12 @@ private extension SettingsNavigationView {
     @ViewBuilder
     func detailView(for selection: SettingsContent?) -> some View {
         switch selection {
+        case let .announcement(id):
+            RemoteAnnouncementsView(selectedID: id)
+        case .announcements:
+            RemoteAnnouncementsView()
+        case .notifications:
+            SettingsNotificationsView(model: model)
         case .subscription:
             StoreListView()
         case .advanced:

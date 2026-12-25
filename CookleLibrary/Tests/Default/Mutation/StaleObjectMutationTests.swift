@@ -80,21 +80,6 @@ private extension StaleObjectMutationTests {
         static let cookingTimeMinutes = 10
     }
 
-    func withDiskStore(_ body: (URL) throws -> Void) throws {
-        let directory = try persistentTestDirectory(fileManager: .default)
-        try body(directory.appendingPathComponent("store.sqlite"))
-    }
-
-    func makeContext(at url: URL) throws -> ModelContext {
-        let container = try ModelContainerFactory.makeModelContainer(
-            url: url,
-            cloudKitDatabase: .none
-        )
-        let context = ModelContext(container)
-        context.autosaveEnabled = false
-        return context
-    }
-
     func makeRecipe(context: ModelContext, name: String) -> Recipe {
         Recipe.create(
             context: context,

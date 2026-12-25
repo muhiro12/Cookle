@@ -115,7 +115,7 @@ struct CookleDataImportDiaryTests {
     func a_failed_save_rolls_back_every_change(usesDiskStore: Bool) throws {
         let directory = try persistentTestDirectory(fileManager: .default)
         let url = directory.appendingPathComponent("rollback.store")
-        let context = try usesDiskStore ? makeDiskContext(at: url) : makeTestContext()
+        let context = try usesDiskStore ? makeContext(at: url) : makeTestContext()
         let fixture = try makeSameDayFixture(context: context)
         let review = try fixture.target.review(of: fixture.archive)
         let conflict = try #require(review.diaryConflicts.first)
@@ -137,7 +137,7 @@ struct CookleDataImportDiaryTests {
         #expect(try fixture.target.count(DiaryObject.self) == 2)
 
         if usesDiskStore {
-            let reopened = try makeDiskContext(at: url)
+            let reopened = try makeContext(at: url)
             #expect(try reopened.fetch(.diaries(.all)).map(\.note).sorted() == ["Current note", "Other day"])
             #expect(try reopened.fetchCount(FetchDescriptor<DiaryObject>()) == 2)
         }
@@ -151,7 +151,7 @@ struct CookleDataImportDiaryTests {
         let toast = try source.recipe("Toast", photos: [Store.photo("toast")])
         source.diary(day: 1, meals: [.init(recipe: toast, type: .breakfast)])
         let archive = try source.archive()
-        let writer = Store(context: try makeDiskContext(at: url))
+        let writer = Store(context: try makeContext(at: url))
         try writer.recipe("Soup")
         try writer.context.save()
 
@@ -163,7 +163,7 @@ struct CookleDataImportDiaryTests {
             context: writer.context
         )
 
-        let reopened = Store(context: try makeDiskContext(at: url))
+        let reopened = Store(context: try makeContext(at: url))
         #expect(try reopened.count(Recipe.self) == 2)
         #expect(try reopened.recipes(named: "Toast").first?.orderedPhotos.map(\.data) == [Data("toast".utf8)])
         #expect(try reopened.count(DiaryObject.self) == 1)
@@ -211,12 +211,5 @@ private extension CookleDataImportDiaryTests {
             selections: .init(diaryChoices: [conflict.id: choice]),
             context: fixture.target.context
         )
-    }
-
-    func makeDiskContext(at url: URL) throws -> ModelContext {
-        let container = try ModelContainerFactory.makeModelContainer(url: url, cloudKitDatabase: .none)
-        let context = ModelContext(container)
-        context.autosaveEnabled = false
-        return context
     }
 }

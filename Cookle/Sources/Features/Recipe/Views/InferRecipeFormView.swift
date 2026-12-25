@@ -16,6 +16,7 @@ struct InferRecipeFormView: View {
 
     private let model: RecipeFormModel
     private let source: RecipeDraftSource
+    private let mealPlan: MealPlanningRecipeRequest?
     private let generationInputStyle: RecipeGenerationInputStyle
     private let generationRequest: Binding<String>?
     private let generationLoading: Binding<Bool>?
@@ -27,7 +28,7 @@ struct InferRecipeFormView: View {
     @Environment(\.dismiss)
     private var dismiss
 
-    @State private var method: RecipeProcessingMethod
+    @State private var method: RecipeProcessingMethod?
     @State private var hasOpenedSource = false
     @State private var localText = ""
     @State private var sourceURL: URL?
@@ -140,10 +141,8 @@ struct InferRecipeFormView: View {
     }
 
     private var canSubmit: Bool {
-        !isLoading
-            && !hasPendingGenerationRequest
-            && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && source.unavailableReason(for: method) == nil
+        !hasPendingGenerationRequest
+            && source.processingAvailability.canSubmit(text, method: method, isLoading: isLoading)
     }
 
     @ToolbarContentBuilder var toolbarItems: some ToolbarContent {
@@ -160,7 +159,9 @@ struct InferRecipeFormView: View {
         ToolbarItem(placement: .confirmationAction) {
             Button(action: requestInference) {
                 Label {
-                    if method == .privateCloudCompute {
+                    if method == nil {
+                        Text("Create Draft")
+                    } else if method == .privateCloudCompute {
                         Text("Create with PCC")
                     } else if source == .generation {
                         Text("Create on This Device")
@@ -183,6 +184,7 @@ struct InferRecipeFormView: View {
         source: RecipeDraftSource,
         generationInputStyle: RecipeGenerationInputStyle = .editor,
         generationRequest: Binding<String>? = nil,
+        mealPlan: MealPlanningRecipeRequest? = nil,
         generationLoading: Binding<Bool>? = nil,
         hasPendingGenerationRequest: Bool = false,
         initialWebsiteSource: RecipeWebsiteSource? = nil,
@@ -198,9 +200,11 @@ struct InferRecipeFormView: View {
             initialValue: initialWebsiteSource ?? (source == .text ? model.importWebsiteSource : nil)
         )
         _sourceURL = State(initialValue: initialSourceURL ?? (source == .text ? model.importSourceURL : nil))
-        _method = State(initialValue: source.recommendedMethod)
+        _method = State(initialValue: mealPlan?.method ?? source.recommendedMethod)
+        _localText = State(initialValue: mealPlan?.text ?? "")
         self.model = model
         self.source = source
+        self.mealPlan = mealPlan
         self.generationInputStyle = generationInputStyle
         self.generationRequest = generationRequest
         self.generationLoading = generationLoading
@@ -304,7 +308,7 @@ private extension InferRecipeFormView {
     }
 
     func startInference() {
-        guard !isLoading else {
+        guard let method, canSubmit else {
             return
         }
         model.captureInitialChangeSnapshotIfNeeded()
@@ -312,7 +316,7 @@ private extension InferRecipeFormView {
         generationStatus = nil
         isLoading = true
         operationTask = Task { @MainActor in
-            await applyInference(reviewedInput: reviewedInput)
+            await applyInference(reviewedInput: reviewedInput, method: method)
         }
     }
 
@@ -322,7 +326,8 @@ private extension InferRecipeFormView {
     /// longer covers it; the result waits for a new review instead.
     @MainActor
     func applyInference(
-        reviewedInput: RecipeFormInput
+        reviewedInput: RecipeFormInput,
+        method: RecipeProcessingMethod
     ) async {
         defer {
             isLoading = false
@@ -333,13 +338,15 @@ private extension InferRecipeFormView {
             if source == .generation {
                 inference = try await RecipeModelGenerationOperations.generate(
                     request: text,
-                    method: method
+                    method: method,
+                    languageSample: text == mealPlan?.text ? mealPlan?.languageSample : nil
                 ) { status in
                     guard !Task.isCancelled else {
                         return
                     }
                     generationStatus = status
                 }
+                inference.name = try mealPlan?.draftName(from: inference.name) ?? inference.name
             } else {
                 inference = try await RecipeFoundationModelInferenceOperations.infer(text: text, method: method)
             }
@@ -387,14 +394,6 @@ private extension InferRecipeFormView {
             onInferenceApplied()
         } else {
             dismiss()
-        }
-    }
-}
-
-#Preview("AI Recipe Draft") {
-    if #available(iOS 26.0, *) {
-        NavigationStack {
-            InferRecipeFormView(model: .init(type: .create), source: .generation)
         }
     }
 }

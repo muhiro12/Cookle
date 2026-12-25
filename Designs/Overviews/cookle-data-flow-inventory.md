@@ -27,7 +27,7 @@ Evidence labels:
 ### Recipes, diary entries, ingredients, categories
 
 Stored by SwiftData in the app-group container shared by the iOS app and
-widgets. The Watch app holds cooking-session snapshots delivered through
+widgets. The Watch app holds cached recent recipes delivered through
 WatchConnectivity; it does not open this store. When the iCloud setting is on,
 the same store is configured
 with `cloudKitDatabase: .automatic` and synchronizes through the user's own
@@ -74,7 +74,10 @@ unavailable. Photo OCR itself runs on device with either selection.
 
 ### Creative recipe generation
 
-Generation initially selects PCC on iOS 27 or later and this device on iOS 26.
+A new generation form prefers PCC on iOS 27 or later when it is available
+and within quota. Otherwise it selects an available on-device model. If neither
+method is usable, the form opens without a selection. A request opened from a
+meal plan keeps the method chosen in that conversation.
 Starting generation sends the entered request and app instructions to the
 selected model. A repair of incomplete fields uses the same session. Neither
 path reads the saved recipe collection. The choice lasts for the open form.
@@ -88,6 +91,26 @@ entitlement. Device use of PCC requires matching signing and provisioning.
 - **Retention**: the draft enters the ordinary editor for review and explicit saving.
 - **Leaves device**: PCC generation sends the cooking request and app instructions
   to Apple. Device generation processes them locally.
+
+### Meal planning
+
+Each send includes the latest message and completed exchanges. Library access
+starts enabled. Read-only selection can add up to five recipe summaries
+(name, ingredient names, servings and cooking time) and six meal groupings
+from the four most recent diary records through today. Groupings identify the
+meal type, relative day and dish names. Turning access off excludes new
+lookups from the next send. Earlier conversation text is retained.
+
+- **Recipient**: the selected model. On iOS 27 or later the initial choice is
+  PCC when available within quota. The cook can change it before sending.
+- **Leaves device**: PCC receives the message, conversation, instructions and
+  any selected records. Cookle keeps recipe identifiers, photos, notes and
+  viewing history out of the library payload.
+- **Retention**: Cookle keeps the conversation in the open planner. Opening a
+  saved recipe records the usual view. Choosing a dish for a new draft copies
+  the conversation and dish into the editable generation request.
+
+See `MealPlanningOperations`, `MealPlanningLibrary` and `MealPlanningRecipeRequest`.
 
 ### Image Playground
 
@@ -230,7 +253,7 @@ for the disclosure work, not a defect claim.
 4. **The Watch and widget privacy manifests declare user-defaults reasons only**
    (`CA92.1`/`1C8F.1` and `1C8F.1` respectively). The Widgets extension reads
    the shared store; the Watch
-   receives snapshots through WatchConnectivity. Manifest contents alone do
+   receives recent recipes through WatchConnectivity. Manifest contents alone do
    not prove that all required-reason API usage is covered. `[source confirmed]`
 
 ## 3) Published policy compared with this inventory

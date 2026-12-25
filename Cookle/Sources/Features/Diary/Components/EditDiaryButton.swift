@@ -1,38 +1,17 @@
-import SwiftData
 import SwiftUI
 
 struct EditDiaryButton: View {
-    @State private var isPresented = false
-
-    private let action: (() -> Void)?
+    let action: () -> Void
 
     var body: some View {
-        Button {
-            if let action {
-                action()
-            } else {
-                isPresented = true
-            }
-        } label: {
-            Label {
-                Text("Edit")
-            } icon: {
-                Image(systemName: "pencil.line")
-                    .accessibilityHidden(true)
-            }
+        Button(action: action) {
+            Label("Edit", systemImage: "pencil.line")
         }
-        .sheet(isPresented: $isPresented) {
-            DiaryFormNavigationView()
-        }
-    }
-
-    init(action: (() -> Void)? = nil) {
-        self.action = action
     }
 }
 
-#Preview(traits: .modifier(CookleSampleData())) {
-    @Previewable @Query var diaries: [Diary]
-    EditDiaryButton()
-        .environment(diaries[0])
+#Preview {
+    EditDiaryButton {
+        // Preview only.
+    }
 }

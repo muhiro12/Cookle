@@ -93,16 +93,6 @@ private extension ArchivePersistentStoreTests {
         try persistentTestDirectory(fileManager: .default)
     }
 
-    func makeContext(at url: URL) throws -> ModelContext {
-        let container = try ModelContainerFactory.makeModelContainer(
-            url: url,
-            cloudKitDatabase: .none
-        )
-        let context = ModelContext(container)
-        context.autosaveEnabled = false
-        return context
-    }
-
     func originalArchive() -> CookleDataArchive {
         Support.archive(
             photoPayloads: [Data(repeating: 1, count: Value.photoByteCount)]

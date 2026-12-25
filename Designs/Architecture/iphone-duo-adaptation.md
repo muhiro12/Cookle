@@ -3,7 +3,7 @@
 ## Scope
 
 Cookle treats opening and closing iPhone Duo as a scene resize. The app retains
-its standard tabs, split navigation, recipe editor, and cooking workflow. The
+its standard tabs, split navigation, recipe editor, and recipe reader. The
 minimum deployment target remains iOS 18.
 
 ## Layout and State
@@ -13,9 +13,6 @@ minimum deployment target remains iOS 18.
   model and view state.
 - Keep recipe form presentation above the navigation containers. Resizing must
   preserve the active form, pending edits, and presented import/generation flow.
-- Cooking uses `AnyLayout` to arrange ingredients and steps without replacing
-  their view identity. Accessibility text sizes use the vertical layout. The
-  cooking store owns the current step and timer independently of layout.
 - Use local geometry and actual safe areas. Do not infer available space from
   an iPhone/iPad idiom, device orientation, or a global screen.
 - Photo detail fits the complete image inside the available safe area. Only its
@@ -26,7 +23,7 @@ minimum deployment target remains iOS 18.
   Do not force a global even column count without checking whether that grid
   actually spans an active fold.
 
-Cooking content remains a continuous scrollable screen. Do not insert
+Recipe detail remains a continuous scrollable screen. Do not insert
 `ArrangementView` inside that scroll view. A future independently scrolling
 ingredients/steps design would require a separate product decision and native
 fold-transition validation.
@@ -70,7 +67,7 @@ altering a live store. Record actual coverage separately from this checklist.
   cancellation confirmation, and save-action reachability.
 - Page through full-screen photos, resize, and verify the same photo remains
   visible without cropping or chrome overlap. Verify Close in either bar axis.
-- Change cooking steps and start a timer; verify both survive display changes.
+- Scroll a long recipe and check the reading position after a display change.
 - Check closed, open, book, laptop, and tent poses, including their transitions.
 - Check both landscape directions, large Dynamic Type, Reduce Transparency,
   toolbar overflow, and both sides of Split View.

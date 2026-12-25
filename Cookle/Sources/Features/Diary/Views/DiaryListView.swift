@@ -60,14 +60,19 @@ struct DiaryListView: View {
         .toolbar {
             if !isPresented {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Settings", systemImage: "gear") {
-                        navigationModel.isSettingsPresented = true
+                    ActiveAnnouncements { _, unreadCount in
+                        Button("Settings", systemImage: settingsSymbol(unreadCount: unreadCount)) {
+                            navigationModel.isSettingsPresented = true
+                        }
+                        .badge(unreadCount)
+                        .accessibilityHint(Text("Unread announcements: \(unreadCount)"), isEnabled: unreadCount > 0)
                     }
                 }
             }
             if !diaries.isEmpty || !recipes.isEmpty {
                 ToolbarItem(placement: usesSidebarToolbar ? .secondaryAction : .primaryAction) {
-                    AddRecipeButton()
+                    // A submenu in the sidebar overflow can hide the primary action.
+                    AddRecipeButton(showsDraftMenu: !usesSidebarToolbar)
                 }
                 if #available(iOS 26.0, *), !usesSidebarToolbar {
                     ToolbarSpacer(.fixed, placement: .primaryAction)
@@ -117,6 +122,13 @@ private extension DiaryListView {
         .mhScreen(background: sidebarBackground)
     }
 
+    func settingsSymbol(unreadCount: Int) -> String {
+        if #available(iOS 26, *) {
+            return "gear"
+        }
+        return unreadCount > 0 ? "gear.badge" : "gear"
+    }
+
     func todayDiaries(on date: Date) -> [Diary] {
         diaries.filter { Calendar.current.isDate($0.date, inSameDayAs: date) }
     }
@@ -154,6 +166,7 @@ private extension DiaryListView {
                 .cookleButtonRowContent()
             }
             .buttonStyle(.plain)
+            .diaryRowContextMenu(for: row)
         }
     }
 }

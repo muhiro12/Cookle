@@ -72,7 +72,7 @@ Representative evidence:
 - Orphan allowance: not applicable as a root record. Deleting a `Recipe`
   keeps shared `Photo`, `Ingredient`, and `Category` records. `[runtime confirmed]`
 - Coverage:
-  `RecipeServiceTests`, `DeletionPolicyAuditRootModelTests`.
+  `DeletionPolicyAuditRootModelTests`.
   `[runtime confirmed]`
 
 ### Diary
