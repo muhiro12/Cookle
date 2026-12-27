@@ -92,7 +92,8 @@ does not reintroduce automatic startup cleanup of incomplete imported graphs.
   No app, Widgets, or Watch unit-test target is introduced.
 - The main app consumes MHPlatform and MHUI; CookleLibrary consumes
   MHPlatformCore. Widgets and Watch stay outside app-runtime and presentation
-  umbrella dependencies. Release tooling remains isolated in `Tools/Release`.
+  umbrella dependencies. Release tooling was isolated in `Tools/Release`
+  at the time of this audit.
 - Repository checks retain package-consumer, Operations, model-directory,
   test-posture, remote-configuration, and vocabulary boundaries alongside
   SwiftLint. Xcode-native verification remains the first choice under

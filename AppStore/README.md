@@ -1,10 +1,12 @@
-# Cookle release tools
+# Cookle release operations
 
-This isolated macOS SwiftPM package pins Apogee **1.8.0** for Cookle release
-preparation. The published tag resolves to
-`1be65f954d3cfe44b3dd4e1e3b7f9718bd2b4ae2`. Commit `Package.resolved` with any
-intentional dependency update. No app, library, Widget, or Watch target links
-Apogee.
+Install the [shared Apogee CLI][cli] once with SwiftPM. These instructions
+use Apogee 1.9.0. The app does not pin or build the tool. Run CLI commands
+from the repository root so Apogee loads [apogee.json](../apogee.json).
+Check the target before each operation.
+
+[cli]: https://github.com/muhiro12/Apogee/blob/1.9.0/README.md#shared-cli
+[mcp]: https://github.com/muhiro12/Apogee/blob/1.9.0/docs/mcp.md
 
 Xcode Cloud remains responsible for formal builds, tests, and archives.
 A successful release-tool command does not qualify the app for distribution.
@@ -16,16 +18,24 @@ Run from the repository root using the selected Xcode toolchain:
 ```sh
 xcode-select -p
 xcodebuild -version
-swift package --package-path Tools/Release resolve
-swift package --package-path Tools/Release plugin \
-  --allow-network-connections all apogee -- --help
+apogee --help
 ```
 
-SwiftPM builds the pinned command plugin and executable on first invocation.
-The plugin runs in `Tools/Release`, where it discovers `apogee.json`.
-Configuration-relative metadata paths resolve beside that JSON file; explicit
-CLI paths resolve from the plugin's working directory. Use absolute CLI paths
-to avoid ambiguity.
+### Shared MCP server
+
+A trusted client can use the same executable via [Apogee MCP][mcp].
+Register it once per client with `apogee mcp`. The shared server ignores
+the working directory. For remote calls, pass only the root configuration's
+`appID` as `app_id`, plus `platform` and `version` for version operations.
+Use absolute file paths. For example, pass the specific
+`AppStore/Metadata/<version>` directory as `metadata_path`.
+
+Check `release-status` and `read-metadata` before planning metadata updates.
+Omit `apply` for a dry run. Remote writes require a server started with
+`--allow-apply` and an explicit `apply: true` after reviewing the plan.
+Read back the changed metadata and repeat its dry run. For a new version,
+verify the release policy with `release-status`. Repeating `create-version`
+fails even in a dry run. Review submission requires separate approval.
 
 ## Prepare and validate metadata
 
@@ -48,13 +58,12 @@ Validate the intended input before configuring credentials:
 
 ```sh
 export RELEASE_METADATA_PATH="/absolute/private/path/to/intended-version"
-swift package --package-path Tools/Release plugin \
-  --allow-network-connections all apogee validate-metadata \
+apogee validate-metadata \
   --metadata-path "$RELEASE_METADATA_PATH" --release-notes-only
 ```
 
 Validation checks local UTF-8 files and safe paths without credentials or App
-Store Connect requests. SwiftPM may fetch dependencies. It does not establish
+Store Connect requests. It does not establish
 Apple's locale support, field length limits, account permissions, or editability.
 Omit files for unchanged fields; an empty file requests clearing that field.
 Do not use temporary text or an invented version for a remote rehearsal.
@@ -80,9 +89,8 @@ Read an explicitly selected existing version:
 
 ```sh
 export RELEASE_VERSION="ACTUAL_EXISTING_VERSION"
-swift package --package-path Tools/Release plugin \
-  --allow-network-connections all apogee release-status \
-  --app-id 6483363226 --platform IOS --version "$RELEASE_VERSION"
+apogee release-status \
+  --platform IOS --version "$RELEASE_VERSION"
 ```
 
 Confirm the version, attached build, review state, and release timing against
@@ -110,9 +118,8 @@ inspect the creation plan with:
 
 ```sh
 export RELEASE_VERSION="ACTUAL_NEW_VERSION"
-swift package --package-path Tools/Release plugin \
-  --allow-network-connections all apogee create-version \
-  --app-id 6483363226 --platform IOS --version "$RELEASE_VERSION" \
+apogee create-version \
+  --platform IOS --version "$RELEASE_VERSION" \
   --release-type AFTER_APPROVAL --dry-run
 ```
 
@@ -125,9 +132,8 @@ Before changing metadata, save a fresh read-only snapshot to a new private file:
 
 ```sh
 export RELEASE_SNAPSHOT_PATH="/absolute/private/path/to/metadata-snapshot.json"
-swift package --package-path Tools/Release plugin \
-  --allow-network-connections all apogee read-metadata \
-  --app-id 6483363226 --platform IOS --version "$RELEASE_VERSION" \
+apogee read-metadata \
+  --platform IOS --version "$RELEASE_VERSION" \
   --save-to "$RELEASE_SNAPSHOT_PATH"
 ```
 
@@ -141,9 +147,8 @@ Select the actual editable version and complete localized text. Preserve the
 current remote values with `read-metadata`, then inspect the diff:
 
 ```sh
-swift package --package-path Tools/Release plugin \
-  --allow-network-connections all apogee update-release-notes \
-  --app-id 6483363226 --platform IOS --version "$RELEASE_VERSION" \
+apogee update-release-notes \
+  --platform IOS --version "$RELEASE_VERSION" \
   --metadata-path "$RELEASE_METADATA_PATH" --dry-run
 ```
 
@@ -278,7 +283,7 @@ Debug builds can open production screens with isolated sample content by setting
 `COOKLE_CAPTURE_MODE=1`. The capture assembly uses an in-memory store, disables
 CloudKit, Watch synchronization, and runtime service
 startup, and loads the shared localized fixtures. See the
-[sample data guide](../../Designs/Architecture/sample-data.md) for the profiles
+[sample data guide](../Designs/Architecture/sample-data.md) for the profiles
 and their supported scenarios.
 
 Capture starts with a fresh preference domain for sorting, drafts, and recipe
@@ -312,10 +317,10 @@ fixtures do not qualify navigation, purchases, synchronization, or distribution.
 
 ## Remaining qualification
 
-Package resolution, plugin execution, offline validation, version-creation
-planning, and snapshot export are the tooling adoption boundary. Account access,
-remote create/write/read-back, and the full release rehearsal remain tracked in
-[Cookle #125][release-issue].
+After updating Apogee, validate the local inputs and compare release status,
+the metadata snapshot and a fresh dry run with the intended target. These
+checks do not establish write access or qualify a full release rehearsal.
+See [Cookle #125][release-issue] for the original adoption scope.
 
 [api-keys]: https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/
 [release-issue]: https://github.com/muhiro12/Cookle/issues/125

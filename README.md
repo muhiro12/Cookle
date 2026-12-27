@@ -561,6 +561,11 @@ committed test source and hash, start/pass span, and contextual reason. The
 observation retains the capture and native artifacts with `status: observed`
 and `safety_proof: false`. Keep the observation directory private.
 
+## Release operations
+
+Use the shared Apogee CLI or its MCP server for [release operations](AppStore/README.md).
+The root `apogee.json` identifies Cookle. No app target links Apogee.
+
 ## Screenshots
 
 | iPhone | iPhone | iPhone |
