@@ -166,7 +166,7 @@ struct DevelopmentSampleOperationsTests: MutationRollbackTestSupport {
     }
 
     @Test
-    func refusesCloudReadOnlyMemoryAndSharedConfigurations() {
+    func refusesCloudReadOnlyMemoryAndUnexpectedConfigurations() {
         let url = URL.temporaryDirectory.appending(path: "CookleDevelopmentPolicy.store")
         let configurations: [ModelConfiguration] = [
             .init(url: url, cloudKitDatabase: .private("iCloud.example.development")),
@@ -183,7 +183,7 @@ struct DevelopmentSampleOperationsTests: MutationRollbackTestSupport {
             configurations: [.init(url: url, cloudKitDatabase: .none), .init(url: url, cloudKitDatabase: .none)],
             storeURL: url
         ))
-        #expect(!DevelopmentSampleOperations.allowsMutations(
+        #expect(DevelopmentSampleOperations.allowsMutations(
             configurations: [.init(url: Database.url, cloudKitDatabase: .none)], storeURL: Database.url
         ))
     }

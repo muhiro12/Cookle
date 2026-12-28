@@ -13,7 +13,7 @@ struct RecipeProvider: AppIntentTimelineProvider {
             date: .now,
             titleText: String(localized: "Recipe"),
             image: nil,
-            deepLinkURL: CookleDeepLinkURLBuilder.recipeURL()
+            deepLinkURL: CookleDeepLinkURLBuilder.preferredRecipeURL()
         )
     }
 
@@ -91,7 +91,7 @@ private extension RecipeProvider {
             date: date,
             titleText: emptyTitle(for: selection, selectedRecipeID: selectedRecipeID),
             image: nil,
-            deepLinkURL: CookleDeepLinkURLBuilder.recipeURL()
+            deepLinkURL: CookleDeepLinkURLBuilder.preferredRecipeURL()
         )
     }
 
@@ -134,7 +134,7 @@ private extension RecipeProvider {
             date: date,
             titleText: String(localized: "Error"),
             image: nil,
-            deepLinkURL: CookleDeepLinkURLBuilder.recipeURL()
+            deepLinkURL: CookleDeepLinkURLBuilder.preferredRecipeURL()
         )
     }
 }

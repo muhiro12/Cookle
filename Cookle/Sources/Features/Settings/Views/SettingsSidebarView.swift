@@ -115,7 +115,7 @@ struct SettingsSidebarView: View {
     @ViewBuilder var iCloudSection: some View {
         #if DEBUG
         Section {
-            Text("Development data stays on this device.")
+            Text("Development data does not sync with iCloud.")
         }
         #else
         SettingsICloudSection(

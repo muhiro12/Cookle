@@ -17256,6 +17256,41 @@
         }
       }
     },
+    "Use the Cookle StoreKit scheme to test subscriptions." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the Cookle StoreKit scheme to test subscriptions."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para probar las suscripciones, usa el esquema Cookle StoreKit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour tester les abonnements, utilisez le schéma Cookle StoreKit."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サブスクリプションのテストには「Cookle StoreKit」スキームを使用してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请使用“Cookle StoreKit”方案测试订阅。"
+          }
+        }
+      }
+    },
     "Use the sidebar button to choose from the list." : {
       "localizations" : {
         "en" : {
@@ -18277,37 +18312,37 @@
         }
       }
     },
-    "Development data stays on this device." : {
+    "Development data does not sync with iCloud." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Development data stays on this device."
+            "value" : "Development data does not sync with iCloud."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los datos de desarrollo permanecen en este dispositivo."
+            "value" : "Los datos de desarrollo no se sincronizan con iCloud."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les données de développement restent sur cet appareil."
+            "value" : "Les données de développement ne sont pas synchronisées avec iCloud."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開発用データはこの端末内に保存されます。"
+            "value" : "開発用データはiCloudと同期されません。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开发数据仅保存在此设备上。"
+            "value" : "开发数据不会与 iCloud 同步。"
           }
         }
       }

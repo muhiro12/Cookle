@@ -7,10 +7,10 @@ public enum Database {
     ///
     /// `ModelConfiguration()` defaults `groupContainer` to `.automatic`, which
     /// resolves to the single app group in the target's entitlements. The app
-    /// and the Widgets extension therefore open the same file only because both
-    /// declare `group.com.muhiro12.Cookle` and nothing else. Declaring a second
-    /// group on either target, or dropping the entitlement, would silently move
-    /// this URL into a per-process container and split the store with no error.
+    /// and its extensions must each declare only the group for their build
+    /// configuration. Declaring a second group on any target, or dropping
+    /// the entitlement, would silently move this URL into a per-process
+    /// container and split the store with no error.
     public static let url = ModelConfiguration().url
 
     /// Legacy store URL migrated from older app versions.

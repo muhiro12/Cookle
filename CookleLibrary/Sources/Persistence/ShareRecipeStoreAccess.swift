@@ -77,7 +77,7 @@ public struct ShareRecipeStoreAccess {
     }
 
     /// Serializes canonical app mutations with the separate extension process.
-    /// Unrelated development and preview stores keep their existing path.
+    /// Preview and temporary test stores do not participate.
     public static func withAppWriteAccess<Value>(
         context: ModelContext?,
         _ operation: () throws -> Value

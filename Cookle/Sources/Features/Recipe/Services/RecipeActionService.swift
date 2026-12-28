@@ -13,7 +13,7 @@ final class RecipeActionService {
     init(
         notificationService: NotificationService,
         updates: RemoteUpdateOperations,
-        reviewFlow: MHReviewFlow,
+        reviewFlow: MHReviewFlow?,
         saveLogger: MHLogger
     ) {
         self.updates = updates

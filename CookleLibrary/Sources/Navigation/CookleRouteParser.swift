@@ -9,6 +9,15 @@ public enum CookleRouteParser {
         CookleRouteURLDefaults.universalLinkHost
     ]
 
+    /// Accepts only links intended for this installation.
+    public static func appRoute(for url: URL) -> CookleRoute? {
+        #if DEBUG
+        CookleDeepLinkCodec.app.parse(url)
+        #else
+        parse(url: url)
+        #endif
+    }
+
     /// Parses a URL into a route understood by the app.
     public static func parse(
         url: URL,

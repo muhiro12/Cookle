@@ -60,6 +60,13 @@
             ReferencedContainer = "container:Cookle.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
+      <EnvironmentVariables>
+         <EnvironmentVariable
+            key = "COOKLE_LOCAL_STOREKIT"
+            value = "1"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+      </EnvironmentVariables>
       <StoreKitConfigurationFileReference
          identifier = "../../CookleLibrary/Tests/StoreKit/Cookle.storekit">
       </StoreKitConfigurationFileReference>

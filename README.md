@@ -391,6 +391,14 @@ build. The project-format reader minimum remains Xcode 27. See the
 [migration and rollback record](Designs/Plans/xcode-json-migration.md) for
 compatibility, tooling changes, and qualification limits.
 
+**Cookle Debug** installs separately. Sign the app as
+`com.muhiro12.Cookle.Debug` and its companions with the suffixes
+`.Widgets`, `.ShareExtension`, and `.Watch`. Provision
+`group.com.muhiro12.Cookle.Debug` for the iOS app and both extensions.
+Launch the app once before testing widgets or sharing. Debug links use
+`cookle-debug://` with the same routes as Release. See
+[Debug capabilities](Designs/Architecture/debug-capabilities.md).
+
 The monetization identifiers live in
 `Cookle/Sources/Platform/CookleMonetizationConfiguration.swift`. They
 are source-controlled production identifiers, not local-only credentials.
@@ -400,9 +408,8 @@ application in AdMob; integrating UMP alone does not configure those forms.
 See [Google's UMP setup guide](https://developers.google.com/admob/ios/privacy).
 For Simulator region checks, Debug builds accept
 `COOKLE_ADS_CONSENT_DEBUG_GEOGRAPHY=eea`, `regulatedUSState`, or `other`.
-Keep Cookle's application identifier when validating its account configuration;
-a successful form with Google's sample application identifier only proves the
-test integration.
+Debug uses Google's sample application identifier in `Info-Debug.plist`.
+Validate the production account configuration separately with Release.
 
 ## Testing
 
@@ -480,7 +487,8 @@ The report can capture a stall even when Cookle later recovers.
 See [Improving app responsiveness](https://developer.apple.com/documentation/xcode/improving-app-responsiveness).
 
 For a connected reproduction, start streaming the iPhone in Console on the
-Mac. Filter by subsystem `com.muhiro12.Cookle` and category
+Mac. Filter by subsystem `com.muhiro12.Cookle` (or
+`com.muhiro12.Cookle.Debug` for development) and category
 `SettingsPresentation`. The entries mark the presentation request, the sheet's
 SwiftUI appearance, activation of the close button, and completed dismissal.
 Compare their timestamps with the main-thread stack in the hang report.
@@ -491,7 +499,8 @@ A swipe dismissal skips the close-button entry.
 Use the shared `Cookle StoreKit` scheme on a Cookle Simulator to exercise the
 standard runtime with `CookleLibrary/Tests/StoreKit/Cookle.storekit`. The catalog
 uses Cookle's configured product and group identifiers with a synthetic test
-price. The ordinary `Cookle` scheme continues to use the App Store environment.
+price. This scheme sets `COOKLE_LOCAL_STOREKIT=1` alongside the local catalog.
+Ordinary Debug launches skip StoreKit. Release uses the App Store environment.
 
 - With no active local transaction, open Settings > Subscription, cancel a
   purchase, and confirm the paywall remains available.
