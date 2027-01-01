@@ -57,6 +57,12 @@ struct SettingsNavigationView: View {
             applyIncomingSelectionIfNeeded()
         }
         .onChange(of: selection) {
+            if selection == nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealSidebar(
+                    from: columnVisibility,
+                    isThreeColumn: false
+                )
+            }
             if !completeSubscriptionIfNeeded() {
                 syncPreferredCompactColumn()
             }

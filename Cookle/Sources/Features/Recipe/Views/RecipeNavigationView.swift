@@ -35,6 +35,12 @@ struct RecipeNavigationView: View {
             applyInitialCompactColumnIfNeeded()
         }
         .onChange(of: recipe?.persistentModelID) {
+            if recipe == nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealSidebar(
+                    from: columnVisibility,
+                    isThreeColumn: false
+                )
+            }
             syncPreferredCompactColumn()
         }
     }

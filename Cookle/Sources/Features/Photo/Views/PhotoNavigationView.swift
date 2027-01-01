@@ -10,6 +10,7 @@ struct PhotoNavigationView: View {
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var preferredCompactColumn = NavigationSplitViewColumn.sidebar
     @State private var hasAppliedInitialCompactColumn = false
+    @State private var hasCompletedInitialSidebarPresentation = false
 
     var body: some View {
         NavigationSplitView(
@@ -18,6 +19,10 @@ struct PhotoNavigationView: View {
         ) {
             PhotoListView(selection: $photo)
                 .cookleSplitSidebar(isExpanded: horizontalSizeClass == .regular)
+                .cookleObserveInitialSidebarPresentation(
+                    columnVisibility: $columnVisibility,
+                    hasCompletedInitialPresentation: $hasCompletedInitialSidebarPresentation
+                )
         } content: {
             if let photo {
                 PhotoView(
@@ -29,21 +34,37 @@ struct PhotoNavigationView: View {
                 SplitContentPlaceholder("No Photo Selected")
             }
         } detail: {
-            if let recipe {
+            if photo != nil, let recipe {
                 RecipeView()
                     .environment(recipe)
             } else {
                 SplitContentPlaceholder("No Recipe Selected")
             }
         }
+        .cookleRecoverInitialSidebar(
+            columnVisibility: $columnVisibility,
+            hasContentSelection: photo != nil,
+            hasCompletedInitialPresentation: $hasCompletedInitialSidebarPresentation
+        )
         .task {
             applyInitialCompactColumnIfNeeded()
         }
         .onChange(of: photo?.persistentModelID) {
             recipe = nil
+            if photo == nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealSidebar(
+                    from: columnVisibility,
+                    isThreeColumn: true
+                )
+            }
             syncPreferredCompactColumn()
         }
         .onChange(of: recipe?.persistentModelID) {
+            if recipe == nil, photo != nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealContent(
+                    from: columnVisibility
+                )
+            }
             syncPreferredCompactColumn()
         }
     }

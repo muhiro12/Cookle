@@ -10,6 +10,7 @@ struct TagNavigationView<T: Tag & Identifiable>: View {
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var preferredCompactColumn = NavigationSplitViewColumn.sidebar
     @State private var hasAppliedInitialCompactColumn = false
+    @State private var hasCompletedInitialSidebarPresentation = false
 
     var body: some View {
         NavigationSplitView(
@@ -18,6 +19,10 @@ struct TagNavigationView<T: Tag & Identifiable>: View {
         ) {
             TagListView<T>(selection: $tag)
                 .cookleSplitSidebar(isExpanded: horizontalSizeClass == .regular)
+                .cookleObserveInitialSidebarPresentation(
+                    columnVisibility: $columnVisibility,
+                    hasCompletedInitialPresentation: $hasCompletedInitialSidebarPresentation
+                )
         } content: {
             if let tag {
                 TagView<T>(
@@ -29,21 +34,37 @@ struct TagNavigationView<T: Tag & Identifiable>: View {
                 SplitContentPlaceholder("Nothing Selected")
             }
         } detail: {
-            if let recipe {
+            if tag != nil, let recipe {
                 RecipeView()
                     .environment(recipe)
             } else {
                 SplitContentPlaceholder("No Recipe Selected")
             }
         }
+        .cookleRecoverInitialSidebar(
+            columnVisibility: $columnVisibility,
+            hasContentSelection: tag != nil,
+            hasCompletedInitialPresentation: $hasCompletedInitialSidebarPresentation
+        )
         .task {
             applyInitialCompactColumnIfNeeded()
         }
         .onChange(of: tag?.persistentModelID) {
             recipe = nil
+            if tag == nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealSidebar(
+                    from: columnVisibility,
+                    isThreeColumn: true
+                )
+            }
             syncPreferredCompactColumn()
         }
         .onChange(of: recipe?.persistentModelID) {
+            if recipe == nil, tag != nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealContent(
+                    from: columnVisibility
+                )
+            }
             syncPreferredCompactColumn()
         }
         .recipeFormPresentationHost()

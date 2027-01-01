@@ -18,6 +18,7 @@ struct DevelopmentDebugNavigationView: View {
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var preferredCompactColumn = NavigationSplitViewColumn.sidebar
     @State private var hasAppliedInitialCompactColumn = false
+    @State private var hasCompletedInitialSidebarPresentation = false
 
     @State private var diary: Diary?
     @State private var diaryObject: DiaryObject?
@@ -34,19 +35,39 @@ struct DevelopmentDebugNavigationView: View {
             preferredCompactColumn: $preferredCompactColumn
         ) {
             DebugSidebarView(selection: sidebarSelection)
+                .cookleObserveInitialSidebarPresentation(
+                    columnVisibility: $columnVisibility,
+                    hasCompletedInitialPresentation: $hasCompletedInitialSidebarPresentation
+                )
         } content: {
             contentView(for: content)
         } detail: {
             detailView()
         }
+        .cookleRecoverInitialSidebar(
+            columnVisibility: $columnVisibility,
+            hasContentSelection: content != nil,
+            hasCompletedInitialPresentation: $hasCompletedInitialSidebarPresentation
+        )
         .task {
             applyInitialCompactColumnIfNeeded()
         }
         .onChange(of: content) {
             clearDetailSelections()
+            if content == nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealSidebar(
+                    from: columnVisibility,
+                    isThreeColumn: true
+                )
+            }
             syncPreferredCompactColumn()
         }
         .onChange(of: hasDetailSelection) {
+            if !hasDetailSelection, content != nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealContent(
+                    from: columnVisibility
+                )
+            }
             syncPreferredCompactColumn()
         }
         .recipeFormPresentationHost()

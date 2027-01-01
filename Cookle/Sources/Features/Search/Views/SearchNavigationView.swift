@@ -40,6 +40,12 @@ struct SearchNavigationView: View {
             applyIncomingSearchQueryIfNeeded()
         }
         .onChange(of: recipe?.persistentModelID) {
+            if recipe == nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealSidebar(
+                    from: columnVisibility,
+                    isThreeColumn: false
+                )
+            }
             syncPreferredCompactColumn()
         }
         .onChange(of: incomingSearchQuery) {

@@ -132,3 +132,35 @@ The non-UI choices above are retained, not newly quality/performance-qualified.
 The extraction sampler, image/cache limits and website timeout need a separate
 bounded comparison before any behavioral change. These evidence gaps remain
 explicit; neither issue is closed by this local review.
+
+## Follow-up: selection-dependent split visibility
+
+The three-column Diary, Photo, and Tag surfaces can have neither source nor
+recipe selected. In a narrow regular-width layout (reproduced on iPad mini,
+iOS 27.3), SwiftUI can change the initial visibility from `.all` through
+`.detailOnly` to `.doubleColumn`, leaving both placeholder columns visible
+and the selectable source hidden. A native two-column split did not exhibit
+the same startup transition in the reproduction.
+
+Keep the framework's default sizing, style, and mutable visibility bindings.
+Reassert `.all` once for this observed initial three-column transition when
+there is no source selection and the sidebar has not yet been presented.
+The source geometry and first completed native presentation disarm that startup
+recovery; selection changes also disarm it. This is a best-effort adaptation
+to observed framework behavior, not a documented transition contract or a
+guarantee that all three columns fit. The native sidebar toggle and explanatory
+placeholder remain available if the framework chooses a different layout.
+
+When a selection actually clears, expose its immediate upstream column if
+hidden. In the collapsed presentation, a missing source takes precedence over
+a stale detail selection. Do not select any record automatically, continually
+reassert visibility, or override native Back with a constant compact binding.
+A selected parent with no child can still display the ordinary detail
+placeholder when its selectable content is visible.
+
+Follow-up verification should cover an initial empty selection with sample
+and empty stores, valid navigation and same-row reselection after Back,
+clearing a selected parent or detail while its upstream pane is hidden,
+wide-layout manual sidebar toggling, portrait/landscape changes, and
+physical-device fold/unfold. The startup adaptation should not be mistaken
+for device qualification or a replacement for these checks.
