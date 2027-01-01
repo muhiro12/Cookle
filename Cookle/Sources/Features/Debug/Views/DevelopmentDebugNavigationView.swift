@@ -11,6 +11,9 @@ import SwiftData
 import SwiftUI
 
 struct DevelopmentDebugNavigationView: View {
+    @Environment(\.horizontalSizeClass)
+    private var horizontalSizeClass
+
     @Environment(CookleAppLogging.self)
     private var logging
 
@@ -18,7 +21,6 @@ struct DevelopmentDebugNavigationView: View {
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var preferredCompactColumn = NavigationSplitViewColumn.sidebar
     @State private var hasAppliedInitialCompactColumn = false
-    @State private var hasCompletedInitialSidebarPresentation = false
 
     @State private var diary: Diary?
     @State private var diaryObject: DiaryObject?
@@ -35,20 +37,23 @@ struct DevelopmentDebugNavigationView: View {
             preferredCompactColumn: $preferredCompactColumn
         ) {
             DebugSidebarView(selection: sidebarSelection)
-                .cookleObserveInitialSidebarPresentation(
-                    columnVisibility: $columnVisibility,
-                    hasCompletedInitialPresentation: $hasCompletedInitialSidebarPresentation
-                )
         } content: {
-            contentView(for: content)
+            if content == nil, columnVisibility == .doubleColumn, horizontalSizeClass == .regular {
+                SplitContentPlaceholder("Nothing Selected") {
+                    columnVisibility = .all
+                }
+            } else {
+                contentView(for: content)
+            }
         } detail: {
-            detailView()
+            if !hasDetailSelection, columnVisibility == .detailOnly, horizontalSizeClass == .regular {
+                SplitContentPlaceholder("Nothing Selected") {
+                    columnVisibility = content == nil ? .all : .doubleColumn
+                }
+            } else {
+                detailView()
+            }
         }
-        .cookleRecoverInitialSidebar(
-            columnVisibility: $columnVisibility,
-            hasContentSelection: content != nil,
-            hasCompletedInitialPresentation: $hasCompletedInitialSidebarPresentation
-        )
         .task {
             applyInitialCompactColumnIfNeeded()
         }

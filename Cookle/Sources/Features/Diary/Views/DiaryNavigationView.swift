@@ -9,7 +9,6 @@ struct DiaryNavigationView: View {
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var preferredCompactColumn = NavigationSplitViewColumn.sidebar
     @State private var hasAppliedInitialCompactColumn = false
-    @State private var hasCompletedInitialSidebarPresentation = false
 
     var body: some View {
         let usesSidebarToolbar = horizontalSizeClass == .regular
@@ -23,30 +22,30 @@ struct DiaryNavigationView: View {
                 usesSidebarToolbar: usesSidebarToolbar
             )
             .cookleSplitSidebar(isExpanded: horizontalSizeClass == .regular)
-            .cookleObserveInitialSidebarPresentation(
-                columnVisibility: $columnVisibility,
-                hasCompletedInitialPresentation: $hasCompletedInitialSidebarPresentation
-            )
         } content: {
             if let diary {
                 DiaryView(selection: $recipe)
                     .environment(diary)
+            } else if fallbackSourceColumn == .content {
+                DiaryListView(selection: $diary)
             } else {
                 SplitContentPlaceholder("No Diary Selected")
             }
         } detail: {
-            if diary != nil, let recipe {
+            if fallbackSourceColumn == .detail {
+                DiaryListView(selection: $diary)
+            } else if diary != nil, let recipe {
                 RecipeView()
                     .environment(recipe)
             } else {
-                SplitContentPlaceholder("No Recipe Selected")
+                SplitContentPlaceholder(
+                    "No Recipe Selected",
+                    revealList: diary != nil && horizontalSizeClass == .regular && columnVisibility == .detailOnly
+                        ? { columnVisibility = .doubleColumn }
+                        : nil
+                )
             }
         }
-        .cookleRecoverInitialSidebar(
-            columnVisibility: $columnVisibility,
-            hasContentSelection: diary != nil,
-            hasCompletedInitialPresentation: $hasCompletedInitialSidebarPresentation
-        )
         .task {
             applyInitialCompactColumnIfNeeded()
         }
@@ -56,6 +55,10 @@ struct DiaryNavigationView: View {
                 columnVisibility = SplitColumnVisibilityPolicy.revealSidebar(
                     from: columnVisibility,
                     isThreeColumn: true
+                )
+            } else if horizontalSizeClass == .regular {
+                columnVisibility = SplitColumnVisibilityPolicy.revealContent(
+                    from: columnVisibility
                 )
             }
             syncPreferredCompactColumn()
@@ -80,6 +83,14 @@ struct DiaryNavigationView: View {
 }
 
 private extension DiaryNavigationView {
+    var fallbackSourceColumn: NavigationSplitViewColumn? {
+        SplitColumnVisibilityPolicy.fallbackSourceColumn(
+            from: columnVisibility,
+            hasContentSelection: diary != nil,
+            isExpanded: horizontalSizeClass == .regular
+        )
+    }
+
     func applyInitialCompactColumnIfNeeded() {
         guard !hasAppliedInitialCompactColumn else {
             return

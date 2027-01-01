@@ -157,7 +157,12 @@ private extension SettingsNavigationView {
                     Text("You can manage iCloud sync in Settings.")
                 }
             } else {
-                SplitContentPlaceholder("Nothing Selected")
+                SplitContentPlaceholder(
+                    "Nothing Selected",
+                    revealList: horizontalSizeClass == .regular && columnVisibility == .detailOnly
+                        ? { columnVisibility = .all }
+                        : nil
+                )
             }
         }
     }

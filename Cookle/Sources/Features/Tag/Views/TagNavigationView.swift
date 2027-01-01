@@ -10,7 +10,6 @@ struct TagNavigationView<T: Tag & Identifiable>: View {
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var preferredCompactColumn = NavigationSplitViewColumn.sidebar
     @State private var hasAppliedInitialCompactColumn = false
-    @State private var hasCompletedInitialSidebarPresentation = false
 
     var body: some View {
         NavigationSplitView(
@@ -19,10 +18,6 @@ struct TagNavigationView<T: Tag & Identifiable>: View {
         ) {
             TagListView<T>(selection: $tag)
                 .cookleSplitSidebar(isExpanded: horizontalSizeClass == .regular)
-                .cookleObserveInitialSidebarPresentation(
-                    columnVisibility: $columnVisibility,
-                    hasCompletedInitialPresentation: $hasCompletedInitialSidebarPresentation
-                )
         } content: {
             if let tag {
                 TagView<T>(
@@ -31,21 +26,24 @@ struct TagNavigationView<T: Tag & Identifiable>: View {
                 )
                 .environment(tag)
             } else {
-                SplitContentPlaceholder("Nothing Selected")
+                SplitContentPlaceholder(
+                    "Nothing Selected",
+                    revealList: fallbackSourceColumn == .content
+                        ? { columnVisibility = .all }
+                        : nil
+                )
             }
         } detail: {
             if tag != nil, let recipe {
                 RecipeView()
                     .environment(recipe)
             } else {
-                SplitContentPlaceholder("No Recipe Selected")
+                SplitContentPlaceholder(
+                    "No Recipe Selected",
+                    revealList: revealDetailUpstream
+                )
             }
         }
-        .cookleRecoverInitialSidebar(
-            columnVisibility: $columnVisibility,
-            hasContentSelection: tag != nil,
-            hasCompletedInitialPresentation: $hasCompletedInitialSidebarPresentation
-        )
         .task {
             applyInitialCompactColumnIfNeeded()
         }
@@ -80,6 +78,24 @@ struct TagNavigationView<T: Tag & Identifiable>: View {
 }
 
 private extension TagNavigationView {
+    var fallbackSourceColumn: NavigationSplitViewColumn? {
+        SplitColumnVisibilityPolicy.fallbackSourceColumn(
+            from: columnVisibility,
+            hasContentSelection: tag != nil,
+            isExpanded: horizontalSizeClass == .regular
+        )
+    }
+
+    var revealDetailUpstream: (() -> Void)? {
+        guard horizontalSizeClass == .regular, columnVisibility == .detailOnly else {
+            return nil
+        }
+
+        return {
+            columnVisibility = tag == nil ? .all : .doubleColumn
+        }
+    }
+
     func applyInitialCompactColumnIfNeeded() {
         guard !hasAppliedInitialCompactColumn else {
             return

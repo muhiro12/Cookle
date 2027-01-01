@@ -28,7 +28,12 @@ struct RecipeNavigationView: View {
                 RecipeView()
                     .environment(recipe)
             } else {
-                SplitContentPlaceholder("No Recipe Selected")
+                SplitContentPlaceholder(
+                    "No Recipe Selected",
+                    revealList: horizontalSizeClass == .regular && columnVisibility == .detailOnly
+                        ? { columnVisibility = .all }
+                        : nil
+                )
             }
         }
         .task {
