@@ -29,14 +29,14 @@ struct DiaryFormRecipeListView: View {
         contentView
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .scrollDismissesKeyboard(.immediately)
-            .environment(\.editMode, .constant(.active))
+            .environment(\.cookleEditMode, .constant(.active))
             .navigationTitle(type.title)
             .searchable(
                 text: $searchText,
                 isPresented: $isSearchPresented,
                 prompt: Text("Search")
             )
-            .textInputAutocapitalization(.never)
+            .cookleDisableTextAutocapitalization()
             .autocorrectionDisabled()
             .sheet(isPresented: $isRegistrationPresented) {
                 DiaryRecipeRegistrationView { recipe in
@@ -44,7 +44,7 @@ struct DiaryFormRecipeListView: View {
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .bottomBar) {
+                ToolbarItem(placement: .cookleBottomActions) {
                     Button("Register New Recipe", systemImage: "document.badge.plus") {
                         isRegistrationPresented = true
                     }

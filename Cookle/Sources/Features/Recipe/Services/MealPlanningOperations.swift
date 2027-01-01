@@ -2,7 +2,7 @@ import CookleLibrary
 import Foundation
 import FoundationModels
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 enum MealPlanningOperations {
     static func response(
         to question: String,

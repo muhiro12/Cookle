@@ -2,7 +2,7 @@ import CookleLibrary
 import Foundation
 import FoundationModels
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 enum RecipeModelInferenceError: LocalizedError {
     case contextLimit
     case unsupportedLanguage
@@ -97,7 +97,7 @@ enum RecipeModelInferenceError: LocalizedError {
             self.init(generationError: generationError)
             return
         }
-        if #available(iOS 27.0, *) {
+        if #available(iOS 27.0, macOS 27.0, *) {
             if error is SystemLanguageModel.Error {
                 self = .unavailable
             } else if let modelError = error as? LanguageModelError {

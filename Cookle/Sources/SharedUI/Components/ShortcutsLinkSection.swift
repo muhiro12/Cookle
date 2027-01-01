@@ -1,3 +1,4 @@
+#if os(iOS)
 import AppIntents
 import SwiftUI
 import TipKit
@@ -25,3 +26,4 @@ struct ShortcutsLinkSection: View {
 #Preview(traits: .modifier(CookleSampleData())) {
     ShortcutsLinkSection()
 }
+#endif

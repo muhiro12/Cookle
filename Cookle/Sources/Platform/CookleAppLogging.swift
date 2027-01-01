@@ -89,7 +89,7 @@ final class CookleAppLogging {
         supportFactory?.runtimeState?.captureMinimumLevel = bootstrap.captureLevel
     }
 
-    func recordSettings(_ event: SettingsPresentationEvent, horizontalSizeClass: UserInterfaceSizeClass? = nil) {
+    func recordSettings(_ event: SettingsPresentationEvent, horizontalSizeClass: CookleHorizontalSizeClass? = nil) {
         var metadata = [String: String]()
         if bootstrap.isDiagnosticModeEnabled, let horizontalSizeClass {
             switch horizontalSizeClass {

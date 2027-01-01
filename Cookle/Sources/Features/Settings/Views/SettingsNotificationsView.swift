@@ -1,6 +1,8 @@
 import MHPlatform
 import SwiftUI
+#if os(iOS)
 import UIKit
+#endif
 
 struct SettingsNotificationsView: View {
     private enum PendingChange: Equatable {
@@ -100,8 +102,15 @@ struct SettingsNotificationsView: View {
             pendingChange = nil
             return
         }
+        #if os(iOS)
+        let notificationSettingsURL = URL(string: UIApplication.openNotificationSettingsURLString)
+        #elseif os(macOS)
+        let notificationSettingsURL = URL(
+            string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension"
+        )
+        #endif
         if notifications.authorizationStatus == .denied,
-           let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+           let url = notificationSettingsURL {
             pendingChange = .awaitingSettings
             openURL(url) { opened in
                 if !opened {

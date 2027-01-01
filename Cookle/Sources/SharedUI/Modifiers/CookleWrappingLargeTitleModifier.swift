@@ -29,6 +29,7 @@ struct CookleWrappingLargeTitleModifier: ViewModifier {
     func body(
         content: Content
     ) -> some View {
+        #if os(iOS)
         if #available(iOS 27.1, *) {
             content.modifier(
                 CookleAdaptiveLargeTitleModifier(title: wrappingTitle)
@@ -42,5 +43,8 @@ struct CookleWrappingLargeTitleModifier: ViewModifier {
         } else {
             content
         }
+        #elseif os(macOS)
+        content
+        #endif
     }
 }

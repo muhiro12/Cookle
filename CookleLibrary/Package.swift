@@ -8,6 +8,7 @@ let kPackage = Package(
     defaultLocalization: "en",
     platforms: [
         .iOS(.v18),
+        .macOS(.v15),
         .watchOS(.v11)
     ],
     products: [
@@ -21,7 +22,7 @@ let kPackage = Package(
     dependencies: [
         .package(
             url: "https://github.com/muhiro12/MHPlatform",
-            "1.25.0"..<"2.0.0"
+            "1.26.0"..<"2.0.0"
         )
     ],
     targets: [

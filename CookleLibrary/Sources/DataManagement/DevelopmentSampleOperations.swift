@@ -28,7 +28,7 @@ public enum DevelopmentSampleOperations {
         automaticallyInsertsSamples: Bool,
         loadPhotoData: () -> [SamplePhotoAsset: Data]
     ) throws -> ModelContainer {
-        #if os(iOS)
+        #if os(iOS) || os(macOS)
         let access = try ShareRecipeStoreAccess.production()
         return try access.prepareAppStore {
             try openDevelopmentStore(
@@ -94,7 +94,7 @@ public enum DevelopmentSampleOperations {
         baseDate: Date,
         photoData: [SamplePhotoAsset: Data]
     ) throws {
-        #if os(iOS)
+        #if os(iOS) || os(macOS)
         try ShareRecipeStoreAccess.withAppWriteAccess(context: context) {
             try insert(context: context, storeURL: Database.url, baseDate: baseDate, photoData: photoData)
         }

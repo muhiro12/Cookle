@@ -5,7 +5,7 @@ import Testing
 
 // Pins where a photo's recorded origin lives and how long it survives.
 //
-// A recipe edit replaces every `PhotoObject` row, so the only thing carrying a
+// An explicit photo edit replaces every `PhotoObject` row, so the only thing carrying a
 // generated photo's provenance across a save is the `Photo` asset itself. These
 // record what that actually means, measured against a disk store rather than
 // assumed: the label follows the shared asset, not the recipe, and every save

@@ -1,5 +1,9 @@
 import CookleLibrary
+#if os(iOS)
 import UIKit
+#elseif os(macOS)
+import AppKit
+#endif
 import WidgetKit
 
 enum RecipeWidgetImageLoader {
@@ -8,7 +12,7 @@ enum RecipeWidgetImageLoader {
         static let mediumWidgetMaxPixelSize = 720
     }
 
-    static func makeImage(from imageData: Data, family widgetFamily: WidgetFamily) -> UIImage? {
+    static func makeImage(from imageData: Data, family widgetFamily: WidgetFamily) -> RecipeWidgetImage? {
         guard let image = PhotoImageProcessor.downsampledImage(
             from: imageData,
             maximumPixelSize: maximumPixelSize(
@@ -17,7 +21,11 @@ enum RecipeWidgetImageLoader {
         ) else {
             return nil
         }
+        #if os(iOS)
         return .init(cgImage: image)
+        #else
+        return .init(cgImage: image, size: .zero)
+        #endif
     }
 
     private static func maximumPixelSize(family widgetFamily: WidgetFamily) -> Int {

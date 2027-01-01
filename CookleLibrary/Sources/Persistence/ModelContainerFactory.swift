@@ -19,7 +19,7 @@ public enum ModelContainerFactory {
         cloudKitDatabase: ModelConfiguration.CloudKitDatabase,
         logger: MHLogger? = nil
     ) throws -> ModelContainer {
-        #if os(iOS)
+        #if os(iOS) || os(macOS)
         if let access = try? ShareRecipeStoreAccess.production() {
             return try access.prepareAppStore {
                 try makeAppContainer(

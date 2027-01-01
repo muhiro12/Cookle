@@ -4,7 +4,15 @@ import SwiftData
 import SwiftUI
 
 struct DiaryListView: View {
-    @Environment(\.horizontalSizeClass)
+    private static var significantTimeChangeNotification: Notification.Name {
+        #if os(iOS)
+        UIApplication.significantTimeChangeNotification
+        #else
+        .NSCalendarDayChanged
+        #endif
+    }
+
+    @Environment(\.cookleHorizontalSizeClass)
     private var horizontalSizeClass
 
     @Environment(\.cookleSplitSidebarBackground)
@@ -53,13 +61,13 @@ struct DiaryListView: View {
                 currentDate = Self.displayDate
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: Self.significantTimeChangeNotification)) { _ in
             currentDate = Self.displayDate
         }
         .cookleTopLevelNavigationChrome("Diaries")
         .toolbar {
             if !isPresented {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .cookleLeading) {
                     ActiveAnnouncements { _, unreadCount in
                         Button("Settings", systemImage: settingsSymbol(unreadCount: unreadCount)) {
                             navigationModel.isSettingsPresented = true
@@ -74,7 +82,7 @@ struct DiaryListView: View {
                     // A submenu in the sidebar overflow can hide the primary action.
                     AddRecipeButton(showsDraftMenu: !usesSidebarToolbar)
                 }
-                if #available(iOS 26.0, *), !usesSidebarToolbar {
+                if #available(iOS 26.0, macOS 26.0, *), !usesSidebarToolbar {
                     ToolbarSpacer(.fixed, placement: .primaryAction)
                 }
                 ToolbarItem(placement: .primaryAction) {
@@ -123,7 +131,7 @@ private extension DiaryListView {
     }
 
     func settingsSymbol(unreadCount: Int) -> String {
-        if #available(iOS 26, *) {
+        if #available(iOS 26, macOS 26, *) {
             return "gear"
         }
         return unreadCount > 0 ? "gear.badge" : "gear"

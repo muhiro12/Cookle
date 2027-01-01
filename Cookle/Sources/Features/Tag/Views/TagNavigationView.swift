@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 struct TagNavigationView<T: Tag & Identifiable>: View {
-    @Environment(\.horizontalSizeClass)
+    @Environment(\.cookleHorizontalSizeClass)
     private var horizontalSizeClass
 
     @Binding private var tag: T?

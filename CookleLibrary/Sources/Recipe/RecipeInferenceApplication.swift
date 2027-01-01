@@ -24,7 +24,7 @@ public struct RecipeInferenceApplication: Sendable {
         sourceURL: URL?,
         replacing input: RecipeFormInput
     ) {
-        let replacement = RecipeFormInput(
+        var replacement = RecipeFormInput(
             name: inference.name,
             photos: input.photos,
             servingSize: Self.text(for: inference.servingSize),
@@ -47,6 +47,7 @@ public struct RecipeInferenceApplication: Sendable {
                 sourceURL: sourceURL
             )
         )
+        replacement.photoEdit = input.photoEdit
         previousInput = input
         appliedInput = replacement
         appliedSnapshot = .init(input: replacement, preservingPartialIngredients: true)

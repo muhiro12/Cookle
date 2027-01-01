@@ -49,7 +49,7 @@ struct SearchView: View {
                 isPresented: $isSearchPresented,
                 prompt: Text("Search")
             )
-            .textInputAutocapitalization(.never)
+            .cookleDisableTextAutocapitalization()
             .autocorrectionDisabled()
             .sheet(
                 item: $discoverySheet,

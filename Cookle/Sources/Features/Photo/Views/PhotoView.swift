@@ -36,7 +36,7 @@ struct PhotoView: View {
         .navigationTitle(
             PhotoDisplayCopy.title(for: photo)
         )
-        .fullScreenCover(isPresented: $isPhotoDetailPresented) {
+        .cookleDetailPresentation(isPresented: $isPhotoDetailPresented) {
             PhotoDetailNavigationView(photos: [photo])
         }
     }

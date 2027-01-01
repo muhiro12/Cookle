@@ -7,7 +7,19 @@ import WidgetKit
 @MainActor
 enum ShareRecipeSaveOperations {
     static func create(draft: RecipeFormDraft) async throws {
-        let appURL = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
+        let pluginsURL = Bundle.main.bundleURL.deletingLastPathComponent()
+        guard pluginsURL.lastPathComponent == "PlugIns" else {
+            throw ShareRecipeStoreAccess.Failure.unavailable
+        }
+        #if os(macOS)
+        let contentsURL = pluginsURL.deletingLastPathComponent()
+        guard contentsURL.lastPathComponent == "Contents" else {
+            throw ShareRecipeStoreAccess.Failure.unavailable
+        }
+        let appURL = contentsURL.deletingLastPathComponent()
+        #else
+        let appURL = pluginsURL.deletingLastPathComponent()
+        #endif
         guard appURL.pathExtension == "app", let appBundle = Bundle(url: appURL),
               let appIdentifier = appBundle.bundleIdentifier,
               Bundle.main.bundleIdentifier == appIdentifier + ".ShareExtension" else {

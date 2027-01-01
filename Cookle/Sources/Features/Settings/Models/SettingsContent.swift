@@ -12,4 +12,7 @@ enum SettingsContent: Hashable {
     case subscription
     case advanced
     case license
+    #if os(macOS)
+    case mcp
+    #endif
 }

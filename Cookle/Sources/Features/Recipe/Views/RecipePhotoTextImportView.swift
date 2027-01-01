@@ -37,7 +37,7 @@ struct RecipePhotoTextImportView: View {
         }
         .disabled(isLoading)
         .navigationTitle("Read Recipe from Photo")
-        .navigationBarTitleDisplayMode(.inline)
+        .cookleInlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 CancelButton {
@@ -50,11 +50,13 @@ struct RecipePhotoTextImportView: View {
                 ProgressView()
             }
         }
+        #if os(iOS)
         .fullScreenCover(isPresented: $isCameraPresented) {
             CameraPicker { data in
                 onImport(data)
             }
         }
+        #endif
         .task(id: selection) {
             await loadPhoto()
         }

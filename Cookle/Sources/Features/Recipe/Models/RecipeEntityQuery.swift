@@ -44,7 +44,7 @@ struct RecipeEntityQuery: EntityStringQuery {
     }
 }
 
-@available(iOS 27.0, *)
+@available(iOS 27.0, macOS 27.0, *)
 extension RecipeEntityQuery: IndexedEntityQuery {
     nonisolated func reindexEntities(
         for identifiers: [RecipeEntity.ID],

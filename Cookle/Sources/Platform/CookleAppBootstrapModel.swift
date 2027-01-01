@@ -330,6 +330,9 @@ private extension CookleAppBootstrapModel {
         assembly.services.remoteConfigurationService.registerShareWriter(container: assembly.modelContainer)
         CookleShortcuts.updateAppShortcutParameters()
         #endif
+        #if os(macOS)
+        CookleLocalMCPAccess.shared.configureLiveAssembly(assembly)
+        #endif
         startupLogger.notice(
             "startup wiring finished in \(Self.durationMilliseconds(since: startupStartedAt)) ms"
         )

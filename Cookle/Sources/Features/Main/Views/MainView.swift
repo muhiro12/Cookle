@@ -2,6 +2,8 @@ import MHPlatform
 import SwiftUI
 
 struct MainView: View {
+    @Environment(\.openURL)
+    private var openURL
     @Environment(\.scenePhase)
     private var scenePhase
     @Environment(RemoteConfigurationService.self)
@@ -53,7 +55,7 @@ struct MainView: View {
                 ) else {
                     return
                 }
-                UIApplication.shared.open(appStoreURL)
+                openURL(appStoreURL)
             } label: {
                 Text("Open App Store")
             }

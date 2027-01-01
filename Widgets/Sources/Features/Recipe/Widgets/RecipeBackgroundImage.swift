@@ -12,14 +12,14 @@ struct RecipeBackgroundImage: View {
         static let regularIconSize: CGFloat = 44
     }
 
-    let image: UIImage?
+    let image: RecipeWidgetImage?
     @Environment(\.widgetFamily)
     private var widgetFamily
 
     var body: some View {
         Group {
             if let image {
-                Image(uiImage: image)
+                recipeImage(image)
                     .resizable()
                     .scaledToFill()
                     .accessibilityLabel(Text("Recipe Photo"))
@@ -60,5 +60,15 @@ struct RecipeBackgroundImage: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
         }
+    }
+
+    private func recipeImage(_ image: RecipeWidgetImage) -> Image {
+        #if os(iOS)
+        // swiftlint:disable:next accessibility_label_for_image
+        Image(uiImage: image)
+        #else
+        // swiftlint:disable:next accessibility_label_for_image
+        Image(nsImage: image)
+        #endif
     }
 }

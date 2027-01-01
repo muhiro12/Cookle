@@ -129,7 +129,7 @@ struct DiaryFormView: View {
                 }
         }
         if model.restorePolicy.isRestoreAvailable {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .cookleTrailing) {
                 Button("Restore Draft", systemImage: "arrow.counterclockwise") {
                     restoreDraft()
                 }

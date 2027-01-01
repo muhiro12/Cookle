@@ -2,7 +2,7 @@ import Foundation
 import FoundationModels
 import OSLog
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 enum RecipeModelGenerationOperations {
     private static let maximumDiagnosticCauseCount = 8
     private static let logger = Logger(subsystem: "Cookle", category: "RecipeGeneration")

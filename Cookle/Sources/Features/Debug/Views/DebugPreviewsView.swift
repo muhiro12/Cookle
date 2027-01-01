@@ -19,7 +19,9 @@ struct DebugPreviewsView: View {
             appRuntime.subscriptionSectionView()
             AdvertisementSection(.media)
             AdvertisementSection(.compact)
+            #if os(iOS)
             ShortcutsLinkSection()
+            #endif
         }
         .mhListChrome(.native)
         .navigationTitle(Text("Previews"))

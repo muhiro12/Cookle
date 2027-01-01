@@ -3,7 +3,7 @@ import SwiftData
 import SwiftUI
 
 struct SettingsNavigationView: View {
-    @Environment(\.horizontalSizeClass)
+    @Environment(\.cookleHorizontalSizeClass)
     private var horizontalSizeClass
 
     @Environment(CookleAppLogging.self)
@@ -143,6 +143,10 @@ private extension SettingsNavigationView {
             SettingsAdvancedView()
         case .license:
             LicenseView()
+        #if os(macOS)
+        case .mcp:
+            CookleMCPSettingsView()
+        #endif
         case .none:
             if appRuntime.premiumStatus == .active {
                 ContentUnavailableView {

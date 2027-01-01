@@ -31,7 +31,7 @@ struct MainTabView: View {
     @ViewBuilder var tabView: some View {
         if #available(iOS 18, *) {
             #if compiler(>=6.4)
-            if #available(iOS 27, *) {
+            if #available(iOS 27, macOS 27, *) {
                 roleBasedTabView
                     .tabViewSearchActivation(.searchTabSelection)
             } else {

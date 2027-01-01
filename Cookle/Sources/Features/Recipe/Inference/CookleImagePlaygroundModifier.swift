@@ -3,7 +3,7 @@ import Foundation
 import ImagePlayground
 import SwiftUI
 
-@available(iOS 18.1, *)
+@available(iOS 18.1, macOS 15.1, *)
 struct CookleImagePlaygroundModifier: ViewModifier {
     nonisolated private struct LoadRequest: Sendable {
         let id = UUID()

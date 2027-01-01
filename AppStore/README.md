@@ -1,12 +1,12 @@
 # Cookle release operations
 
 Install the [shared Apogee CLI][cli] once with SwiftPM. These instructions
-use Apogee 1.9.0. The app does not pin or build the tool. Run CLI commands
+use Apogee 1.10.0. The app does not pin or build the tool. Run CLI commands
 from the repository root so Apogee loads [apogee.json](../apogee.json).
 Check the target before each operation.
 
-[cli]: https://github.com/muhiro12/Apogee/blob/1.9.0/README.md#shared-cli
-[mcp]: https://github.com/muhiro12/Apogee/blob/1.9.0/docs/mcp.md
+[cli]: https://github.com/muhiro12/Apogee/blob/1.10.0/README.md#shared-cli
+[mcp]: https://github.com/muhiro12/Apogee/blob/1.10.0/docs/mcp.md
 
 Xcode Cloud remains responsible for formal builds, tests, and archives.
 A successful release-tool command does not qualify the app for distribution.
@@ -18,6 +18,8 @@ Run from the repository root using the selected Xcode toolchain:
 ```sh
 xcode-select -p
 xcodebuild -version
+apogee --version
+apogee doctor
 apogee --help
 ```
 

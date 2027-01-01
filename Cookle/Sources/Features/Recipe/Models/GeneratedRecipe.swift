@@ -1,7 +1,7 @@
 import FoundationModels
 
 /// Creative recipe fields, separate from the source-grounded extraction schema.
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 @Generable(description: "One practical recipe starting point to cook, adjust, and make your own.")
 struct GeneratedRecipe {
     @Guide(description: "A concise dish name in the person's requested language.")
@@ -65,7 +65,7 @@ struct GeneratedRecipe {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension GeneratedRecipe {
     static let maximumStepCount = 8
     static let maximumIngredientCount = 16

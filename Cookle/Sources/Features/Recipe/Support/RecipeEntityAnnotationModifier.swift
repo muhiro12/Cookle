@@ -24,7 +24,7 @@ struct RecipeEntityAnnotationModifier: ViewModifier {
     func body(
         content: Content
     ) -> some View {
-        if #available(iOS 18.4, *) {
+        if #available(iOS 18.4, macOS 15.4, *) {
             content.appEntityIdentifier(entityIdentifier)
         } else {
             content

@@ -18,10 +18,10 @@ struct SettingsAdvancedView: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
+        .cookleGroupedListStyle()
         .mhListChrome(.native)
         .navigationTitle(Text("Advanced"))
-        .fullScreenCover(isPresented: $isDebugPresented) {
+        .cookleDetailPresentation(isPresented: $isDebugPresented) {
             DebugNavigationView()
         }
     }

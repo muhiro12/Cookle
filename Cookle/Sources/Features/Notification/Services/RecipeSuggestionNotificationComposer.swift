@@ -91,7 +91,7 @@ private extension RecipeSuggestionNotificationComposer {
                 ]
             )
         )
-        if #available(iOS 27.0, *),
+        if #available(iOS 27.0, macOS 27.0, *),
            !input.stableIdentifier.isEmpty {
             // Lets Siri resolve "this recipe" for a delivered suggestion.
             content.appEntityIdentifiers = [

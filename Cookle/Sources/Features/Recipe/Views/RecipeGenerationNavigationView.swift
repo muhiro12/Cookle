@@ -1,6 +1,6 @@
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct RecipeGenerationNavigationView: View {
     private let model: RecipeFormModel
 
@@ -38,13 +38,13 @@ struct RecipeGenerationNavigationView: View {
 }
 
 #Preview(traits: .modifier(CookleSampleData())) {
-    if #available(iOS 26.0, *) {
+    if #available(iOS 26.0, macOS 26.0, *) {
         RecipeGenerationNavigationView(model: .init(type: .create))
     }
 }
 
 #Preview("AI Recipe Draft") {
-    if #available(iOS 26.0, *) {
+    if #available(iOS 26.0, macOS 26.0, *) {
         NavigationStack {
             InferRecipeFormView(model: .init(type: .create), source: .generation)
         }

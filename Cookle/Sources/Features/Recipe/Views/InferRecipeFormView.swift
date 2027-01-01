@@ -4,7 +4,7 @@ import MHPlatform
 import MHUI
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct InferRecipeFormView: View {
     /// An inference that finished after the form input changed, waiting for a
     /// new review before it may replace that input.
@@ -212,7 +212,7 @@ struct InferRecipeFormView: View {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension InferRecipeFormView {
     var errorTitle: Text {
         source == .generation ? Text("Cannot Create Recipe") : Text("Cannot Infer Recipe")

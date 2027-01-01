@@ -31,7 +31,7 @@ struct TagListView<T: Tag>: View {
                 isPresented: $isSearchPresented,
                 prompt: Text("Search")
             )
-            .textInputAutocapitalization(.never)
+            .cookleDisableTextAutocapitalization()
             .autocorrectionDisabled()
             .toolbar {
                 if isPresented {

@@ -5,15 +5,29 @@
 //  Created by Hiromu Nakano on 2024/05/20.
 //
 
+#if os(iOS)
 import ActivityKit
+#endif
 import MHPlatform
 import MHUI
 import SwiftUI
 
+#if !os(macOS)
 @main
+#endif
 struct CookleApp: App {
+    #if os(macOS)
+    private static let defaultWindowWidth: CGFloat = 1_000
+    private static let defaultWindowHeight: CGFloat = 720
+    #endif
+
+    #if os(iOS)
     @UIApplicationDelegateAdaptor(CookleNotificationAppDelegate.self)
     private var notificationAppDelegate
+    #else
+    @NSApplicationDelegateAdaptor(CookleNotificationAppDelegate.self)
+    private var notificationAppDelegate
+    #endif
 
     @AppStorage(\.usesSimpleAppearance)
     private var usesSimpleAppearance
@@ -32,6 +46,9 @@ struct CookleApp: App {
                 .mhTheme(.cookle)
                 .mhPresentation(usesSimpleAppearance ? .plain : .automatic)
         }
+        #if os(macOS)
+        .defaultSize(width: Self.defaultWindowWidth, height: Self.defaultWindowHeight)
+        #endif
     }
 
     @ViewBuilder private var sceneContent: some View {
@@ -71,7 +88,9 @@ struct CookleApp: App {
         // Navigation bars, text inputs, and tab bars read these UIKit defaults
         // when they are created, so they have to be configured before any
         // scene builds its hierarchy.
+        #if os(iOS)
         MHTheme.cookle.configureNativeAppearance()
+        #endif
 
         #if DEBUG
         if CookleCaptureConfiguration.isEnabled {
@@ -94,11 +113,13 @@ struct CookleApp: App {
 
         // Previously scheduled notifications still fire once. End obsolete
         // Live Activities without changing recipe suggestion notifications.
+        #if os(iOS)
         Task {
             for activity in Activity<CookingTimerActivityAttributes>.activities {
                 await activity.end(nil, dismissalPolicy: .immediate)
             }
         }
+        #endif
         updateLastLaunchedVersion()
     }
 

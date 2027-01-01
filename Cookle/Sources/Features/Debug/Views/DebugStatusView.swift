@@ -32,7 +32,7 @@ struct DebugStatusView: View {
                 recordsSection
             }
         }
-        .listStyle(.insetGrouped)
+        .cookleGroupedListStyle()
         .mhListChrome(.native)
         .navigationTitle(Text(title))
         .task {

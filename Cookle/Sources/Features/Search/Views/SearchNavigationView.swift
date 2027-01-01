@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct SearchNavigationView: View {
-    @Environment(\.horizontalSizeClass)
+    @Environment(\.cookleHorizontalSizeClass)
     private var horizontalSizeClass
 
     @Binding private var recipe: Recipe?

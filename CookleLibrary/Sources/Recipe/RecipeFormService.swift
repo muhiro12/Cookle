@@ -24,7 +24,7 @@ enum RecipeFormService {
             !ingredient.ingredient.isEmpty
         }
 
-        return .init(
+        var draft = RecipeFormDraft(
             name: input.name,
             photos: input.photos,
             servingSize: servingSizeValue,
@@ -34,6 +34,8 @@ enum RecipeFormService {
             categories: input.categories.filter { !$0.isEmpty },
             note: input.note
         )
+        draft.photoEdit = input.photoEdit
+        return draft
     }
 
     /// Creates a new recipe from a validated draft.
@@ -91,15 +93,12 @@ enum RecipeFormService {
         }
         let previousPhotoObjects = (currentRecipe.photoObjects ?? [])
         let previousIngredientObjects = (currentRecipe.ingredientObjects ?? [])
-        let updatedPhotoObjects = try zip(
-            draft.photos.indices,
-            draft.photos
-        ).map { index, photoData in
-            try PhotoObject.create(
-                context: context,
-                photoData: photoData,
-                order: index + 1
-            )
+        let preservingPhotos = draft.photoEdit.preservesExistingPhotos
+        let updatedPhotoObjects: [PhotoObject]
+        if preservingPhotos {
+            updatedPhotoObjects = previousPhotoObjects
+        } else {
+            updatedPhotoObjects = try photoObjects(from: draft, context: context)
         }
         let updatedIngredientObjects = try zip(
             draft.ingredients.indices,
@@ -126,9 +125,12 @@ enum RecipeFormService {
                     context: context
                 ),
                 note: draft.note
-            )
+            ),
+            preservingPhotos: preservingPhotos
         )
-        previousPhotoObjects.forEach(context.delete)
+        if preservingPhotos == false {
+            previousPhotoObjects.forEach(context.delete)
+        }
         previousIngredientObjects.forEach(context.delete)
         return .init(
             value: currentRecipe,

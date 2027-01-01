@@ -69,6 +69,8 @@ public enum RecipeFormOperations {
     }
 
     /// Updates an existing recipe from a validated draft and returns follow-up hints.
+    /// Drafts built from multiline text preserve the target's current photos;
+    /// explicit photo replacements, including empty arrays, remain supported.
     ///
     /// - Throws: An error when SwiftData cannot resolve reusable recipe resources.
     public static func updateWithOutcome(

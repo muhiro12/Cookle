@@ -53,10 +53,10 @@ struct RecipePhotosSection: View {
                     .scrollTargetLayout()
                 }
                 .scrollTargetBehavior(.viewAligned)
-                .listRowInsets(.init(.zero))
+                .listRowInsets(EdgeInsets())
                 .listRowBackground(EmptyView())
             }
-            .fullScreenCover(item: $selectedPhoto) { photo in
+            .cookleDetailPresentation(item: $selectedPhoto) { photo in
                 PhotoDetailNavigationView(
                     photos: orderedPhotos,
                     initialValue: photo

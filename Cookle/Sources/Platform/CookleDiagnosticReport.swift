@@ -1,7 +1,9 @@
 import CoreTransferable
 import Foundation
 import MHPlatform
+#if os(iOS)
 import UIKit
+#endif
 import UniformTypeIdentifiers
 
 nonisolated struct CookleDiagnosticReport: Transferable {
@@ -25,10 +27,16 @@ nonisolated struct CookleDiagnosticReport: Transferable {
     }
 
     @MainActor static var versionMetadata: [String: String] {
-        [
+        #if os(iOS)
+        let osVersion = UIDevice.current.systemVersion
+        #elseif os(macOS)
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        let osVersion = "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)"
+        #endif
+        return [
             "version": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?",
             "build": Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?",
-            "os": UIDevice.current.systemVersion
+            "os": osVersion
         ]
     }
 
@@ -37,8 +45,13 @@ nonisolated struct CookleDiagnosticReport: Transferable {
     @MainActor
     init(logging: CookleAppLogging) async {
         let version = Self.versionMetadata
+        #if os(macOS)
+        let platform = "macOS"
+        #else
+        let platform = "iOS"
+        #endif
         var lines = [
-            "Cookle \(version["version"] ?? "?") (\(version["build"] ?? "?")) · iOS \(version["os"] ?? "?")",
+            "Cookle \(version["version"] ?? "?") (\(version["build"] ?? "?")) · \(platform) \(version["os"] ?? "?")",
             Date.now.formatted(.iso8601)
         ]
         for scope in [MHLogSessionScope.previous, .current] {

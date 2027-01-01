@@ -9,7 +9,7 @@ import CookleLibrary
 import FoundationModels
 
 /// Ingredient/amount pair inferred from text.
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 @Generable(
     description: "A single ingredient entry extracted from recipe-like text."
 )

@@ -12,7 +12,7 @@ import SwiftUI
 
 enum CookleImagePlayground {
     static var isSupported: Bool {
-        if #available(iOS 18.1, *) {
+        if #available(iOS 18.1, macOS 15.1, *) {
             EnvironmentValues().supportsImagePlayground
         } else {
             false
@@ -28,7 +28,7 @@ extension View {
         onCompletion: @escaping (Data) -> Void,
         onCancellation: (() -> Void)? = nil
     ) -> some View {
-        if #available(iOS 18.1, *) {
+        if #available(iOS 18.1, macOS 15.1, *) {
             modifier(
                 CookleImagePlaygroundModifier(
                     isPresented: isPresented,

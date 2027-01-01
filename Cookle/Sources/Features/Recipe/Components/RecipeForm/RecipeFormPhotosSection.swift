@@ -14,7 +14,7 @@ struct RecipeFormPhotosSection: View {
     private var recipe: Recipe?
     @Environment(\.mhDesignMetrics)
     private var designMetrics
-    @Environment(\.editMode)
+    @Environment(\.cookleEditMode)
     private var editMode
     @Binding private var photos: [PhotoData]
     private let addPhotoTip: (any Tip)?
@@ -79,11 +79,13 @@ struct RecipeFormPhotosSection: View {
                 editModeContent
             }
         }
+        #if os(iOS)
         .fullScreenCover(isPresented: $isCameraPresented) {
             CameraPicker { data in
                 appendCapturedPhoto(data)
             }
         }
+        #endif
         .cookleImagePlayground(
             isPresented: $isImagePlaygroundPresented,
             recipe: recipe
