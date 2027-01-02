@@ -109,6 +109,13 @@ private extension SettingsNavigationView {
         )
     }
 
+    var revealSettingsList: (() -> Void)? {
+        guard horizontalSizeClass == .regular, columnVisibility == .detailOnly else {
+            return nil
+        }
+        return { columnVisibility = .all }
+    }
+
     var sidebarSelection: Binding<SettingsContent?> {
         .init(
             get: {
@@ -151,17 +158,16 @@ private extension SettingsNavigationView {
             LicenseView()
         case .none:
             if appRuntime.premiumStatus == .active {
-                ContentUnavailableView {
-                    Label("Subscription Active", systemImage: "checkmark.circle")
-                } description: {
-                    Text("You can manage iCloud sync in Settings.")
-                }
+                SplitContentPlaceholder(
+                    "Subscription Active",
+                    systemImage: "checkmark.circle",
+                    message: "You can manage iCloud sync in Settings.",
+                    revealList: revealSettingsList
+                )
             } else {
                 SplitContentPlaceholder(
                     "Nothing Selected",
-                    revealList: horizontalSizeClass == .regular && columnVisibility == .detailOnly
-                        ? { columnVisibility = .all }
-                        : nil
+                    revealList: revealSettingsList
                 )
             }
         }

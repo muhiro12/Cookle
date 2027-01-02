@@ -5,13 +5,17 @@ import SwiftUI
 /// directly instead of requiring a person to locate the sidebar button.
 struct SplitContentPlaceholder: View {
     private let title: LocalizedStringKey
+    private let systemImage: String
+    private let message: LocalizedStringKey?
     private let revealList: (() -> Void)?
 
     var body: some View {
         ContentUnavailableView {
-            Label(title, systemImage: "sidebar.left")
+            Label(title, systemImage: systemImage)
         } description: {
-            if revealList == nil {
+            if let message {
+                Text(message)
+            } else if revealList == nil {
                 Text("Use the sidebar button to choose from the list.")
             }
         } actions: {
@@ -23,9 +27,13 @@ struct SplitContentPlaceholder: View {
 
     init(
         _ title: LocalizedStringKey,
+        systemImage: String = "sidebar.left",
+        message: LocalizedStringKey? = nil,
         revealList: (() -> Void)? = nil
     ) {
         self.title = title
+        self.systemImage = systemImage
+        self.message = message
         self.revealList = revealList
     }
 }

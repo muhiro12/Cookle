@@ -4,6 +4,8 @@ import SwiftUI
 struct DiaryNavigationView: View {
     @Environment(\.horizontalSizeClass)
     private var horizontalSizeClass
+    @Environment(\.modelContext)
+    private var context
     @Binding private var diary: Diary?
     @Binding private var recipe: Recipe?
     @State private var columnVisibility = NavigationSplitViewVisibility.all
@@ -48,6 +50,14 @@ struct DiaryNavigationView: View {
         }
         .task {
             applyInitialCompactColumnIfNeeded()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave, object: context)) { notification in
+            let key = ModelContext.NotificationKey.deletedIdentifiers.rawValue
+            if let selectedID = diary?.persistentModelID,
+               let deletedIDs = notification.userInfo?[key] as? [PersistentIdentifier],
+               deletedIDs.contains(selectedID) {
+                diary = nil
+            }
         }
         .onChange(of: diary?.persistentModelID) {
             recipe = nil
