@@ -45,7 +45,9 @@ struct ShareRecipeView: View {
             content
                 .disabled(isSaving)
                 .navigationTitle(phase == .editing ? Text("Recipe") : Text("New Recipe"))
+                #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
+                #endif
                 .toolbar {
                     toolbar
                 }
@@ -96,12 +98,14 @@ struct ShareRecipeView: View {
             Button("Cancel", action: cancel)
                 .disabled(isSaving)
         }
+        #if os(iOS)
         if phase == .editing {
             ToolbarItem {
                 EditButton()
                     .disabled(isSaving)
             }
         }
+        #endif
         if phase == .preview || phase == .editing {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Create", action: save)
@@ -144,9 +148,13 @@ struct ShareRecipeView: View {
             TextField("Name", text: $draft.name)
                 .accessibilityIdentifier("SharedRecipeName")
             TextField("Serving Size", text: $draft.servingSize)
+                #if os(iOS)
                 .keyboardType(.numberPad)
+            #endif
             TextField("Cooking Time", text: $draft.cookingTime)
+                #if os(iOS)
                 .keyboardType(.numberPad)
+            #endif
         }
     }
 
@@ -156,6 +164,9 @@ struct ShareRecipeView: View {
                 HStack {
                     TextField("Ingredient", text: $row.ingredient, axis: .vertical)
                     TextField("Amount", text: $row.amount, axis: .vertical)
+                    #if os(macOS)
+                    rowControls(id: row.id, rows: $draft.ingredients)
+                    #endif
                 }
             }
             .onDelete { draft.ingredients.remove(atOffsets: $0) }
@@ -169,7 +180,12 @@ struct ShareRecipeView: View {
     private var stepsSection: some View {
         Section("Steps") {
             ForEach($draft.steps) { $row in
-                TextField("Steps", text: $row.text, axis: .vertical)
+                HStack {
+                    TextField("Steps", text: $row.text, axis: .vertical)
+                    #if os(macOS)
+                    rowControls(id: row.id, rows: $draft.steps)
+                    #endif
+                }
             }
             .onDelete { draft.steps.remove(atOffsets: $0) }
             .onMove { draft.steps.move(fromOffsets: $0, toOffset: $1) }
@@ -182,7 +198,12 @@ struct ShareRecipeView: View {
     private var categoriesSection: some View {
         Section("Categories") {
             ForEach($draft.categories) { $row in
-                TextField("Category", text: $row.text, axis: .vertical)
+                HStack {
+                    TextField("Category", text: $row.text, axis: .vertical)
+                    #if os(macOS)
+                    rowControls(id: row.id, rows: $draft.categories)
+                    #endif
+                }
             }
             .onDelete { draft.categories.remove(atOffsets: $0) }
             Button("Add", systemImage: "plus") {
@@ -190,6 +211,38 @@ struct ShareRecipeView: View {
             }
         }
     }
+
+    #if os(macOS)
+    private func rowControls<Row: Identifiable>(
+        id: Row.ID, rows: Binding<[Row]>
+    ) -> some View {
+        HStack {
+            Button("Move Up", systemImage: "chevron.up") {
+                moveRow(id: id, rows: rows, offset: -1)
+            }
+            .disabled(rows.wrappedValue.first?.id == id)
+            Button("Move Down", systemImage: "chevron.down") {
+                moveRow(id: id, rows: rows, offset: 1)
+            }
+            .disabled(rows.wrappedValue.last?.id == id)
+            Button("Delete", systemImage: "minus.circle", role: .destructive) {
+                rows.wrappedValue.removeAll { $0.id == id }
+            }
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.borderless)
+    }
+
+    private func moveRow<Row: Identifiable>(
+        id: Row.ID, rows: Binding<[Row]>, offset: Int
+    ) {
+        guard let index = rows.wrappedValue.firstIndex(where: { $0.id == id }),
+              rows.wrappedValue.indices.contains(index + offset) else {
+            return
+        }
+        rows.wrappedValue.swapAt(index, index + offset)
+    }
+    #endif
 
     private func recoveryForm(message: String) -> some View {
         Form {
@@ -258,7 +311,7 @@ private extension ShareRecipeView {
     }
 
     func infer(text: String) async throws -> RecipeInferenceResult {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             return try await RecipeFoundationModelInferenceOperations.infer(text: text, method: .onDevice)
         }
         let normalized = RecipeInferenceOperations.normalizedInput(text)

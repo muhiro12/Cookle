@@ -10,7 +10,7 @@ import SwiftUI
 final class CookleAppLogging {
     private static let responsivenessInterval = Duration.seconds(1)
     private static let reportableDelaySeconds = 2
-    nonisolated private static let subsystem = "com.muhiro12.Cookle"
+    nonisolated private static let subsystem = Bundle.main.bundleIdentifier ?? "com.muhiro12.Cookle"
     nonisolated static let snapshotStorageDescriptors = MHLogSnapshotStorageDescriptors(
         current: .init(
             storageKey: CookleUserDefaultsKeys.Standard.currentLogSnapshot.rawValue,
@@ -89,7 +89,7 @@ final class CookleAppLogging {
         supportFactory?.runtimeState?.captureMinimumLevel = bootstrap.captureLevel
     }
 
-    func recordSettings(_ event: SettingsPresentationEvent, horizontalSizeClass: UserInterfaceSizeClass? = nil) {
+    func recordSettings(_ event: SettingsPresentationEvent, horizontalSizeClass: CookleHorizontalSizeClass? = nil) {
         var metadata = [String: String]()
         if bootstrap.isDiagnosticModeEnabled, let horizontalSizeClass {
             switch horizontalSizeClass {

@@ -11,7 +11,7 @@ enum RecipeDraftSource: CaseIterable, Identifiable {
         self
     }
 
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     var processingAvailability: RecipeProcessingAvailability {
         let purpose: RecipeProcessingAvailability.Purpose = switch self {
         case .generation:
@@ -28,7 +28,7 @@ enum RecipeDraftSource: CaseIterable, Identifiable {
         )
     }
 
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     var recommendedMethod: RecipeProcessingMethod? {
         processingAvailability.recommendedMethod
     }
@@ -36,7 +36,7 @@ enum RecipeDraftSource: CaseIterable, Identifiable {
     var isAvailable: Bool {
         switch self {
         case .generation, .mealPlanning:
-            if #available(iOS 26.0, *) {
+            if #available(iOS 26.0, macOS 26.0, *) {
                 RecipeProcessingMethod.onDevice.isModelAvailable
                     || RecipeProcessingMethod.privateCloudCompute.isModelAvailable
             } else {

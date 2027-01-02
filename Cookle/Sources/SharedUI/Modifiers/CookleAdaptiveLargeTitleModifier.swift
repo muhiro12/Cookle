@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 @available(iOS 27.1, *)
@@ -17,3 +18,4 @@ struct CookleAdaptiveLargeTitleModifier<Title: View>: ViewModifier {
         }
     }
 }
+#endif

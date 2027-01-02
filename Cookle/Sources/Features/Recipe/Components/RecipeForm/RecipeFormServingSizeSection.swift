@@ -15,7 +15,7 @@ struct RecipeFormServingSizeSection: View {
         Section {
             HStack {
                 TextField("Serving Size", text: $servingSize, prompt: Text("2"))
-                    .keyboardType(.numberPad)
+                    .cookleNumberKeyboard()
                     .accessibilityValue(
                         servingSize.isEmpty ? Text(verbatim: "") : Text(verbatim: servingSize)
                     )

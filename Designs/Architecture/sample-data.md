@@ -22,7 +22,7 @@ photos. The app can fill the slots with generated symbols or the ten files in
 `.Resources`. Photo sources and recipe links come from the shared definitions.
 
 For live UI verification, use the Debug capture launch options in the
-[release tooling guide](../../Tools/Release/README.md#screenshot-capture-fixtures).
+[release tooling guide](../../AppStore/README.md#screenshot-capture-fixtures).
 Choose a profile for the data and a screen for the presentation. For example,
 use `empty` with `diary` or `search`, `longText` with `recipeDetail`, or
 `largeLibrary` with `recipe`. The ordinary profile with the local photo

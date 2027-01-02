@@ -5,7 +5,19 @@ public struct RecipeFormInput: Sendable {
     /// Raw recipe name.
     public var name: String
     /// Photos selected or generated for the recipe.
-    public var photos: [PhotoData]
+    /// Setting this property explicitly replaces the recipe's photos on update,
+    /// even when the new array is empty.
+    public var photos: [PhotoData] {
+        get {
+            photoEdit.photos
+        }
+        set {
+            photoEdit = .replace(newValue)
+        }
+    }
+
+    // Distinguish a missing edit from an explicitly empty replacement.
+    var photoEdit: RecipePhotoEdit
     /// Raw serving size text.
     public var servingSize: String
     /// Raw cooking time text.
@@ -31,7 +43,7 @@ public struct RecipeFormInput: Sendable {
         note: String
     ) {
         self.name = name
-        self.photos = photos
+        self.photoEdit = .replace(photos)
         self.servingSize = servingSize
         self.cookingTime = cookingTime
         self.ingredients = ingredients
@@ -41,6 +53,8 @@ public struct RecipeFormInput: Sendable {
     }
 
     /// Creates recipe form input from multiline text fields.
+    /// An update made from this input preserves existing photos unless an
+    /// explicit photo replacement is assigned.
     public init(
         name: String,
         servingSize: Int,
@@ -60,6 +74,7 @@ public struct RecipeFormInput: Sendable {
             categories: Self.lines(from: categoriesText),
             note: note
         )
+        photoEdit = .preserve
     }
 }
 

@@ -101,7 +101,7 @@ final class RecipeFormModel: Identifiable {
     }
 
     var shouldShowInferRecipeFromTextTip: Bool {
-        guard #available(iOS 26.0, *) else {
+        guard #available(iOS 26.0, macOS 26.0, *) else {
             return false
         }
         guard isCreateFlow else {

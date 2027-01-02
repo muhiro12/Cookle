@@ -1,7 +1,18 @@
 /// Validated form data used for recipe create and update flows.
 public struct RecipeFormDraft: Sendable {
     public var name: String
-    public var photos: [PhotoData]
+    /// Explicitly assigning photos sets the replacement for an update.
+    public var photos: [PhotoData] {
+        get {
+            photoEdit.photos
+        }
+        set {
+            photoEdit = .replace(newValue)
+        }
+    }
+
+    // A missing photo edit preserves the target relations on update.
+    var photoEdit: RecipePhotoEdit
     public var servingSize: Int
     public var cookingTime: Int
     public var ingredients: [RecipeFormIngredientInput]
@@ -20,7 +31,7 @@ public struct RecipeFormDraft: Sendable {
         note: String
     ) {
         self.name = name
-        self.photos = photos
+        self.photoEdit = .replace(photos)
         self.servingSize = servingSize
         self.cookingTime = cookingTime
         self.ingredients = ingredients

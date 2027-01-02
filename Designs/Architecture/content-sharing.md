@@ -94,8 +94,9 @@ shortcut setup, automatic save, background intake queue, force-open, ad,
 purchase, or review prompt.
 
 A fresh install or new build must launch Cookle once to prepare the store.
-The separate DEBUG sample store remains isolated and is not a target of
-this writer. Direct write qualification must distinguish local simulator
+The Debug extension writes only to the Debug App Group after Cookle Debug
+prepares it. Only Release checks the retained update policy.
+Direct write qualification must distinguish local simulator
 evidence from actual CloudKit export, signed device packaging, and concurrent
 or upgraded-store behavior.
 

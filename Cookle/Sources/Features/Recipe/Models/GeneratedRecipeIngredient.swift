@@ -1,6 +1,6 @@
 import FoundationModels
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 @Generable(description: "One ingredient in the creative recipe.")
 struct GeneratedRecipeIngredient {
     @Guide(description: "One common ingredient name in the requested language. No quantities or preparation details.")

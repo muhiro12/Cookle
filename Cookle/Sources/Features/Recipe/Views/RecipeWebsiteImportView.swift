@@ -3,6 +3,7 @@ import SwiftUI
 import WebKit
 
 struct RecipeWebsiteImportView: View {
+    #if os(iOS)
     private struct WebsiteView: UIViewRepresentable {
         let webView: WKWebView
 
@@ -14,6 +15,19 @@ struct RecipeWebsiteImportView: View {
             // The reader owns navigation.
         }
     }
+    #elseif os(macOS)
+    private struct WebsiteView: NSViewRepresentable {
+        let webView: WKWebView
+
+        func makeNSView(context _: Context) -> WKWebView {
+            webView
+        }
+
+        func updateNSView(_: WKWebView, context _: Context) {
+            // The reader owns navigation.
+        }
+    }
+    #endif
 
     @Environment(\.dismiss)
     private var dismiss
@@ -33,7 +47,7 @@ struct RecipeWebsiteImportView: View {
             pageContent
                 .scrollDismissesKeyboard(.immediately)
                 .navigationTitle("Website Import")
-                .navigationBarTitleDisplayMode(.inline)
+                .cookleInlineNavigationTitle()
                 .toolbar { toolbarItems }
                 .overlay {
                     if isReading {
@@ -73,7 +87,7 @@ struct RecipeWebsiteImportView: View {
             }
         }
         if isCurrentPageReady {
-            ToolbarItem(placement: .bottomBar) {
+            ToolbarItem(placement: .cookleBottomActions) {
                 Button("Reload Page", systemImage: "arrow.clockwise", action: reloadPage)
                     .disabled(isReading)
             }
@@ -84,8 +98,8 @@ struct RecipeWebsiteImportView: View {
         VStack(spacing: 0) {
             TextField("Recipe URL", text: $address)
                 .focused($isAddressFocused)
-                .keyboardType(.URL)
-                .textInputAutocapitalization(.never)
+                .cookleURLKeyboard()
+                .cookleDisableTextAutocapitalization()
                 .autocorrectionDisabled()
                 .submitLabel(.go)
                 .onSubmit(openPage)

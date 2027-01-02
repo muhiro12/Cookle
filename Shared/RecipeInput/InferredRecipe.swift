@@ -9,7 +9,7 @@ import CookleLibrary
 import FoundationModels
 
 /// Best-effort recipe structure inferred from free-form text.
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 @Generable(
     description: "Structured recipe form fields extracted conservatively from recipe-like text."
 )

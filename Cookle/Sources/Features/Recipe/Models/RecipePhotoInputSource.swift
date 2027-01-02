@@ -1,4 +1,6 @@
+#if os(iOS)
 import UIKit
+#endif
 
 enum RecipePhotoInputSource: CaseIterable, Identifiable, Sendable {
     case camera
@@ -14,7 +16,7 @@ extension RecipePhotoInputSource {
     var isAvailable: Bool {
         switch self {
         case .camera:
-            #if targetEnvironment(simulator)
+            #if os(macOS) || targetEnvironment(simulator)
             false
             #else
             UIImagePickerController.isSourceTypeAvailable(.camera)

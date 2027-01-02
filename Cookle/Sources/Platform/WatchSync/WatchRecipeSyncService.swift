@@ -1,3 +1,4 @@
+#if os(iOS)
 import Foundation
 import OSLog
 import SwiftData
@@ -130,3 +131,4 @@ private extension WatchRecipeSyncService {
         }
     }
 }
+#endif

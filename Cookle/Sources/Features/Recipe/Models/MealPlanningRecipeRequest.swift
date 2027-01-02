@@ -21,7 +21,7 @@ struct MealPlanningRecipeRequest: Hashable {
         self.method = method
     }
 
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     func draftName(from generatedName: String) throws -> String {
         guard let marked = generatedName.wholeMatch(of: /\[\[([^\[\]\r\n]*)\]\]/) else {
             return generatedName

@@ -21,11 +21,13 @@ individual mutations do once a store is open.
 
 `Database.url` is `ModelConfiguration().url`. `ModelConfiguration()` leaves
 `groupContainer` at `.automatic`, which resolves to the single app group in the
-target's entitlements — `group.com.muhiro12.Cookle`.
+target's entitlements. Release uses `group.com.muhiro12.Cookle`.
+[Debug](../Architecture/debug-capabilities.md) has its own group and skips
+the legacy relocation below.
 
-The app and the Widgets extension therefore open the same file **only because
-both declare that one group and nothing else**. Declaring a second group on
-either target, or dropping the entitlement, moves this URL into a per-process
+The app, Widgets and Share Extension open the same file **only because
+each declares that one group and nothing else**. Declaring a second group on
+any target, or dropping the entitlement, moves this URL into a per-process
 container and splits the store with no error at all. That hazard is recorded in
 a comment on `Database` itself; no test can catch it, because entitlements are
 not visible to the library.

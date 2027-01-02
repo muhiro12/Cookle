@@ -19,6 +19,7 @@ public struct RecipeFormChangeSnapshot: Equatable, Sendable {
 
     private let name: String
     private let photos: [Photo]
+    private let preservesExistingPhotos: Bool
     private let servingSize: Number
     private let cookingTime: Number
     private let ingredients: [RecipeFormIngredientInput]
@@ -34,6 +35,7 @@ public struct RecipeFormChangeSnapshot: Equatable, Sendable {
     init(input: RecipeFormInput, preservingPartialIngredients: Bool) {
         name = input.name
         photos = input.photos.map(Photo.init)
+        preservesExistingPhotos = input.photoEdit.preservesExistingPhotos
         servingSize = Self.number(from: input.servingSize)
         cookingTime = Self.number(from: input.cookingTime)
         ingredients = input.ingredients.filter { ingredient in

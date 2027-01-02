@@ -1,9 +1,9 @@
 import CookleLibrary
 import FoundationModels
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 extension RecipeProcessingMethod {
-    @available(iOS 27.0, *)
+    @available(iOS 27.0, macOS 27.0, *)
     private static let cloudModel = PrivateCloudComputeLanguageModel()
 
     var modelAvailability: RecipeProcessingAvailability.Status {
@@ -11,7 +11,7 @@ extension RecipeProcessingMethod {
         case .onDevice:
             return SystemLanguageModel.default.availability == .available ? .available : .unavailable
         case .privateCloudCompute:
-            guard #available(iOS 27.0, *) else {
+            guard #available(iOS 27.0, macOS 27.0, *) else {
                 return .unsupported
             }
             guard Self.cloudModel.availability == .available else {
@@ -37,7 +37,7 @@ extension RecipeProcessingMethod {
         modelAvailability.unavailableReason(for: self)
     }
 
-    @available(iOS 27.0, *)
+    @available(iOS 27.0, macOS 27.0, *)
     private static func classifiedCloudError(_ error: any Error) -> any Error {
         if error is CancellationError || error is RecipeGenerationError || error is RecipeModelInferenceError {
             return error
@@ -73,7 +73,7 @@ extension RecipeProcessingMethod {
         case .onDevice:
             return .init(model: SystemLanguageModel.default, transcript: transcript)
         case .privateCloudCompute:
-            if #available(iOS 27.0, *) {
+            if #available(iOS 27.0, macOS 27.0, *) {
                 return .init(model: Self.cloudModel, transcript: transcript)
             }
             throw RecipeModelInferenceError.cloudUnavailable
@@ -84,14 +84,14 @@ extension RecipeProcessingMethod {
         if let inferenceError = error as? RecipeModelInferenceError {
             return inferenceError
         }
-        if #available(iOS 27.0, *), self == .privateCloudCompute {
+        if #available(iOS 27.0, macOS 27.0, *), self == .privateCloudCompute {
             return .init(error: Self.classifiedCloudError(error))
         }
         return .init(error: error)
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 extension RecipeProcessingAvailability.Status {
     func unavailableReason(for method: RecipeProcessingMethod) -> RecipeModelInferenceError? {
         switch self {

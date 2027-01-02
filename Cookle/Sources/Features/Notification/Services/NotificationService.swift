@@ -2,7 +2,11 @@ import Combine
 @preconcurrency import MHPlatform
 import Observation
 import SwiftData
+#if os(iOS)
 import UIKit
+#elseif os(macOS)
+import AppKit
+#endif
 import UserNotifications
 
 @MainActor
@@ -28,7 +32,10 @@ final class NotificationService: NSObject {
     var announcementRevision = 0
     var announcementDeparture: CookleAnnouncementReminder?
     var announcementDeliveryTask: Task<Void, Never>?
+
+    #if os(iOS)
     var announcementBackgroundTask = UIBackgroundTaskIdentifier.invalid
+    #endif
 
     let recordsUsage: Bool
     var usageObservers = Set<AnyCancellable>()
@@ -189,20 +196,6 @@ final class NotificationService: NSObject {
 }
 
 extension NotificationService {
-    var isAuthorizationGranted: Bool {
-        isAuthorizationGranted(
-            authorizationStatus
-        )
-    }
-
-    var authorizationOptions: UNAuthorizationOptions {
-        [
-            .alert,
-            .sound,
-            .providesAppNotificationSettings
-        ]
-    }
-
     nonisolated static func fallbackRouteURL(
         _: MHNotificationPayload?,
         response: MHNotificationResponseContext

@@ -90,13 +90,17 @@ struct SettingsSidebarView: View {
                     isICloudEnabled: context.container.isICloudSyncEnabled
                 )
                 generalSection
-                ShortcutsLinkSection(
-                    tip: shouldShowShortcutsTip ? shortcutsTip : nil
-                )
+                shortcutsSection
             }
             // A custom row background obscures the system's selected-row fill.
             .mhListChrome(.native, background: sidebarBackground)
         }
+    }
+
+    @ViewBuilder var shortcutsSection: some View {
+        #if os(iOS)
+        ShortcutsLinkSection(tip: shouldShowShortcutsTip ? shortcutsTip : nil)
+        #endif
     }
 
     @ViewBuilder var subscriptionSection: some View {
@@ -115,7 +119,7 @@ struct SettingsSidebarView: View {
     @ViewBuilder var iCloudSection: some View {
         #if DEBUG
         Section {
-            Text("Development data stays on this device.")
+            Text("Development data does not sync with iCloud.")
         }
         #else
         SettingsICloudSection(
@@ -128,6 +132,11 @@ struct SettingsSidebarView: View {
 
     var generalSection: some View {
         Section {
+            #if os(macOS)
+            NavigationLink(value: SettingsContent.mcp) {
+                Text(verbatim: "MCP")
+            }
+            #endif
             NavigationLink(value: SettingsContent.advanced) {
                 Text("Advanced")
             }

@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct MealPlanningView: View {
     private enum Layout {
         static let conversationSpacing = 16.0
@@ -39,7 +39,7 @@ struct MealPlanningView: View {
         NavigationStack {
             chat
                 .navigationTitle("Plan a Meal")
-                .navigationBarTitleDisplayMode(.inline)
+                .cookleInlineNavigationTitle()
                 .scrollDismissesKeyboard(.interactively)
                 .safeAreaBar(edge: .bottom) {
                     composer
@@ -103,7 +103,7 @@ struct MealPlanningView: View {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension MealPlanningView {
     @ToolbarContentBuilder var planningToolbar: some ToolbarContent {
         if let turn = conversation.turns.last {

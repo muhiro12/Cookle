@@ -12,7 +12,9 @@ struct CookleRouteExecutorTests {
     func notificationURLResolvesToThePublishedAnnouncementID() throws {
         let id = "recipe #1/2"
         let url = CookleDeepLinkURLBuilder.preferredURL(for: .settingsAnnouncement(id))
-        let route = try #require(CookleRouteParser.parse(url: url))
+        let route = try #require(CookleRouteParser.appRoute(for: url))
+        let published = try #require(CookleRouteURLBuilder.universalLinkURL(for: route))
+        #expect(CookleRouteParser.parse(url: published) == route)
         let outcome = try CookleRouteExecutor.execute(route: route, context: context)
         guard case .settingsAnnouncement(let resolvedID) = outcome else {
             Issue.record("Expected an announcement destination.")
@@ -24,7 +26,9 @@ struct CookleRouteExecutorTests {
     @Test
     func notificationSettingsURLResolvesToDeliveryPreferences() throws {
         let url = CookleDeepLinkURLBuilder.preferredURL(for: .settingsNotifications)
-        let route = try #require(CookleRouteParser.parse(url: url))
+        let route = try #require(CookleRouteParser.appRoute(for: url))
+        let published = try #require(CookleRouteURLBuilder.universalLinkURL(for: route))
+        #expect(CookleRouteParser.parse(url: published) == route)
         let outcome = try CookleRouteExecutor.execute(route: route, context: context)
         guard case .settingsNotifications = outcome else {
             Issue.record("Expected notification settings.")

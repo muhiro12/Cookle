@@ -40,12 +40,24 @@ The ordinary Show tips again action remains available in Settings.
 
 ## Development builds
 
-Ordinary DEBUG startup opens `Application Support/CookleDevelopment/default.store`
-inside the app sandbox, with CloudKit disabled. It does not open, migrate, or
-fall back to the shared user database. A failure remains visible at startup.
-Development assemblies isolate Watch delivery and disable
-Spotlight indexing. They use the existing development ad configuration without
-bypassing subscription entitlements.
+**Cookle Debug** installs alongside Cookle. The app, Widgets, and Share
+Extension use the default SwiftData store in `group.com.muhiro12.Cookle.Debug`.
+Each target declares just this group. Missing group access fails startup.
+The app does not relocate old files, read the previous sandbox's development
+store, or open a production store. Standard preferences follow the app ID;
+shared preferences use the matching group.
+
+Widgets read this store, and the Debug Share Extension can write to it after
+the app publishes readiness. Debug keeps the same process lock and installation
+checks without remote update policy. The Debug Watch companion pairs with
+the Debug app. Ordinary development launches exercise Spotlight and local
+notifications. Capture and Preview continue to isolate their data and services.
+
+CloudKit, push entitlements, associated domains, remote updates and announcements
+are reserved for Release. Debug uses sample ad identifiers. Only the
+`Cookle StoreKit` scheme enables the local subscription catalog in Debug.
+Widget, notification and intent URLs use `cookle-debug://`. Debug imports
+the published file type so both installations understand the same archives.
 
 The first creation of this development store inserts the ordinary offline
 fixtures from `CookleLibrary`. Set
@@ -56,8 +68,8 @@ is reported; reopening does not silently retry it.
 
 Create Preview Diaries remains a manual action independent of the initial-seeding
 setting. The library owns the expected location for both opening and insertion.
-It rejects redirected development paths and App Group, CloudKit, read-only,
-in-memory, and multi-configuration stores. Insertion requires no pending edits
+It checks the group location at startup and rejects CloudKit, read-only,
+in-memory, and multi-configuration stores for sample insertion. Insertion requires no pending edits
 and checks all eight model types for emptiness. Fixture generation and the
 single save run synchronously with autosave disabled; a failure rolls back only
 those newly pending fixtures. Repeated insertion into a populated store is

@@ -47,14 +47,8 @@ final class CookleAppBootstrapModel {
         let startupStartedAt = Date.timeIntervalSinceReferenceDate
 
         #if DEBUG
-        if loadDevelopmentAssembly(
-            startupStartedAt: startupStartedAt,
-            startupLogger: startupLogger
-        ) {
-            return
-        }
-        #endif
-
+        loadDevelopmentAssembly(startupStartedAt: startupStartedAt, startupLogger: startupLogger)
+        #else
         // Runs on this thread without a task, so cleanup finishes before
         // the sync preferences are read below to decide how to open the store.
         let preferenceLifecycleStartedAt = Date.timeIntervalSinceReferenceDate
@@ -85,6 +79,7 @@ final class CookleAppBootstrapModel {
         } catch {
             handleStartupFailure(error, startupLogger: startupLogger)
         }
+        #endif
     }
 
     /// Recovery is available only before a store has opened successfully.
@@ -159,14 +154,8 @@ private extension CookleAppBootstrapModel {
         let startupStartedAt = Date.timeIntervalSinceReferenceDate
 
         #if DEBUG
-        if loadDevelopmentAssembly(
-            startupStartedAt: startupStartedAt,
-            startupLogger: startupLogger
-        ) {
-            return
-        }
-        #endif
-
+        loadDevelopmentAssembly(startupStartedAt: startupStartedAt, startupLogger: startupLogger)
+        #else
         let cloudKitDatabase: ModelConfiguration.CloudKitDatabase = isICloudOn
             ? .automatic
             : .none
@@ -193,13 +182,15 @@ private extension CookleAppBootstrapModel {
                 startupLogger: startupLogger
             )
         }
+        #endif
     }
+
     #if DEBUG
     /// DEBUG never falls back to the user store, including after a development-store failure.
     func loadDevelopmentAssembly(
         startupStartedAt: TimeInterval,
         startupLogger: MHLogger
-    ) -> Bool {
+    ) {
         do {
             finalizeStartup(
                 assembly: try CookleAppAssemblyFactory.development(logging: logging),
@@ -209,7 +200,6 @@ private extension CookleAppBootstrapModel {
         } catch {
             handleStartupFailure(error, startupLogger: startupLogger)
         }
-        return true
     }
     #endif
 
@@ -322,15 +312,26 @@ private extension CookleAppBootstrapModel {
         startupLogger: MHLogger
     ) {
         appAssembly = assembly
-        #if !DEBUG
-        assembly.services.remoteConfigurationService.registerShareWriter(container: assembly.modelContainer)
-        #endif
         #if DEBUG
         if !CookleCaptureConfiguration.isEnabled {
+            do {
+                let access = try ShareRecipeStoreAccess.production()
+                try access.markReady(
+                    installation: ShareRecipeStoreAccess.installationIdentity(bundle: .main),
+                    container: assembly.modelContainer,
+                    policyDigest: nil
+                )
+            } catch {
+                startupLogger.warning("The shared recipe writer is not ready")
+            }
             CookleShortcuts.updateAppShortcutParameters()
         }
         #else
+        assembly.services.remoteConfigurationService.registerShareWriter(container: assembly.modelContainer)
         CookleShortcuts.updateAppShortcutParameters()
+        #endif
+        #if os(macOS)
+        CookleLocalMCPAccess.shared.configureLiveAssembly(assembly)
         #endif
         startupLogger.notice(
             "startup wiring finished in \(Self.durationMilliseconds(since: startupStartedAt)) ms"

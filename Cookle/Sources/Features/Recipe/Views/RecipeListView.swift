@@ -31,7 +31,7 @@ struct RecipeListView: View {
             .cookleTopLevelNavigationChrome("Recipes")
             .toolbar {
                 if !allRecipes.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItem(placement: .cookleTrailing) {
                         sortMenu
                     }
                     ToolbarItem(placement: .primaryAction) {

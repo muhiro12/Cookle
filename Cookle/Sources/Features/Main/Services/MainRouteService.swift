@@ -28,7 +28,7 @@ enum MainRouteService {
                 isDuplicate: isDuplicateRoute
             ),
             parse: { routeURL in
-                CookleRouteParser.parse(url: routeURL)
+                CookleRouteParser.appRoute(for: routeURL)
             },
             pendingSources: pendingSources,
             applyOnMainActor: applyOnMainActor

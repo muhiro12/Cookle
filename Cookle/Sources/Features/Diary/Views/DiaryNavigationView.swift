@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 struct DiaryNavigationView: View {
-    @Environment(\.horizontalSizeClass)
+    @Environment(\.cookleHorizontalSizeClass)
     private var horizontalSizeClass
     @Environment(\.modelContext)
     private var context

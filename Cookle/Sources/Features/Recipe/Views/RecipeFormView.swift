@@ -28,7 +28,7 @@ struct RecipeFormView: View {
     @Environment(MainNavigationModel.self)
     var navigationModel
 
-    @State private var editMode = EditMode.inactive
+    @State private var editMode = CookleEditMode.inactive
     @State private var isRestoreDraftConfirmationPresented = false
     @State private var isDiscardChangesConfirmationPresented = false
     @State private var isUndoImportConfirmationPresented = false
@@ -53,13 +53,13 @@ struct RecipeFormView: View {
         .scrollDismissesKeyboard(.immediately)
         .mhFormChrome(.content)
         .disabled(model.isSaving)
-        .environment(\.editMode, $editMode)
+        .environment(\.cookleEditMode, $editMode)
         .navigationTitle(editMode == .inactive ? Text("Recipe") : Text("Editing..."))
         .toolbar {
             toolbarItems
         }
         .sheet(item: $model.draftSource) { source in
-            if #available(iOS 26.0, *) {
+            if #available(iOS 26.0, macOS 26.0, *) {
                 InferRecipeFormNavigationView(
                     model: model,
                     source: source
@@ -133,7 +133,7 @@ extension RecipeFormView {
         model
     }
 
-    var currentEditMode: EditMode {
+    var currentEditMode: CookleEditMode {
         get {
             editMode
         }

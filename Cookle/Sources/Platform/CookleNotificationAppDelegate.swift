@@ -1,3 +1,4 @@
+#if os(iOS)
 import UIKit
 import UserNotifications
 
@@ -57,3 +58,4 @@ final class CookleNotificationAppDelegate: NSObject, UIApplicationDelegate {
         return .init(name: nil, sessionRole: session.role)
     }
 }
+#endif

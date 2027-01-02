@@ -24,7 +24,7 @@ struct RecipeDiaryHistoryView: View {
         }
         .mhListChrome(.content)
         .navigationTitle("Diaries")
-        .navigationBarTitleDisplayMode(.inline)
+        .cookleInlineNavigationTitle()
     }
 }
 

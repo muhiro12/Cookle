@@ -1,6 +1,6 @@
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct RecipePreferenceInputView: View {
     private enum Layout {
         static let controlSpacing = 12.0
@@ -48,7 +48,7 @@ struct RecipePreferenceInputView: View {
         .padding(.bottom, Layout.bottomSpacing)
         .toolbar {
             if isFocused {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .cookleLeading) {
                     Button("Hide Keyboard", systemImage: "keyboard.chevron.compact.down") {
                         isFocused = false
                     }
@@ -64,7 +64,7 @@ struct RecipePreferenceInputView: View {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension RecipePreferenceInputView {
     func addPreference() {
         guard canAdd else {

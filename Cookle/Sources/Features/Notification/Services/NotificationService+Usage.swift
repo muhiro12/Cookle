@@ -1,7 +1,19 @@
 import Combine
+#if os(iOS)
 import UIKit
+#elseif os(macOS)
+import AppKit
+#endif
 
 extension NotificationService {
+    var isApplicationInBackground: Bool {
+        #if os(iOS)
+        UIApplication.shared.applicationState == .background
+        #elseif os(macOS)
+        !NSApplication.shared.isActive
+        #endif
+    }
+
     func recordNotificationOpen(deliveredAt: Date, at date: Date = .now) {
         guard recordsUsage else {
             return
@@ -56,9 +68,22 @@ extension NotificationService {
                 updateAnnouncementReminder(at: .now)
             }
         }
-        if UIApplication.shared.applicationState != .background {
+        if !isApplicationInBackground {
             handleAnnouncementTransition()
         }
+        observePlatformForegroundUsage()
+    }
+
+    private func observePlatformForegroundUsage() {
+        #if os(iOS)
+        observeMobileForegroundUsage()
+        #else
+        observeMacForegroundUsage()
+        #endif
+    }
+
+    #if os(iOS)
+    private func observeMobileForegroundUsage() {
         NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)
             .sink { [weak self] _ in
                 MainActor.assumeIsolated {
@@ -92,4 +117,27 @@ extension NotificationService {
             }
             .store(in: &usageObservers)
     }
+    #elseif os(macOS)
+    private func observeMacForegroundUsage() {
+        NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.handleAnnouncementTransition()
+                    self?.recordForegroundOpen()
+                }
+            }
+            .store(in: &usageObservers)
+        NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.handleAnnouncementTransition(backgroundedAt: .now)
+                    self?.notificationOpenedThisForeground = false
+                    self?.activationBeforeRecording = nil
+                }
+            }
+            .store(in: &usageObservers)
+    }
+    #endif
 }

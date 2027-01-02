@@ -11,19 +11,21 @@ public enum CookleDeepLinkURLBuilder {
     public static func preferredURL(for route: CookleRoute) -> URL {
         if let preferredURL = CookleRouteURLBuilder.legacyCompatibleURL(
             route: route,
-            builtURL: CookleDeepLinkCodec.shared.preferredURL(for: route)
+            builtURL: CookleDeepLinkCodec.app.preferredURL(for: route)
         ) {
             return preferredURL
         }
         if let homeURL = CookleRouteURLBuilder.legacyCompatibleURL(
             route: .home,
-            builtURL: CookleDeepLinkCodec.shared.preferredURL(for: .home)
+            builtURL: CookleDeepLinkCodec.app.preferredURL(for: .home)
         ) {
             return homeURL
         }
-        return URL(
-            string: "\(CookleRouteURLDefaults.customScheme)://home"
-        ) ?? .temporaryDirectory
+        #if DEBUG
+        return URL(string: "cookle-debug://home") ?? .temporaryDirectory
+        #else
+        return URL(string: "\(CookleRouteURLDefaults.customScheme)://home") ?? .temporaryDirectory
+        #endif
     }
 
     /// Returns the home route as a universal link.

@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 struct PhotoNavigationView: View {
-    @Environment(\.horizontalSizeClass)
+    @Environment(\.cookleHorizontalSizeClass)
     private var horizontalSizeClass
 
     @Binding private var photo: Photo?

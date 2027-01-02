@@ -34,7 +34,9 @@ enum CookleAppAssemblyFactory {
     ) -> CookleAppAssembly {
         // Previews skip `CookleApp.init()`, so they configure the same
         // native appearance before returning their hierarchy.
+        #if os(iOS)
         MHTheme.cookle.configureNativeAppearance()
+        #endif
         return makeAssembly(
             modelContainer: modelContainer,
             nativeAdUnitID: CookleMonetizationConfiguration.nativeAdUnitIDDev,
@@ -48,12 +50,7 @@ enum CookleAppAssemblyFactory {
         if CookleCaptureConfiguration.isEnabled {
             return CookleSampleDataContext.makeCaptureContext()
         }
-        return try makeAssembly(
-            modelContainer: CookleDevelopmentStore.open(),
-            nativeAdUnitID: CookleMonetizationConfiguration.nativeAdUnitIDDev,
-            logging: logging,
-            isolatesPlatformServices: true
-        )
+        return try makeLiveAssembly(modelContainer: CookleDevelopmentStore.open(), logging: logging)
     }
 
     /// Builds a capture assembly without an ad unit so screenshots never contain test ads.
@@ -144,7 +141,7 @@ private extension CookleAppAssemblyFactory {
             routePipeline: services.routePipeline
         )
         return .init(
-            configuration: configuration,
+            runtime: CookleMonetizationConfiguration.makeRuntime(configuration: configuration),
             routePipeline: services.routePipeline,
             lifecyclePlan: lifecyclePlan
         )
@@ -172,6 +169,7 @@ private extension CookleAppAssemblyFactory {
         modelContext: ModelContext,
         isIsolated: Bool
     ) -> WatchRecipeSyncService {
+        #if os(iOS)
         if isIsolated {
             #if DEBUG
             if CookleCaptureConfiguration.usesWatchSync {
@@ -185,6 +183,9 @@ private extension CookleAppAssemblyFactory {
         return .init(
             modelContext: modelContext
         )
+        #elseif os(macOS)
+        return .init()
+        #endif
     }
 
     static func makeServiceGraph(
@@ -240,7 +241,10 @@ private extension CookleAppAssemblyFactory {
 
     static func makeReviewFlow(
         logging: CookleAppLogging
-    ) -> MHReviewFlow {
+    ) -> MHReviewFlow? {
+        #if DEBUG
+        nil
+        #else
         .init(
             policy: CookleReviewPolicy.request,
             logger: logging.logger(
@@ -248,6 +252,7 @@ private extension CookleAppAssemblyFactory {
                 source: #fileID
             )
         )
+        #endif
     }
 
     static func makeRuntimeConfiguration(
@@ -255,9 +260,7 @@ private extension CookleAppAssemblyFactory {
         adsConsent: MHAdsConsentConfiguration?
     ) -> MHAppConfiguration {
         .init(
-            subscriptionProductIDs: [
-                CookleMonetizationConfiguration.subscriptionProductID
-            ],
+            subscriptionProductIDs: CookleMonetizationConfiguration.subscriptionProductIDs,
             subscriptionGroupID: CookleMonetizationConfiguration.subscriptionGroupID,
             nativeAdUnitID: nativeAdUnitID,
             showsLicenses: true,

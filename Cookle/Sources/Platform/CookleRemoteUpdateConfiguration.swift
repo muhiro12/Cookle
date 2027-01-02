@@ -5,6 +5,9 @@ import MHPlatform
 @MainActor
 enum CookleRemoteUpdateConfiguration {
     static func makeService(isIsolated: Bool, logger: MHLogger) -> RemoteConfigurationService {
+        #if DEBUG
+        .init(updates: .init(), logger: logger)
+        #else
         guard isIsolated == false,
               Bundle.main.bundleIdentifier?.contains("playgrounds") == false,
               ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] != "1" else {
@@ -38,5 +41,6 @@ enum CookleRemoteUpdateConfiguration {
             )
             return .init(updates: .init(), logger: logger)
         }
+        #endif
     }
 }

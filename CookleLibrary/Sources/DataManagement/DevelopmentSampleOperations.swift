@@ -23,22 +23,23 @@ public enum DevelopmentSampleOperations {
         }
     }
 
-    private static var developmentStoreURL: URL {
-        URL.applicationSupportDirectory
-            .appending(path: "CookleDevelopment", directoryHint: .isDirectory)
-            .appending(path: "default.store")
-    }
-
     /// Opens the local development store and optionally seeds it on first creation.
     public static func openDevelopmentStore(
         automaticallyInsertsSamples: Bool,
         loadPhotoData: () -> [SamplePhotoAsset: Data]
     ) throws -> ModelContainer {
-        try openDevelopmentStore(
-            at: developmentStoreURL,
-            automaticallyInsertsSamples: automaticallyInsertsSamples,
-            loadPhotoData: loadPhotoData
-        )
+        #if os(iOS) || os(macOS)
+        let access = try ShareRecipeStoreAccess.production()
+        return try access.prepareAppStore {
+            try openDevelopmentStore(
+                at: access.storeURL,
+                automaticallyInsertsSamples: automaticallyInsertsSamples,
+                loadPhotoData: loadPhotoData
+            )
+        }
+        #else
+        throw SampleError.unsafeStore
+        #endif
     }
 
     static func openDevelopmentStore(
@@ -46,15 +47,18 @@ public enum DevelopmentSampleOperations {
         automaticallyInsertsSamples: Bool,
         loadPhotoData: () -> [SamplePhotoAsset: Data]
     ) throws -> ModelContainer {
-        guard let expectedURL = validatedStoreURL(storeURL) else {
+        let directory = storeURL.deletingLastPathComponent()
+        let fileManager = FileManager.default
+        guard (try? fileManager.destinationOfSymbolicLink(atPath: directory.path)) == nil,
+              (try? fileManager.destinationOfSymbolicLink(atPath: storeURL.path)) == nil else {
             throw SampleError.unsafeStore
         }
-        try FileManager.default.createDirectory(
-            at: expectedURL.deletingLastPathComponent(),
+        try fileManager.createDirectory(
+            at: directory,
             withIntermediateDirectories: true
         )
-        let isFirstCreation = !FileManager.default.fileExists(atPath: expectedURL.path)
-        let container = try ModelContainerFactory.makeModelContainer(url: expectedURL)
+        let isFirstCreation = !fileManager.fileExists(atPath: storeURL.path)
+        let container = try ModelContainerFactory.makeModelContainer(url: storeURL)
         // File existence records setup, including deliberate emptiness and failed seeds.
         if isFirstCreation, automaticallyInsertsSamples {
             try insert(
@@ -67,18 +71,17 @@ public enum DevelopmentSampleOperations {
         return container
     }
 
-    /// Rejects user, shared, in-memory, read-only, and CloudKit-backed configurations.
+    /// Only the writable, local Debug database supports inspector mutations.
     public static func allowsMutations(container: ModelContainer) -> Bool {
-        allowsMutations(configurations: Array(container.configurations), storeURL: developmentStoreURL)
+        allowsMutations(configurations: Array(container.configurations), storeURL: Database.url)
     }
 
     static func allowsMutations(configurations: [ModelConfiguration], storeURL: URL) -> Bool {
-        guard let expectedURL = validatedStoreURL(storeURL),
-              configurations.count == 1,
+        guard configurations.count == 1,
               let configuration = configurations.first else {
             return false
         }
-        return validatedStoreURL(configuration.url) == expectedURL
+        return configuration.url.standardizedFileURL == storeURL.standardizedFileURL
             && !configuration.isStoredInMemoryOnly
             && configuration.allowsSave
             && configuration.cloudKitContainerIdentifier == nil
@@ -91,7 +94,13 @@ public enum DevelopmentSampleOperations {
         baseDate: Date,
         photoData: [SamplePhotoAsset: Data]
     ) throws {
-        try insert(context: context, storeURL: developmentStoreURL, baseDate: baseDate, photoData: photoData)
+        #if os(iOS) || os(macOS)
+        try ShareRecipeStoreAccess.withAppWriteAccess(context: context) {
+            try insert(context: context, storeURL: Database.url, baseDate: baseDate, photoData: photoData)
+        }
+        #else
+        throw SampleError.unsafeStore
+        #endif
     }
 
     static func insert(
@@ -137,25 +146,6 @@ public enum DevelopmentSampleOperations {
             context.rollback()
             throw error
         }
-    }
-
-    private static func validatedStoreURL(_ storeURL: URL) -> URL? {
-        let directory = storeURL.deletingLastPathComponent()
-        let expectedDirectory = directory.deletingLastPathComponent()
-            .resolvingSymlinksInPath().standardizedFileURL
-            .appending(path: directory.lastPathComponent, directoryHint: .isDirectory)
-        let expectedURL = expectedDirectory.appending(path: storeURL.lastPathComponent)
-        let fileManager = FileManager.default
-        // System ancestors can have aliases. The development directory and file cannot redirect.
-        guard (try? fileManager.destinationOfSymbolicLink(atPath: directory.path)) == nil,
-              (try? fileManager.destinationOfSymbolicLink(atPath: storeURL.path)) == nil,
-              directory.resolvingSymlinksInPath().standardizedFileURL.path == expectedDirectory.path,
-              storeURL.resolvingSymlinksInPath().standardizedFileURL == expectedURL,
-              expectedURL != Database.url.resolvingSymlinksInPath().standardizedFileURL,
-              expectedURL != Database.legacyURL.resolvingSymlinksInPath().standardizedFileURL else {
-            return nil
-        }
-        return expectedURL
     }
 }
 #endif

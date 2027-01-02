@@ -1,5 +1,7 @@
 import MHPlatform
+#if os(iOS)
 import UIKit
+#endif
 import UserNotifications
 
 extension NotificationService {
@@ -50,12 +52,14 @@ extension NotificationService {
         let previous = announcementDeliveryTask
         announcementRevision += 1
         let revision = announcementRevision
-        if UIApplication.shared.applicationState == .background, announcementBackgroundTask == .invalid {
+        #if os(iOS)
+        if isApplicationInBackground, announcementBackgroundTask == .invalid {
             announcementBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Announcements") {
                 self.announcementDeliveryTask?.cancel()
                 self.endAnnouncementBackgroundTask()
             }
         }
+        #endif
         // Serialize system requests across quick exits and returns, including an add already in flight.
         announcementDeliveryTask = Task {
             await previous?.value
@@ -70,10 +74,12 @@ extension NotificationService {
     }
 
     private func endAnnouncementBackgroundTask() {
+        #if os(iOS)
         if announcementBackgroundTask != .invalid {
             UIApplication.shared.endBackgroundTask(announcementBackgroundTask)
             announcementBackgroundTask = .invalid
         }
+        #endif
     }
 
     private func replaceAnnouncementReminder(
@@ -96,7 +102,7 @@ extension NotificationService {
         announcements.reconcileReminder(at: transition, isPending: isPending, isAuthorized: authorized)
         notificationCenter.removePendingNotificationRequests(withIdentifiers: [identifier])
         guard let departure, authorized, revision == announcementRevision, !Task.isCancelled,
-              UIApplication.shared.applicationState == .background else {
+              isApplicationInBackground else {
             return
         }
         let notices = announcements.reminderCandidates(

@@ -3,7 +3,11 @@ import CoreSpotlight
 import Foundation
 import OSLog
 import SwiftData
+#if os(iOS)
 import UIKit
+#elseif os(macOS)
+import AppKit
+#endif
 
 /// Keeps saved recipes in Cookle's Spotlight index as `RecipeEntity` values.
 ///
@@ -46,8 +50,13 @@ final class RecipeSpotlightIndexer {
                 self?.scheduleRefresh()
             }
         }
+        #if os(iOS)
+        let activationNotification = UIApplication.didBecomeActiveNotification
+        #elseif os(macOS)
+        let activationNotification = NSApplication.didBecomeActiveNotification
+        #endif
         activationObserver = NotificationCenter.default.addObserver(
-            forName: UIApplication.didBecomeActiveNotification,
+            forName: activationNotification,
             object: nil,
             queue: .main
         ) { [weak self] _ in

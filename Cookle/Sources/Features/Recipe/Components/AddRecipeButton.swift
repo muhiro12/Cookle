@@ -17,7 +17,7 @@ struct AddRecipeButton: View {
 
     var body: some View {
         Group {
-            if #available(iOS 26.0, *), showsDraftMenu {
+            if #available(iOS 26.0, macOS 26.0, *), showsDraftMenu {
                 Menu {
                     ForEach(RecipeDraftSource.allCases.filter { $0 != .mealPlanning && $0.isAvailable }) { source in
                         Button {

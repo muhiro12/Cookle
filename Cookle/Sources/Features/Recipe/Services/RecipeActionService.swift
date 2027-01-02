@@ -13,7 +13,7 @@ final class RecipeActionService {
     init(
         notificationService: NotificationService,
         updates: RemoteUpdateOperations,
-        reviewFlow: MHReviewFlow,
+        reviewFlow: MHReviewFlow?,
         saveLogger: MHLogger
     ) {
         self.updates = updates
@@ -55,7 +55,8 @@ final class RecipeActionService {
         context: ModelContext,
         recipe: Recipe,
         draft: RecipeFormDraft,
-        requestReview: Bool = true
+        requestReview: Bool = true,
+        validateCurrentRecipe: (@MainActor (Recipe) throws -> Void)? = nil
     ) async throws -> MutationOutcome<Recipe> {
         let summary = RecipeSaveLogging.makeSummary(
             operation: "update",
@@ -68,7 +69,8 @@ final class RecipeActionService {
             requestReview: requestReview,
             saveSummary: summary
         ) {
-            try RecipeFormOperations.updateWithOutcome(
+            try validateCurrentRecipe?(recipe)
+            return try RecipeFormOperations.updateWithOutcome(
                 context: context,
                 recipe: recipe,
                 draft: draft

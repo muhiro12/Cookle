@@ -15,7 +15,7 @@ struct RecipeFormCookingTimeSection: View {
         Section {
             HStack {
                 TextField("Cooking Time", text: $cookingTime, prompt: Text("30"))
-                    .keyboardType(.numberPad)
+                    .cookleNumberKeyboard()
                     .accessibilityValue(
                         cookingTime.isEmpty ? Text(verbatim: "") : Text(verbatim: cookingTime)
                     )

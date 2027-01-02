@@ -57,7 +57,11 @@ struct SettingsICloudSection: View {
 
 private extension SettingsICloudSection {
     var shouldCheckAccount: Bool {
+        #if DEBUG
+        false
+        #else
         isICloudConfigured && scenePhase == .active
+        #endif
     }
 
     var accountGuidance: LocalizedStringKey {

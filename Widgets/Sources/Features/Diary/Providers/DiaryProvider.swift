@@ -17,7 +17,7 @@ struct DiaryProvider: AppIntentTimelineProvider {
             lunchText: "—",
             dinnerText: "—",
             noteText: "",
-            deepLinkURL: CookleDeepLinkURLBuilder.diaryURL()
+            deepLinkURL: CookleDeepLinkURLBuilder.preferredDiaryURL()
         )
     }
 
@@ -135,7 +135,7 @@ private extension DiaryProvider {
             lunchText: "—",
             dinnerText: "—",
             noteText: "",
-            deepLinkURL: CookleDeepLinkURLBuilder.diaryURL()
+            deepLinkURL: CookleDeepLinkURLBuilder.preferredDiaryURL()
         )
     }
 
@@ -147,7 +147,7 @@ private extension DiaryProvider {
             lunchText: "—",
             dinnerText: "—",
             noteText: "",
-            deepLinkURL: CookleDeepLinkURLBuilder.diaryURL()
+            deepLinkURL: CookleDeepLinkURLBuilder.preferredDiaryURL()
         )
     }
 }

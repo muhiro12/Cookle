@@ -66,7 +66,7 @@ extension RecipeFormView {
             .cookleButtonRowContent(alignment: .center)
             .mhRow()
         }
-        .environment(\.editMode, .constant(.inactive))
+        .environment(\.cookleEditMode, .constant(.inactive))
     }
 
     @ToolbarContentBuilder var toolbarItems: some ToolbarContent {
@@ -112,8 +112,8 @@ extension RecipeFormView {
     }
 
     @ToolbarContentBuilder var importToolbarItem: some ToolbarContent {
-        if #available(iOS 26.0, *) {
-            ToolbarItem(placement: .bottomBar) {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            ToolbarItem(placement: .cookleBottomActions) {
                 Menu {
                     ForEach(RecipeDraftSource.allCases.filter(\.isAvailable)) { source in
                         Button {
@@ -139,7 +139,7 @@ extension RecipeFormView {
 
     @ToolbarContentBuilder var undoImportToolbarItem: some ToolbarContent {
         if formModel.inferenceApplication != nil {
-            ToolbarItem(placement: .bottomBar) {
+            ToolbarItem(placement: .cookleBottomActions) {
                 Button {
                     undoImport()
                 } label: {
@@ -152,7 +152,7 @@ extension RecipeFormView {
 
     @ToolbarContentBuilder var restoreToolbarItem: some ToolbarContent {
         if formModel.restorePolicy.isRestoreAvailable {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .cookleTrailing) {
                 Button("Restore Draft", systemImage: "arrow.counterclockwise") {
                     restoreDraft()
                 }

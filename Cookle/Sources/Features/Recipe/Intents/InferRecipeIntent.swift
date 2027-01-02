@@ -7,7 +7,7 @@
 
 import AppIntents
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct InferRecipeIntent: AppIntent {
     static var title: LocalizedStringResource {
         .init("Infer Recipe")

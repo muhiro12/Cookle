@@ -23,7 +23,7 @@ struct CookleRecipeWidget: Widget {
 #Preview("Small", as: .systemSmall) {
     CookleRecipeWidget()
 } timeline: {
-    let image: UIImage? = nil
+    let image: RecipeWidgetImage? = nil
     let entry: RecipeEntry = .init(
         date: .init(timeIntervalSince1970: 1_735_000_000),
         titleText: "Herb Omelette",
@@ -36,7 +36,7 @@ struct CookleRecipeWidget: Widget {
 #Preview("Medium", as: .systemMedium) {
     CookleRecipeWidget()
 } timeline: {
-    let image: UIImage? = nil
+    let image: RecipeWidgetImage? = nil
     let entry: RecipeEntry = .init(
         date: .init(timeIntervalSince1970: 1_735_000_000),
         titleText: "Vegetable Curry with Coconut Milk",
