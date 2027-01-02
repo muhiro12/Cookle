@@ -26,14 +26,22 @@ struct TagNavigationView<T: Tag & Identifiable>: View {
                 )
                 .environment(tag)
             } else {
-                SplitContentPlaceholder("Nothing Selected")
+                SplitContentPlaceholder(
+                    "Nothing Selected",
+                    revealList: fallbackSourceColumn == .content
+                        ? { columnVisibility = .all }
+                        : nil
+                )
             }
         } detail: {
-            if let recipe {
+            if tag != nil, let recipe {
                 RecipeView()
                     .environment(recipe)
             } else {
-                SplitContentPlaceholder("No Recipe Selected")
+                SplitContentPlaceholder(
+                    "No Recipe Selected",
+                    revealList: revealDetailUpstream
+                )
             }
         }
         .task {
@@ -41,9 +49,20 @@ struct TagNavigationView<T: Tag & Identifiable>: View {
         }
         .onChange(of: tag?.persistentModelID) {
             recipe = nil
+            if tag == nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealSidebar(
+                    from: columnVisibility,
+                    isThreeColumn: true
+                )
+            }
             syncPreferredCompactColumn()
         }
         .onChange(of: recipe?.persistentModelID) {
+            if recipe == nil, tag != nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealContent(
+                    from: columnVisibility
+                )
+            }
             syncPreferredCompactColumn()
         }
         .recipeFormPresentationHost()
@@ -59,6 +78,24 @@ struct TagNavigationView<T: Tag & Identifiable>: View {
 }
 
 private extension TagNavigationView {
+    var fallbackSourceColumn: NavigationSplitViewColumn? {
+        SplitColumnVisibilityPolicy.fallbackSourceColumn(
+            from: columnVisibility,
+            hasContentSelection: tag != nil,
+            isExpanded: horizontalSizeClass == .regular
+        )
+    }
+
+    var revealDetailUpstream: (() -> Void)? {
+        guard horizontalSizeClass == .regular, columnVisibility == .detailOnly else {
+            return nil
+        }
+
+        return {
+            columnVisibility = tag == nil ? .all : .doubleColumn
+        }
+    }
+
     func applyInitialCompactColumnIfNeeded() {
         guard !hasAppliedInitialCompactColumn else {
             return

@@ -25,15 +25,24 @@ struct PhotoNavigationView: View {
                     recipeSelection: $recipe
                 )
                 .environment(photo)
+            } else if fallbackSourceColumn == .content {
+                PhotoListView(selection: $photo)
             } else {
                 SplitContentPlaceholder("No Photo Selected")
             }
         } detail: {
-            if let recipe {
+            if fallbackSourceColumn == .detail {
+                PhotoListView(selection: $photo)
+            } else if photo != nil, let recipe {
                 RecipeView()
                     .environment(recipe)
             } else {
-                SplitContentPlaceholder("No Recipe Selected")
+                SplitContentPlaceholder(
+                    "No Recipe Selected",
+                    revealList: photo != nil && horizontalSizeClass == .regular && columnVisibility == .detailOnly
+                        ? { columnVisibility = .doubleColumn }
+                        : nil
+                )
             }
         }
         .task {
@@ -41,9 +50,24 @@ struct PhotoNavigationView: View {
         }
         .onChange(of: photo?.persistentModelID) {
             recipe = nil
+            if photo == nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealSidebar(
+                    from: columnVisibility,
+                    isThreeColumn: true
+                )
+            } else if horizontalSizeClass == .regular {
+                columnVisibility = SplitColumnVisibilityPolicy.revealContent(
+                    from: columnVisibility
+                )
+            }
             syncPreferredCompactColumn()
         }
         .onChange(of: recipe?.persistentModelID) {
+            if recipe == nil, photo != nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealContent(
+                    from: columnVisibility
+                )
+            }
             syncPreferredCompactColumn()
         }
     }
@@ -54,6 +78,14 @@ struct PhotoNavigationView: View {
 }
 
 private extension PhotoNavigationView {
+    var fallbackSourceColumn: NavigationSplitViewColumn? {
+        SplitColumnVisibilityPolicy.fallbackSourceColumn(
+            from: columnVisibility,
+            hasContentSelection: photo != nil,
+            isExpanded: horizontalSizeClass == .regular
+        )
+    }
+
     func applyInitialCompactColumnIfNeeded() {
         guard !hasAppliedInitialCompactColumn else {
             return

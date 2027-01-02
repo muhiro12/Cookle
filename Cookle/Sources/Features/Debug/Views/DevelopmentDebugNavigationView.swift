@@ -11,6 +11,9 @@ import SwiftData
 import SwiftUI
 
 struct DevelopmentDebugNavigationView: View {
+    @Environment(\.horizontalSizeClass)
+    private var horizontalSizeClass
+
     @Environment(CookleAppLogging.self)
     private var logging
 
@@ -35,18 +38,41 @@ struct DevelopmentDebugNavigationView: View {
         ) {
             DebugSidebarView(selection: sidebarSelection)
         } content: {
-            contentView(for: content)
+            if content == nil, columnVisibility == .doubleColumn, horizontalSizeClass == .regular {
+                SplitContentPlaceholder("Nothing Selected") {
+                    columnVisibility = .all
+                }
+            } else {
+                contentView(for: content)
+            }
         } detail: {
-            detailView()
+            if !hasDetailSelection, columnVisibility == .detailOnly, horizontalSizeClass == .regular {
+                SplitContentPlaceholder("Nothing Selected") {
+                    columnVisibility = content == nil ? .all : .doubleColumn
+                }
+            } else {
+                detailView()
+            }
         }
         .task {
             applyInitialCompactColumnIfNeeded()
         }
         .onChange(of: content) {
             clearDetailSelections()
+            if content == nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealSidebar(
+                    from: columnVisibility,
+                    isThreeColumn: true
+                )
+            }
             syncPreferredCompactColumn()
         }
         .onChange(of: hasDetailSelection) {
+            if !hasDetailSelection, content != nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealContent(
+                    from: columnVisibility
+                )
+            }
             syncPreferredCompactColumn()
         }
         .recipeFormPresentationHost()

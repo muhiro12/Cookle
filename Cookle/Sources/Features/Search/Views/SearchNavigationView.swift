@@ -32,7 +32,12 @@ struct SearchNavigationView: View {
                 RecipeView()
                     .environment(recipe)
             } else {
-                SplitContentPlaceholder("No Recipe Selected")
+                SplitContentPlaceholder(
+                    "No Recipe Selected",
+                    revealList: horizontalSizeClass == .regular && columnVisibility == .detailOnly
+                        ? { columnVisibility = .all }
+                        : nil
+                )
             }
         }
         .task {
@@ -40,6 +45,12 @@ struct SearchNavigationView: View {
             applyIncomingSearchQueryIfNeeded()
         }
         .onChange(of: recipe?.persistentModelID) {
+            if recipe == nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealSidebar(
+                    from: columnVisibility,
+                    isThreeColumn: false
+                )
+            }
             syncPreferredCompactColumn()
         }
         .onChange(of: incomingSearchQuery) {

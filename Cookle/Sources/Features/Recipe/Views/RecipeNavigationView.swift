@@ -28,13 +28,24 @@ struct RecipeNavigationView: View {
                 RecipeView()
                     .environment(recipe)
             } else {
-                SplitContentPlaceholder("No Recipe Selected")
+                SplitContentPlaceholder(
+                    "No Recipe Selected",
+                    revealList: horizontalSizeClass == .regular && columnVisibility == .detailOnly
+                        ? { columnVisibility = .all }
+                        : nil
+                )
             }
         }
         .task {
             applyInitialCompactColumnIfNeeded()
         }
         .onChange(of: recipe?.persistentModelID) {
+            if recipe == nil {
+                columnVisibility = SplitColumnVisibilityPolicy.revealSidebar(
+                    from: columnVisibility,
+                    isThreeColumn: false
+                )
+            }
             syncPreferredCompactColumn()
         }
     }

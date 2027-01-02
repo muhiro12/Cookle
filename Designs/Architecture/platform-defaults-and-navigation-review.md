@@ -132,3 +132,40 @@ The non-UI choices above are retained, not newly quality/performance-qualified.
 The extraction sampler, image/cache limits and website timeout need a separate
 bounded comparison before any behavioral change. These evidence gaps remain
 explicit; neither issue is closed by this local review.
+
+## Follow-up: selection-dependent split visibility
+
+With neither source nor recipe selected, the native three-column Diary split
+can start with both placeholder columns visible and the source hidden. This
+was reproduced on iPad mini and 13-inch iPad (iOS 27.3) with ordinary sample
+data. Both the automatic and balanced native styles reproduced it. The
+framework may start with `.all` then write `.doubleColumn` directly, or pass
+through `.detailOnly`. Initial source geometry can report an onscreen frame
+before the framework hides the source. Neither the transition sequence nor
+geometry reliably identifies a user-versus-system toggle, so do not force
+visibility based on that heuristic or a wall-clock delay.
+
+Retain the default sizing and style, native visibility and compact bindings,
+and existing sidebar ownership. If Diary or Photo has no source selection
+and native regular-width visibility leaves the sidebar hidden, render its
+existing selectable source view in the leading visible column instead of
+an unreachable selection prompt. Both presentations refer to the same
+selection binding and underlying store; no record is auto-selected.
+Selecting a source from a detail-only layout reveals its content; otherwise
+existing native visibility remains untouched. If another surface's source
+owns a native selection-link hierarchy or search state, preserve that
+hierarchy and provide a localized action to reveal its hidden upstream list.
+
+When a selection actually clears, reveal its immediate upstream column if
+hidden. In collapsed presentation, a missing source takes precedence over
+a stale detail selection; visibility fallback is not applied to compact
+layout. A selected parent with no child still displays the ordinary detail
+placeholder when its selectable content is visible.
+
+Follow-up verification should cover initial missing selection with sample and
+empty stores, choosing a source in fallback presentation, valid navigation
+and same-row reselection after Back, selected parent or detail clearing while
+its upstream pane is hidden, wide-layout manual toggling, portrait/landscape
+changes, and physical-device fold/unfold. Displaying the source in a visible
+fallback column is not a guarantee that SwiftUI will display the actual
+sidebar or fit all three columns.

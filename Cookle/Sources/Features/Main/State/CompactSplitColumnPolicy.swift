@@ -15,14 +15,14 @@ enum CompactSplitColumnPolicy {
         hasContentSelection: Bool,
         hasDetailSelection: Bool
     ) -> NavigationSplitViewColumn {
+        guard hasContentSelection else {
+            return .sidebar
+        }
+
         if hasDetailSelection {
             return .detail
         }
 
-        if hasContentSelection {
-            return .content
-        }
-
-        return .sidebar
+        return .content
     }
 }
